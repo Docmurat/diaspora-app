@@ -1,13 +1,21 @@
-// Почтальон пушей «Минги-Тау» (Веха 65).
+// Почтальон пушей «Минги-Тау» (Веха 65; каналы приложений — Веха 72).
 //
 // Кто зовёт: триггер базы trg_notify_push — при рождении каждого
 // НЕтихого уведомления в public.notifications (тихие «Выходного»
 // с is_read=true в пуш не идут).
 //
 // Что делает: находит уведомление, берёт все подписки участника из
-// public.push_subscriptions и отправляет Web Push на каждую — на языке
+// public.push_subscriptions и отправляет пуш на каждую — на языке
 // устройства (перевод в i18n.ts, серверная копия notificationI18n.ts).
 // Модераторские уведомления (is_moderation_task) — всегда по-русски.
+//
+// КАНАЛЫ (колонка kind):
+//   web     — сайт-PWA, Web Push (Веха 65);
+//   rustore — приложение Android из RuStore (Веха 72): запрос к
+//             vkpns.rustore.ru с СЕРВИСНЫМ ТОКЕНОМ из ~/supabase/.env;
+//             нажатие на пуш открывает приложение ссылкой diasporaapp://…
+//   fcm, apns — заготовки под Google Play и App Store: пока пропускаются.
+// Тексты, перевод и «человек уже в диалоге» — общие для всех каналов.
 //
 // Хитрость чата: для «Новое сообщение:» почтальон ждёт 3 секунды и
 // проверяет, жива ли запись. Если человек сидит в этом диалоге,
@@ -28,6 +36,9 @@ const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "https://mingi-tau.ru";
 const PUSH_SECRET = Deno.env.get("PUSH_SECRET") ?? "";
+const RUSTORE_PROJECT_ID = Deno.env.get("RUSTORE_PROJECT_ID") ?? "";
+const RUSTORE_SERVICE_TOKEN = Deno.env.get("RUSTORE_SERVICE_TOKEN") ?? "";
+const APP_SCHEME = "diasporaapp"; // scheme из app.json — НЕ менять
 
 const MESSAGE_TITLE_PREFIX = "Новое сообщение:";
 const MESSAGE_RECHECK_DELAY_MS = 3000; // человек в диалоге? запись успеют стереть
@@ -257,6 +268,66 @@ async function sendWebPush(
   return res.status;
 }
 
+// --- Отправка в приложение Android через RuStore (Веха 72) --------------
+
+type RustoreResult = { status: number; code: string };
+
+// Ссылка уведомления «/help-post?id=…» → «diasporaapp://help-post?id=…»:
+// по ней телефон открывает приложение сразу на нужном экране.
+function appDeepLink(link: string): string {
+  const path = link.startsWith("/") ? link.slice(1) : link;
+  return `${APP_SCHEME}://${path}`;
+}
+
+async function sendRustorePush(
+  token: string,
+  title: string,
+  body: string,
+  link: string,
+  tag: string,
+): Promise<RustoreResult> {
+  const message = {
+    message: {
+      token,
+      // Без title RuStore пуш не покажет; тело может быть пустым.
+      notification: { title, body },
+      // Все значения data — только строки (иначе INVALID_ARGUMENT).
+      data: { link, tag },
+      android: {
+        ttl: `${PUSH_TTL_SECONDS}s`,
+        notification: {
+          title,
+          body,
+          click_action: appDeepLink(link),
+          click_action_type: 1, // 1 = глубокая ссылка
+        },
+      },
+    },
+  };
+
+  const res = await fetch(
+    `https://vkpns.rustore.ru/v1/projects/${RUSTORE_PROJECT_ID}/messages:send`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${RUSTORE_SERVICE_TOKEN}`,
+      },
+      body: JSON.stringify(message),
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
+
+  let code = "";
+  try {
+    const answer = await res.json();
+    code = String(answer?.error?.status || "");
+  } catch {
+    // пустой ответ — это успех ({}), разбирать нечего
+  }
+  return { status: res.status, code };
+}
+
 // --- Основная работа ----------------------------------------------------
 
 // Журнал почтальона пишется в базу (public.push_log): журнал контейнера
@@ -309,14 +380,19 @@ async function handleNotification(notificationId: string): Promise<void> {
 
   const { data: subs } = await supabase
     .from("push_subscriptions")
-    .select("id, endpoint, p256dh, auth, lang")
+    .select("id, kind, endpoint, p256dh, auth, lang")
     .eq("user_id", n.user_id);
 
   await plog(supabase, "подписок у участника: " + (subs ? subs.length : 0));
   if (!subs || subs.length === 0) return;
 
   for (const sub of subs) {
-    await plog(supabase, "отправляю на " + new URL(sub.endpoint).host);
+    const kind = sub.kind || "web";
+    if (kind === "web") {
+      await plog(supabase, "отправляю на " + new URL(sub.endpoint).host);
+    } else {
+      await plog(supabase, "отправляю в канал " + kind);
+    }
     // Модераторские — по-русски; остальные — на языке устройства.
     const lang =
       n.is_moderation_task === true
@@ -330,10 +406,53 @@ async function handleNotification(notificationId: string): Promise<void> {
       lang,
     );
 
+    const shownBody = (shown.body || "").slice(0, BODY_MAX_CHARS);
+    const link = n.link || "/notifications";
+
+    // Приложение Android из RuStore.
+    if (kind === "rustore") {
+      if (!RUSTORE_PROJECT_ID || !RUSTORE_SERVICE_TOKEN) {
+        await plog(supabase, "RuStore не настроен (нет ключей в .env) — пропуск");
+        continue;
+      }
+      try {
+        const r = await sendRustorePush(
+          sub.endpoint,
+          shown.title,
+          shownBody,
+          link,
+          String(n.id),
+        );
+        await plog(
+          supabase,
+          "доставка " + sub.id + " (rustore) → код " + r.status +
+            (r.code ? " " + r.code : ""),
+        );
+        // 404 — адрес телефона умер (вышел из аккаунта, удалил
+        // приложение): тихо прибираем за собой.
+        if (r.status === 404) {
+          await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+        }
+      } catch (e) {
+        await plog(
+          supabase,
+          "ошибка доставки " + sub.id + " (rustore): " +
+            String(e && e.message ? e.message : e).slice(0, 120),
+        );
+      }
+      continue;
+    }
+
+    // Google Play / App Store — каналы ещё не подключены.
+    if (kind !== "web") {
+      await plog(supabase, "канал " + kind + " ещё не подключён — пропуск");
+      continue;
+    }
+
     const payload = JSON.stringify({
       title: shown.title,
-      body: (shown.body || "").slice(0, BODY_MAX_CHARS),
-      link: n.link || "/notifications",
+      body: shownBody,
+      link,
       tag: n.id,
     });
 
