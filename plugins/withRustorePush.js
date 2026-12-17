@@ -28,16 +28,26 @@ const PROJECT_ID_KEY = "ru.rustore.sdk.pushclient.project_id";
 const ICON_KEY = "ru.rustore.sdk.pushclient.default_notification_icon";
 const ICON_RESOURCE = "@mipmap/ic_launcher_monochrome";
 
-// Библиотеки RuStore для сборки лежат В САМОМ ПРОЕКТЕ, в vendor/maven:
-// хранилища RuStore не пускают зарубежные серверы Expo (на этом упали
-// три сборки 18.12; из России они открываются). Папку наполняет
-// scripts/fetch-rustore-sdk.js — запускается на компьютере владельца.
-// Строка встаёт в общий список хранилищ сборки ПЕРЕД jitpack: тот на
-// чужой файл отвечает 401 и роняет сборку, не дав дойти до нужного.
+// Библиотеки RuStore (группы ru.rustore.*) и ОК (ru.ok.tracer.*) для
+// сборки лежат В САМОМ ПРОЕКТЕ, в vendor/maven: хранилища RuStore не
+// пускают зарубежные серверы Expo (на этом упали сборки 18.12; из
+// России они открываются). Папку наполняет scripts/fetch-rustore-sdk.js
+// на компьютере владельца.
+// exclusiveContent — эти группы ищутся ТОЛЬКО в vendor/maven и больше
+// нигде (jitpack на чужой файл отвечает 401 и ронял сборку). Если файла
+// в папке нет, ошибка сборки прямо покажет путь, где искали.
 // (Адрес из самой библиотеки, artifactory-external.vkpartner.ru,
 // RuStore закрыла; действующий — nexus-external.rustore.ru.)
-const RUSTORE_LOCAL_REPO = 'maven { url "${rootDir}/../vendor/maven" }';
-const RUSTORE_MARK = "// Минги-Тау: библиотеки RuStore из vendor/maven (withRustorePush)";
+const RUSTORE_MARK = "// Минги-Тау: библиотеки RuStore и ОК — только из vendor/maven (withRustorePush)";
+const RUSTORE_LOCAL_REPO = [
+  "exclusiveContent {",
+  '  forRepository { maven { url "${rootDir}/../vendor/maven" } }',
+  "  filter {",
+  "    includeGroupByRegex 'ru\\\\.rustore(\\\\..*)?'",
+  "    includeGroupByRegex 'ru\\\\.ok\\\\.tracer(\\\\..*)?'",
+  "  }",
+  "}",
+];
 
 function addRustoreRepo(gradle) {
   if (gradle.includes(RUSTORE_MARK)) return gradle; // уже вписано
@@ -50,7 +60,8 @@ function addRustoreRepo(gradle) {
   }
   const indent = m[1] + "  ";
   const lines =
-    indent + RUSTORE_MARK + "\n" + indent + RUSTORE_LOCAL_REPO + "\n";
+    indent + RUSTORE_MARK + "\n" +
+    RUSTORE_LOCAL_REPO.map((l) => indent + l + "\n").join("");
 
   // Лучшее место — прямо перед строкой jitpack.
   const jitpack = /^[ \t]*maven\s*\{\s*url\s*['"]https:\/\/www\.jitpack\.io['"]\s*\}[ \t]*\n/m;

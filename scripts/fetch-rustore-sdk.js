@@ -9,7 +9,8 @@
 //
 // Запуск (папка проекта C:\dev\Diaspora):
 //   node scripts/fetch-rustore-sdk.js
-// Повторный запуск безопасен: скачает всё заново поверх.
+// Повторный запуск безопасен: папка vendor/maven каждый раз очищается и
+// собирается заново (в ней только то, что скачала эта программа).
 // При обновлении SDK — поменять START ниже и запустить заново.
 //
 // Скачиваются только библиотеки российских групп (ru.*, com.vk.*, one.*).
@@ -58,18 +59,53 @@ function fill(value, p) {
 }
 
 function deps(xml, p) {
-  // Зависимости проекта — без раздела dependencyManagement.
-  const clean = xml.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, "");
-  const list = section(clean, "dependencies");
   const out = [];
   const re = /<dependency>([\s\S]*?)<\/dependency>/g;
+
+  // Импортируемые описания-«платформы» из dependencyManagement
+  // (scope import): без них сборщик не прочтёт описание библиотеки.
+  const managed = section(xml, "dependencyManagement");
   let m;
+  while ((m = re.exec(managed))) {
+    const d = m[1];
+    if ((tag(d, "scope") || "") !== "import") continue;
+    out.push([fill(tag(d, "groupId"), p), fill(tag(d, "artifactId"), p), fill(tag(d, "version"), p)]);
+  }
+
+  // Обычные зависимости — без раздела dependencyManagement.
+  const clean = xml.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, "");
+  const list = section(clean, "dependencies");
+  re.lastIndex = 0;
   while ((m = re.exec(list))) {
     const d = m[1];
     const scope = tag(d, "scope") || "compile";
     if (scope === "test" || scope === "provided" || scope === "system") continue;
     if ((tag(d, "optional") || "") === "true") continue;
     out.push([fill(tag(d, "groupId"), p), fill(tag(d, "artifactId"), p), fill(tag(d, "version"), p)]);
+  }
+  return out;
+}
+
+// Зависимости из файла .module (описание Gradle; сборщик читает его
+// вместо .pom, если он есть). Раздел dependencyConstraints НЕ берём:
+// это лишь справка о версиях (у «платформы» tracer-platform — перечень
+// ВСЕХ библиотек ОК), скачивать по нему ничего не нужно.
+function moduleDeps(buf) {
+  const out = [];
+  let json;
+  try {
+    json = JSON.parse(buf.toString("utf8"));
+  } catch {
+    return out;
+  }
+  for (const v of json.variants || []) {
+    for (const d of v.dependencies || []) {
+      const ver = d.version || {};
+      const version = ver.strictly || ver.requires || ver.prefers;
+      if (d.group && d.module && version) out.push([d.group, d.module, version]);
+    }
+    const at = v["available-at"];
+    if (at && at.group && at.module && at.version) out.push([at.group, at.module, at.version]);
   }
   return out;
 }
@@ -114,13 +150,14 @@ async function fetchOne(g, a, v) {
     }
     const module = await get(repo + rel + base + ".module");
     if (module) fs.writeFileSync(path.join(dir, base + ".module"), module);
-    return { xml, repo, packaging };
+    return { xml, repo, packaging, module };
   }
   return null;
 }
 
 async function main() {
   console.log("Скачиваю SDK RuStore в " + OUT);
+  fs.rmSync(OUT, { recursive: true, force: true }); // чистый лист
   const queue = START.map((c) => c.slice());
   const done = new Set();
   const missing = [];
@@ -153,6 +190,7 @@ async function main() {
       queue.push([tag(parentXml, "groupId"), tag(parentXml, "artifactId"), parentVersion]);
     }
     for (const d of deps(got.xml, props(got.xml, v, parentVersion))) queue.push(d);
+    if (got.module) for (const d of moduleDeps(got.module)) queue.push(d);
   }
 
   console.log("");
