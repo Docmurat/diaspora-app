@@ -1,0 +1,91 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "ru.ok.tracer",
+    "module": "tracer-manifest",
+    "version": "1.0.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "7.4.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-platform",
+          "version": {
+            "requires": "1.0.1"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        }
+      ],
+      "files": [
+        {
+          "name": "tracer-manifest-1.0.1.aar",
+          "url": "tracer-manifest-1.0.1.aar",
+          "size": 1801,
+          "sha512": "39b85d3ea8386709d5060d237e774f64c07627a66ffcb1fc183bd8c9ab8259987302761b184b797e7f8d1767aeab1f047159c94c69ce2e3e0975e9badfe849b5",
+          "sha256": "fcb02eb017bf1579e131dbc75abee838e2604d7c2f2660800b9b1125427d8e85",
+          "sha1": "24f37886b64e4ea4d3c48e6332dede28babe5611",
+          "md5": "194fd0704d8dfb9e79e29c2adb31a19f"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-platform",
+          "version": {
+            "requires": "1.0.1"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        }
+      ],
+      "files": [
+        {
+          "name": "tracer-manifest-1.0.1.aar",
+          "url": "tracer-manifest-1.0.1.aar",
+          "size": 1801,
+          "sha512": "39b85d3ea8386709d5060d237e774f64c07627a66ffcb1fc183bd8c9ab8259987302761b184b797e7f8d1767aeab1f047159c94c69ce2e3e0975e9badfe849b5",
+          "sha256": "fcb02eb017bf1579e131dbc75abee838e2604d7c2f2660800b9b1125427d8e85",
+          "sha1": "24f37886b64e4ea4d3c48e6332dede28babe5611",
+          "md5": "194fd0704d8dfb9e79e29c2adb31a19f"
+        }
+      ]
+    }
+  ]
+}

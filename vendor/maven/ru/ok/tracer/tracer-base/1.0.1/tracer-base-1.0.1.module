@@ -1,0 +1,147 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "ru.ok.tracer",
+    "module": "tracer-base",
+    "version": "1.0.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "7.4.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-platform",
+          "version": {
+            "requires": "1.0.1"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-manifest",
+          "version": {
+            "requires": "1.0.1"
+          }
+        },
+        {
+          "group": "javax.inject",
+          "module": "javax.inject",
+          "version": {
+            "requires": "1"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.9.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.7.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "tracer-base-1.0.1.aar",
+          "url": "tracer-base-1.0.1.aar",
+          "size": 70904,
+          "sha512": "b935356c3c9b63fff4c5c7138630a76d4164bd78bbafd304226f6e1107a96ead1e4921ac596dde1ad4f33d140f0d4219e0f61019a41618832fb9bb218152e03e",
+          "sha256": "2d7d26b0ec7e083f14434a333ab9c3ff4aa37fb50e95e2606e56463710daed51",
+          "sha1": "b08e0866be1790e38937c92213291dab4690a7f4",
+          "md5": "7551b5ca6fb709400080e73b1d9847dc"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-platform",
+          "version": {
+            "requires": "1.0.1"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "ru.ok.tracer",
+          "module": "tracer-manifest",
+          "version": {
+            "requires": "1.0.1"
+          }
+        },
+        {
+          "group": "javax.inject",
+          "module": "javax.inject",
+          "version": {
+            "requires": "1"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.9.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib-jdk8",
+          "version": {
+            "requires": "1.7.20"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.3.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "tracer-base-1.0.1.aar",
+          "url": "tracer-base-1.0.1.aar",
+          "size": 70904,
+          "sha512": "b935356c3c9b63fff4c5c7138630a76d4164bd78bbafd304226f6e1107a96ead1e4921ac596dde1ad4f33d140f0d4219e0f61019a41618832fb9bb218152e03e",
+          "sha256": "2d7d26b0ec7e083f14434a333ab9c3ff4aa37fb50e95e2606e56463710daed51",
+          "sha1": "b08e0866be1790e38937c92213291dab4690a7f4",
+          "md5": "7551b5ca6fb709400080e73b1d9847dc"
+        }
+      ]
+    }
+  ]
+}

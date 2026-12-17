@@ -5,7 +5,8 @@
 // запускается, если в манифесте приложения есть строка с ID проекта
 // из консоли RuStore (Push-уведомления → Проекты). Этот плагин вписывает
 // её при сборке APK — папки android в проекте у нас нет. Ещё он ставит
-// действующие хранилища RuStore в список хранилищ сборки (см. ниже).
+// папку vendor/maven с библиотеками RuStore в список хранилищ сборки
+// (см. ниже).
 //
 // ID проекта НЕ секрет (он и так вшит в каждый APK). Секретный
 // СЕРВИСНЫЙ ТОКЕН живёт только на сервере в ~/supabase/.env.
@@ -27,18 +28,16 @@ const PROJECT_ID_KEY = "ru.rustore.sdk.pushclient.project_id";
 const ICON_KEY = "ru.rustore.sdk.pushclient.default_notification_icon";
 const ICON_RESOURCE = "@mipmap/ic_launcher_monochrome";
 
-// Хранилища библиотек RuStore. Вписываются в общий список хранилищ
-// сборки ПЕРЕД jitpack: тот на чужой файл отвечает 401 («нет доступа»
-// вместо «не найдено»), и сборщик падает, не дойдя до RuStore.
-// Адрес из самой библиотеки (artifactory-external.vkpartner.ru) RuStore
-// закрыла — на нём упали обе первые сборки Вехи 72. Действующий адрес —
-// из документации SDK 6.10: nexus-external.rustore.ru; второй — запасной
-// (vkteam, адрес из документации 6.8).
-const RUSTORE_MAVENS = [
-  "https://nexus-external.rustore.ru/repository/maven-rustore-exposed/",
-  "https://nexus-external.vkteam.ru/repository/maven/",
-];
-const RUSTORE_MARK = "// Минги-Тау: хранилища RuStore (withRustorePush)";
+// Библиотеки RuStore для сборки лежат В САМОМ ПРОЕКТЕ, в vendor/maven:
+// хранилища RuStore не пускают зарубежные серверы Expo (на этом упали
+// три сборки 18.12; из России они открываются). Папку наполняет
+// scripts/fetch-rustore-sdk.js — запускается на компьютере владельца.
+// Строка встаёт в общий список хранилищ сборки ПЕРЕД jitpack: тот на
+// чужой файл отвечает 401 и роняет сборку, не дав дойти до нужного.
+// (Адрес из самой библиотеки, artifactory-external.vkpartner.ru,
+// RuStore закрыла; действующий — nexus-external.rustore.ru.)
+const RUSTORE_LOCAL_REPO = 'maven { url "${rootDir}/../vendor/maven" }';
+const RUSTORE_MARK = "// Минги-Тау: библиотеки RuStore из vendor/maven (withRustorePush)";
 
 function addRustoreRepo(gradle) {
   if (gradle.includes(RUSTORE_MARK)) return gradle; // уже вписано
@@ -51,8 +50,7 @@ function addRustoreRepo(gradle) {
   }
   const indent = m[1] + "  ";
   const lines =
-    indent + RUSTORE_MARK + "\n" +
-    RUSTORE_MAVENS.map((u) => indent + "maven { url '" + u + "' }\n").join("");
+    indent + RUSTORE_MARK + "\n" + indent + RUSTORE_LOCAL_REPO + "\n";
 
   // Лучшее место — прямо перед строкой jitpack.
   const jitpack = /^[ \t]*maven\s*\{\s*url\s*['"]https:\/\/www\.jitpack\.io['"]\s*\}[ \t]*\n/m;
