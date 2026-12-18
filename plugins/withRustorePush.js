@@ -25,11 +25,14 @@ const {
 } = require("expo/config-plugins");
 
 const PROJECT_ID_KEY = "ru.rustore.sdk.pushclient.project_id";
-// Значок в строке состояния: одноцветный текмет (тот же, что у
-// адаптивной иконки, android-icon-monochrome.png). Без него Android
-// рисует на месте значка белый квадрат.
+// Значок в строке состояния: белый текмет на прозрачном фоне (вырезан из
+// android-icon-monochrome.png, 5 плотностей в assets/notification-icon).
+// SDK RuStore ждёт ресурс типа drawable (не mipmap). Без значка Android
+// рисует на его месте белый квадрат.
 const ICON_KEY = "ru.rustore.sdk.pushclient.default_notification_icon";
-const ICON_RESOURCE = "@mipmap/ic_launcher_monochrome";
+const ICON_NAME = "notification_icon";
+const ICON_RESOURCE = "@drawable/" + ICON_NAME;
+const ICON_DENSITIES = ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"];
 
 // Библиотеки RuStore (группы ru.rustore.*) и ОК (ru.ok.tracer.*) для
 // сборки лежат В САМОМ ПРОЕКТЕ, в vendor/maven: хранилища RuStore не
@@ -81,14 +84,15 @@ function addRustoreRepo(gradle) {
 // хранилище старых Android (на Huawei владельца его нет) — SDK падал с
 // «Trust anchor for certification path not found» (журнал RuStore в
 // Настройках, 18.12; цепочку проверили openssl с нашего сервера).
-// Доверие этому корню — ТОЛЬКО для доменов rustore.ru. Соединения с
+// Доверие этому корню — ТОЛЬКО для доменов rustore.ru и apptracer.ru. Соединения с
 // нашим api.mingi-tau.ru и всё остальное проверяются как обычно.
 // Файл: assets/certs/harica_tls_rsa_root_ca_2021.crt — из набора Mozilla
 // (пакет ca-certificates), действует до 2045. НЕ .pem: такие закрыты в
 // .gitignore и не доходят до сборки.
 // (Сертификаты Минцифры пробовали 18.12 — не нужны, убраны.)
 const CERTS = ["harica_tls_rsa_root_ca_2021"];
-const TRUSTED_DOMAINS = ["rustore.ru"];
+// apptracer.ru — журнал сбоев SDK, тот же корень HARICA (проверено 18.12).
+const TRUSTED_DOMAINS = ["rustore.ru", "apptracer.ru"];
 const NSC_NAME = "network_security_config";
 
 function networkSecurityXml() {
@@ -128,6 +132,19 @@ function withRustoreCerts(config) {
         fs.chmodSync(to, 0o644);
       }
       fs.writeFileSync(path.join(res, "xml", NSC_NAME + ".xml"), networkSecurityXml());
+
+      // Значок уведомлений (drawable-<плотность>/notification_icon.png).
+      for (const d of ICON_DENSITIES) {
+        const from = path.join(root, "assets", "notification-icon", ICON_NAME + "-" + d + ".png");
+        if (!fs.existsSync(from)) {
+          throw new Error("withRustorePush: нет файла значка " + from);
+        }
+        const dir = path.join(res, "drawable-" + d);
+        fs.mkdirSync(dir, { recursive: true });
+        const to = path.join(dir, ICON_NAME + ".png");
+        fs.copyFileSync(from, to);
+        fs.chmodSync(to, 0o644);
+      }
       return cfg;
     },
   ]);
