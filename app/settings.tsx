@@ -28,6 +28,7 @@ import {
   PushStatus,
 } from "../services/pushService";
 import {
+  getNativePushLogs,
   getNativePushStatus,
   subscribeNativePushStatus,
   syncNativePush,
@@ -106,6 +107,13 @@ export default function SettingsScreen() {
     } finally {
       setNativePushBusy(false);
     }
+  };
+
+  const handleNativePushLogs = async () => {
+    const logs = await getNativePushLogs();
+    // Последние строки — самые свежие; в окно влезает не всё.
+    const tail = logs.split("\n").slice(-40).join("\n");
+    Alert.alert("Журнал RuStore", tail);
   };
 
   const pushHintKey: Record<PushStatus, string> = {
@@ -244,6 +252,12 @@ export default function SettingsScreen() {
                 label={t("set.push.label")}
                 hint={nativePushBusy ? "проверяю…" : nativePushStatus}
                 onPress={handleNativePushRetry}
+              />
+              <SettingsRow
+                icon="document-text-outline"
+                label="Журнал RuStore"
+                hint="для проверки: что отвечает RuStore"
+                onPress={handleNativePushLogs}
                 last
               />
             </View>

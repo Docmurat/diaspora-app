@@ -34,6 +34,7 @@ type RustoreModule = {
   deleteToken: () => Promise<boolean>;
   checkPushAvailability: () => Promise<boolean | string>;
   offNativeErrorHandling: () => void;
+  getLogs?: () => Promise<string>; // есть со сборки 4 (Веха 72)
 };
 
 function rustore(): RustoreModule | null {
@@ -181,7 +182,7 @@ export async function syncNativePush(): Promise<void> {
     setStatus("получаю адрес телефона…");
     let token = "";
     try {
-      token = await withTimeout(mod.getToken(), 20000);
+      token = await withTimeout(mod.getToken(), 45000);
     } catch (e) {
       setStatus("RuStore не выдал адрес телефона: " + errText(e));
       return;
@@ -201,6 +202,19 @@ export async function syncNativePush(): Promise<void> {
     setStatus("включены ✓ (адрес …" + token.slice(-6) + ")");
   } catch (e) {
     setStatus("ошибка: " + errText(e));
+  }
+}
+
+// Журнал SDK RuStore (последние записи) — для кнопки в Настройках.
+export async function getNativePushLogs(): Promise<string> {
+  const mod = rustore();
+  if (!mod) return "в этой версии приложения нет модуля RuStore";
+  if (!mod.getLogs) return "в этой версии приложения журнала нет — нужна новая сборка";
+  try {
+    const text = await mod.getLogs();
+    return text && text.trim() ? text : "журнал пуст";
+  } catch (e) {
+    return "не удалось прочитать журнал: " + errText(e);
   }
 }
 
