@@ -6,7 +6,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Alert,
   Platform,
@@ -27,6 +27,11 @@ import {
   getPushStatus,
   PushStatus,
 } from "../services/pushService";
+import {
+  getNativePushStatus,
+  subscribeNativePushStatus,
+  syncNativePush,
+} from "../services/nativePushService";
 
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -84,6 +89,24 @@ export default function SettingsScreen() {
     if (Platform.OS !== "web") return;
     getPushStatus().then(setPushStatus);
   }, []);
+
+  // Пуши в приложении Android (Веха 72): строка-диагностика. Нажатие —
+  // ещё одна попытка включить (RuStore → адрес телефона → сервер).
+  const nativePushStatus = useSyncExternalStore(
+    subscribeNativePushStatus,
+    getNativePushStatus,
+    getNativePushStatus,
+  );
+  const [nativePushBusy, setNativePushBusy] = useState(false);
+  const handleNativePushRetry = async () => {
+    if (nativePushBusy) return;
+    setNativePushBusy(true);
+    try {
+      await syncNativePush();
+    } finally {
+      setNativePushBusy(false);
+    }
+  };
 
   const pushHintKey: Record<PushStatus, string> = {
     on: "set.push.on",
@@ -201,6 +224,26 @@ export default function SettingsScreen() {
                 label={t("set.push.label")}
                 hint={t(pushHintKey[pushStatus])}
                 onPress={handlePushToggle}
+                last
+              />
+            </View>
+          </>
+        )}
+
+        {Platform.OS === "android" && (
+          <>
+            <Text style={styles.blockLabel}>{t("set.block.push")}</Text>
+
+            <View style={styles.sectionCard}>
+              <SettingsRow
+                icon={
+                  nativePushStatus.startsWith("включены")
+                    ? "notifications"
+                    : "notifications-outline"
+                }
+                label={t("set.push.label")}
+                hint={nativePushBusy ? "проверяю…" : nativePushStatus}
+                onPress={handleNativePushRetry}
                 last
               />
             </View>

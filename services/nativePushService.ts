@@ -24,6 +24,7 @@ import {
   Platform,
 } from "react-native";
 
+import { withTimeout } from "../lib/offline";
 import { supabase } from "../lib/supabase";
 import { getLanguage } from "./i18nService";
 
@@ -47,6 +48,36 @@ export function isNativePushAvailable(): boolean {
 }
 
 let started = false;
+
+// ── Состояние для Настроек (диагностика, Веха 72) ─────────────────────
+// Последний итог попытки включить пуши: на каком шаге остановились и
+// что ответил RuStore. Показывается строкой в Настройках (только Android).
+let statusText = "ещё не проверяли";
+const statusListeners = new Set<() => void>();
+
+function setStatus(text: string): void {
+  statusText = text;
+  statusListeners.forEach((fn) => fn());
+}
+
+export function getNativePushStatus(): string {
+  return statusText;
+}
+
+export function subscribeNativePushStatus(fn: () => void): () => void {
+  statusListeners.add(fn);
+  return () => {
+    statusListeners.delete(fn);
+  };
+}
+
+function errText(e: unknown): string {
+  const msg =
+    e && typeof e === "object" && "message" in e
+      ? String((e as any).message)
+      : String(e);
+  return msg.slice(0, 160);
+}
 
 async function saveToken(token: string): Promise<void> {
   if (!token) return;
@@ -108,25 +139,68 @@ function startOnce(mod: RustoreModule): void {
 // Всё тихо: любая неудача просто оставляет телефон без пушей.
 export async function syncNativePush(): Promise<void> {
   const mod = rustore();
-  if (!mod) return;
+  if (!mod) {
+    if (Platform.OS === "android") {
+      setStatus("в этой версии приложения нет модуля RuStore — нужна новая версия из RuStore");
+    }
+    return;
+  }
   try {
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    if (!session) return;
+    if (!session) {
+      setStatus("нет входа в аккаунт");
+      return;
+    }
 
     startOnce(mod);
 
+    setStatus("проверяю RuStore…");
+    let available: boolean | string;
+    try {
+      available = await withTimeout(mod.checkPushAvailability(), 20000);
+    } catch (e) {
+      setStatus("RuStore не ответил: " + errText(e));
+      return;
+    }
     // RuStore нет на телефоне (или нет его разрешений) — пушей не будет.
-    const available = await mod.checkPushAvailability();
-    if (available !== true) return;
+    if (available !== true) {
+      setStatus(
+        "RuStore недоступен: " +
+          (typeof available === "string" && available
+            ? available.slice(0, 160)
+            : "нет ответа") +
+          ". Проверьте: RuStore установлен, вход в нём выполнен, ему разрешена работа в фоне.",
+      );
+      return;
+    }
 
     await askPermission();
 
-    const token = await mod.getToken();
-    if (token) await saveToken(token);
-  } catch {
-    // тихо
+    setStatus("получаю адрес телефона…");
+    let token = "";
+    try {
+      token = await withTimeout(mod.getToken(), 20000);
+    } catch (e) {
+      setStatus("RuStore не выдал адрес телефона: " + errText(e));
+      return;
+    }
+    if (!token) {
+      setStatus("RuStore вернул пустой адрес телефона");
+      return;
+    }
+
+    setStatus("записываю адрес на сервер…");
+    try {
+      await saveToken(token);
+    } catch (e) {
+      setStatus("сервер не принял адрес: " + errText(e));
+      return;
+    }
+    setStatus("включены ✓ (адрес …" + token.slice(-6) + ")");
+  } catch (e) {
+    setStatus("ошибка: " + errText(e));
   }
 }
 
