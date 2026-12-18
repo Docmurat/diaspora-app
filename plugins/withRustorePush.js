@@ -15,8 +15,11 @@
 //   ["./plugins/withRustorePush", { "projectId": "…" }]
 //
 // Работает только в собранном APK; сайту и iPhone не нужен и не мешает.
+const fs = require("fs");
+const path = require("path");
 const {
   withAndroidManifest,
+  withDangerousMod,
   withProjectBuildGradle,
   AndroidConfig,
 } = require("expo/config-plugins");
@@ -72,6 +75,77 @@ function addRustoreRepo(gradle) {
   return gradle.replace(block, (whole) => whole + lines);
 }
 
+// ── Сертификаты Минцифры ТОЛЬКО для серверов RuStore ──────────────────
+// Серверы выдачи адресов RuStore (vkpns.rustore.ru и др.) подписаны
+// корневым сертификатом Минцифры, которого нет в Android. Без него SDK
+// падал с «Trust anchor for certification path not found» (журнал RuStore
+// в Настройках, 18.12). Доверие этим сертификатам — ТОЛЬКО для доменов
+// RuStore (rustore.ru) и журнала сбоев SDK (apptracer.ru). Соединения с
+// нашим api.mingi-tau.ru и всё остальное проверяются как обычно.
+// Файлы: assets/certs/*.pem (скачаны с gu-st.ru 18.12; корневой
+// действует до 2032, выпускающие — до 2027 и 2029).
+const CERTS = [
+  "russian_trusted_root_ca",
+  "russian_trusted_sub_ca",
+  "russian_trusted_sub_ca_2024",
+];
+const TRUSTED_DOMAINS = ["rustore.ru", "apptracer.ru"];
+const NSC_NAME = "network_security_config";
+
+function networkSecurityXml() {
+  return [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    "<!-- Минги-Тау (Веха 72), пишет plugins/withRustorePush.js -->",
+    "<network-security-config>",
+    "  <domain-config>",
+    ...TRUSTED_DOMAINS.map(
+      (d) => '    <domain includeSubdomains="true">' + d + "</domain>",
+    ),
+    "    <trust-anchors>",
+    '      <certificates src="system" />',
+    ...CERTS.map((c) => '      <certificates src="@raw/' + c + '" />'),
+    "    </trust-anchors>",
+    "  </domain-config>",
+    "</network-security-config>",
+    "",
+  ].join("\n");
+}
+
+function withRustoreCerts(config) {
+  config = withDangerousMod(config, [
+    "android",
+    async (cfg) => {
+      const root = cfg.modRequest.projectRoot;
+      const res = path.join(cfg.modRequest.platformProjectRoot, "app", "src", "main", "res");
+      fs.mkdirSync(path.join(res, "raw"), { recursive: true });
+      fs.mkdirSync(path.join(res, "xml"), { recursive: true });
+      for (const c of CERTS) {
+        const from = path.join(root, "assets", "certs", c + ".pem");
+        if (!fs.existsSync(from)) {
+          throw new Error("withRustorePush: нет файла сертификата " + from);
+        }
+        const to = path.join(res, "raw", c + ".pem");
+        fs.copyFileSync(from, to);
+        fs.chmodSync(to, 0o644);
+      }
+      fs.writeFileSync(path.join(res, "xml", NSC_NAME + ".xml"), networkSecurityXml());
+      return cfg;
+    },
+  ]);
+
+  return withAndroidManifest(config, (cfg) => {
+    const app = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
+    const current = app.$["android:networkSecurityConfig"];
+    if (current && current !== "@xml/" + NSC_NAME) {
+      throw new Error(
+        "withRustorePush: в манифесте уже есть другой networkSecurityConfig: " + current,
+      );
+    }
+    app.$["android:networkSecurityConfig"] = "@xml/" + NSC_NAME;
+    return cfg;
+  });
+}
+
 module.exports = function withRustorePush(config, props) {
   const projectId = props && props.projectId;
   if (!projectId || typeof projectId !== "string") {
@@ -79,6 +153,8 @@ module.exports = function withRustorePush(config, props) {
       "withRustorePush: в app.json не указан projectId (ID проекта пушей из консоли RuStore).",
     );
   }
+
+  config = withRustoreCerts(config);
 
   config = withProjectBuildGradle(config, (cfg) => {
     if (cfg.modResults.language !== "groovy") {
