@@ -75,22 +75,20 @@ function addRustoreRepo(gradle) {
   return gradle.replace(block, (whole) => whole + lines);
 }
 
-// ── Сертификаты Минцифры ТОЛЬКО для серверов RuStore ──────────────────
-// Серверы выдачи адресов RuStore (vkpns.rustore.ru и др.) подписаны
-// корневым сертификатом Минцифры, которого нет в Android. Без него SDK
-// падал с «Trust anchor for certification path not found» (журнал RuStore
-// в Настройках, 18.12). Доверие этим сертификатам — ТОЛЬКО для доменов
-// RuStore (rustore.ru) и журнала сбоев SDK (apptracer.ru). Соединения с
+// ── Корневой сертификат HARICA ТОЛЬКО для серверов RuStore ────────────
+// Сервер выдачи адресов vkpns.rustore.ru подписан международным центром
+// HARICA (корень «HARICA TLS RSA Root CA 2021»). Этого корня нет в
+// хранилище старых Android (на Huawei владельца его нет) — SDK падал с
+// «Trust anchor for certification path not found» (журнал RuStore в
+// Настройках, 18.12; цепочку проверили openssl с нашего сервера).
+// Доверие этому корню — ТОЛЬКО для доменов rustore.ru. Соединения с
 // нашим api.mingi-tau.ru и всё остальное проверяются как обычно.
-// Файлы: assets/certs/*.crt (скачаны с gu-st.ru 18.12; НЕ .pem — такие
-// закрыты в .gitignore и не доходят до сборки; корневой
-// действует до 2032, выпускающие — до 2027 и 2029).
-const CERTS = [
-  "russian_trusted_root_ca",
-  "russian_trusted_sub_ca",
-  "russian_trusted_sub_ca_2024",
-];
-const TRUSTED_DOMAINS = ["rustore.ru", "apptracer.ru"];
+// Файл: assets/certs/harica_tls_rsa_root_ca_2021.crt — из набора Mozilla
+// (пакет ca-certificates), действует до 2045. НЕ .pem: такие закрыты в
+// .gitignore и не доходят до сборки.
+// (Сертификаты Минцифры пробовали 18.12 — не нужны, убраны.)
+const CERTS = ["harica_tls_rsa_root_ca_2021"];
+const TRUSTED_DOMAINS = ["rustore.ru"];
 const NSC_NAME = "network_security_config";
 
 function networkSecurityXml() {
