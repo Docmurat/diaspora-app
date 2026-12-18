@@ -82,7 +82,8 @@ function addRustoreRepo(gradle) {
 // в Настройках, 18.12). Доверие этим сертификатам — ТОЛЬКО для доменов
 // RuStore (rustore.ru) и журнала сбоев SDK (apptracer.ru). Соединения с
 // нашим api.mingi-tau.ru и всё остальное проверяются как обычно.
-// Файлы: assets/certs/*.pem (скачаны с gu-st.ru 18.12; корневой
+// Файлы: assets/certs/*.crt (скачаны с gu-st.ru 18.12; НЕ .pem — такие
+// закрыты в .gitignore и не доходят до сборки; корневой
 // действует до 2032, выпускающие — до 2027 и 2029).
 const CERTS = [
   "russian_trusted_root_ca",
@@ -120,11 +121,11 @@ function withRustoreCerts(config) {
       fs.mkdirSync(path.join(res, "raw"), { recursive: true });
       fs.mkdirSync(path.join(res, "xml"), { recursive: true });
       for (const c of CERTS) {
-        const from = path.join(root, "assets", "certs", c + ".pem");
+        const from = path.join(root, "assets", "certs", c + ".crt");
         if (!fs.existsSync(from)) {
           throw new Error("withRustorePush: нет файла сертификата " + from);
         }
-        const to = path.join(res, "raw", c + ".pem");
+        const to = path.join(res, "raw", c + ".crt");
         fs.copyFileSync(from, to);
         fs.chmodSync(to, 0o644);
       }
