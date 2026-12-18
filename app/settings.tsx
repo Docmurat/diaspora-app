@@ -19,7 +19,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Tekmet } from "../components/mingi";
-import { softDeleteMyAccount } from "../services/profileService";
+import { getMyProfile, softDeleteMyAccount } from "../services/profileService";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
 import {
   disablePush,
@@ -99,6 +99,16 @@ export default function SettingsScreen() {
     getNativePushStatus,
   );
   const [nativePushBusy, setNativePushBusy] = useState(false);
+  // Блок пушей в приложении виден ТОЛЬКО владельцу — для разбора жалоб
+  // «не приходят уведомления». Обычным участникам он не нужен: пуши
+  // включаются сами, молча (components/PushBridge.tsx).
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    getMyProfile()
+      .then((p) => setIsOwner(p?.role === "owner"))
+      .catch(() => {});
+  }, []);
   const handleNativePushRetry = async () => {
     if (nativePushBusy) return;
     setNativePushBusy(true);
@@ -238,9 +248,9 @@ export default function SettingsScreen() {
           </>
         )}
 
-        {Platform.OS === "android" && (
+        {Platform.OS === "android" && isOwner && (
           <>
-            <Text style={styles.blockLabel}>{t("set.block.push")}</Text>
+            <Text style={styles.blockLabel}>ПУШИ (ВИДНО ТОЛЬКО ВЛАДЕЛЬЦУ)</Text>
 
             <View style={styles.sectionCard}>
               <SettingsRow
