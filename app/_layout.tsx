@@ -94,6 +94,8 @@ export default function RootLayout() {
             <Stack.Screen name="privacy" />
             {/* Веха 73: публичная страница удаления аккаунта (для Google Play) */}
             <Stack.Screen name="delete-account" />
+            {/* Веха 73: публичная страница стандартов безопасности детей (Google Play) */}
+            <Stack.Screen name="child-safety" />
           </Stack>
         </AppFrame>
         {/* Веха 70: плашка «Нет соединения» поверх всех экранов */}
