@@ -8,6 +8,15 @@
         "buildType": "apk"
       },
       "channel": "production"
+    },
+    "play": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "channel": "production",
+      "env": {
+        "APP_STORE": "play"
+      }
     }
   }
 }

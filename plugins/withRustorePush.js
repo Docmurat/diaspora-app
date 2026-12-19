@@ -163,6 +163,14 @@ function withRustoreCerts(config) {
 }
 
 module.exports = function withRustorePush(config, props) {
+  // Веха 73: сборка для Google Play (профиль "play" в eas.json ставит
+  // APP_STORE=play) идёт БЕЗ RuStore — ни ID проекта, ни сертификата, ни
+  // vendor/maven. Саму библиотеку из этой сборки выключает
+  // react-native.config.js. Пуши в Google Play — своим каналом (FCM).
+  if (process.env.APP_STORE === "play") {
+    return config;
+  }
+
   const projectId = props && props.projectId;
   if (!projectId || typeof projectId !== "string") {
     throw new Error(
