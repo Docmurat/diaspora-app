@@ -1,8 +1,60 @@
 # МИНГИ-ТАУ — память проекта (CLAUDE.md)
 
-> Обновлено: 17.12.2026. ✅ ПРИЛОЖЕНИЕ ОПУБЛИКОВАНО В RUSTORE (сообщил
+> Обновлено: 18.12.2026. ✅ ВЕХА 72 «ПУШИ В ПРИЛОЖЕНИИ ИЗ RUSTORE»
+> ЗАКРЫТА: проверено владельцем вживую — пуш приходит при ЗАКРЫТОМ
+> приложении, со звуком и значком текмета, нажатие открывает экран.
+> Сборка versionCode 4 загружена в RuStore — ЖДЁТ ПРОВЕРКИ магазина.
+> 🔨 СЛЕДУЮЩЕЕ — GOOGLE PLAY (план — пункт В ниже, пуши там — FCM).
+> Подробности Вехи 72 — раздел «ПУШИ В ПРИЛОЖЕНИИ (Веха 72)». Кратко:
+>
+> 72.1 Каналы: сайт — Web Push (В.65); Android из RuStore — RuStore
+>    Push SDK 6.9.1 (В.72); iPhone — APNs и Google Play — FCM пока НЕ
+>    подключены (в базе и почтальоне — заготовки kind 'apns'/'fcm').
+>    Часть SDK «для iOS» — ПУСТАЯ заготовка (нет пушей), отключена в
+>    react-native.config.js.
+> 72.2 Подводные камни, стоившие сборок (НЕ наступать снова):
+>    (а) хранилища RuStore (nexus-external.rustore.ru) НЕ пускают
+>        зарубежные серверы Expo; старый artifactory-external.
+>        vkpartner.ru закрыт → SDK лежит В ПРОЕКТЕ: vendor/maven
+>        (14 библиотек, наполняет scripts/fetch-rustore-sdk.js — ТОЛЬКО
+>        с компьютера в России; папка каждый раз очищается);
+>    (б) библиотека-обёртка — vendor/react-native-rustore-push-6.9.1-
+>        mt3.tgz (наши правки, см. раздел); при правке — поднимать
+>        номер (mt4…) и npm install ./vendor/…tgz, старый tgz удалять;
+>    (в) сервер vkpns.rustore.ru подписан HARICA (корень «HARICA TLS
+>        RSA Root CA 2021»), которого нет в старых Android → «Trust
+>        anchor not found». Корень вшит в APK, доверие ТОЛЬКО для
+>        rustore.ru и apptracer.ru. Сертификаты МИНЦИФРЫ НЕ НУЖНЫ
+>        (пробовали 18.12 — убраны);
+>    (г) .gitignore закрывает *.pem → сертификаты храним как .crt;
+>    (д) при ошибке сборки открывать журнал ИМЕННО ПОСЛЕДНЕЙ сборки
+>        (ссылка из терминала / expo.dev → Builds сверху), не старую
+>        вкладку — 18.12 час искали «старую» ошибку;
+>    (е) на ВМ при вставке команд прилипает ^[[200~ … ~ → «docker:
+>        command not found». Лечение на сеанс: bind 'set enable-
+>        bracketed-paste off'.
+> 72.3 HUAWEI БЕЗ СЕРВИСОВ GOOGLE (телефон владельца): пуш при
+>    закрытом приложении приходит, ТОЛЬКО если в Настройки → Батарея →
+>    Запуск приложений для «Минги-Тау» И для «RuStore» выключено
+>    «Управлять автоматически» и включены автозапуск, косвенный
+>    запуск, работа в фоне. Кодом не обойти. Подсказку пользователям
+>    Huawei — возможно, позже (решения нет).
+> 72.4 Настройки: блок «ПУШИ (ВИДНО ТОЛЬКО ВЛАДЕЛЬЦУ)» — строка
+>    состояния (нажатие = повторить) и «Журнал RuStore» (80 последних
+>    записей SDK). Обычные участники про пуши/RuStore НИЧЕГО не видят
+>    (решение владельца 18.12) — всё включается само после входа.
+> 72.5 Звук: SDK сам создаёт канал «Прочее» (важность обычная) — звук
+>    есть (проверено). Свой канал «Минги-Тау» (баннер сверху) —
+>    отложен; если делать — только с НОВЫМ id канала (важность Android
+>    запоминает навсегда).
+> 72.6 ХВОСТЫ: expo doctor ругается на патч-версии (expo 54.0.36 →
+>    ~54.0.37, expo-constants, expo-file-system) — сборку не роняет,
+>    обновить отдельно (npx expo install --check). Тексты статуса
+>    пушей — только по-русски (их видит лишь владелец).
+>
+>    Ранее — 17.12.2026. ✅ ПРИЛОЖЕНИЕ ОПУБЛИКОВАНО В RUSTORE (сообщил
 > владелец 17.12; сборка versionCode 3). ✅ Веха 71 «Ресурсы» на бою.
-> 🔨 СЛЕДУЮЩЕЕ — ВЕХА 72 «ПУШИ В ПРИЛОЖЕНИИ ИЗ RUSTORE». Новое:
+> Тогда было СЛЕДУЮЩЕЕ — Веха 72 (выполнена 18.12, см. выше):
 >
 > А. ВЕХА 71 ЗАКРЫТА: проверена владельцем, коммит «Веха 71: Ресурсы,
 >    даты соглашений 24.11.2026, номер реестра в политике» (23.11),
@@ -60,8 +112,8 @@
 >    своё имя; нужны ios.bundleIdentifier, пуши через APNs (отдельная
 >    работа), скриншоты под iPhone. Есть ли у владельца зарубежная
 >    карта — ОТВЕТА НЕТ; от него зависят оба магазина.
-> Д. ОЧЕРЕДЬ: (1) Веха 72 — пуши RuStore; (2) зарубежная карта →
->    Google Play / App Store; (3) «Ресурсы» без сети (сохранять на
+> Д. ОЧЕРЕДЬ (обновлено 18.12): (1) ✅ Веха 72 — пуши RuStore; (2)
+>    Google Play (владелец хочет следующим) → App Store; (3) «Ресурсы» без сети (сохранять на
 >    телефоне, как людей и Стену) — предложено, решения нет;
 >    (4) переезд на новый ноутбук — версия Windows не названа.
 >
@@ -1797,6 +1849,71 @@ approve/reject И block/unblock проверяют, что база принял
   файла; в телефон ничего само не сохраняется, файлы живут только на
   сервере, скачивание вручную по нажатию; файл видят только два
   участника диалога.
+
+## ПУШИ В ПРИЛОЖЕНИИ (Веха 72, 17–18.12.2026) — RuStore Push SDK
+
+Путь пуша: уведомление в public.notifications → триггер notify_push
+(В.65) → функция send-push → по каждой подписке участника: web → Web
+Push; rustore → POST https://vkpns.rustore.ru/v1/projects/{ID}/
+messages:send (Bearer сервисный токен) → RuStore на телефоне будит
+приложение → SDK сам показывает уведомление (канал SDK «Прочее»,
+значок @drawable/notification_icon). Нажатие — глубокая ссылка
+diasporaapp://<link без первого «/»> (click_action_type 1), экран
+открывает expo-router.
+
+**База** (supabase/sql/veha72-rustore-push.sql, применён 17.12):
+push_subscriptions += kind ('web'|'rustore'|'fcm'|'apns', по умолчанию
+web); у приложений токен лежит в endpoint, p256dh/auth пустые (для web
+обязательны — check). Функция register_push_token(p_kind, p_token,
+p_lang, p_device) — security definer: один телефон = одна запись за
+ПОСЛЕДНИМ вошедшим (чужую запись с тем же токеном удаляет).
+
+**Сервер:** send-push — ветка rustore (404 от RuStore → подписка
+удаляется; fcm/apns — пропуск с записью в журнал). Ключи в
+~/supabase/.env: RUSTORE_PROJECT_ID (не секрет, он же в app.json) и
+RUSTORE_SERVICE_TOKEN (СЕКРЕТ, 64 знака; копия у владельца в
+C:\dev\Backups\rustore-push.txt); проброшены в docker-compose.yml
+рядом с PUSH_SECRET (копия до правки — docker-compose.yml.bak-veha72).
+После правки .env — docker compose up -d functions (restart не
+подхватывает). Журнал почтальона — таблица push_log.
+Консоль RuStore: Push-уведомления → Проекты → «Минги-Тау Android»,
+пакет ru.mingitau.app, SHA-256 — из expo.dev → Credentials → Android.
+
+**Приложение:**
+- services/nativePushService.ts — включение (RuStore доступен? →
+  разрешение на Android 13+ → getToken 45 с → register_push_token),
+  ON_NEW_TOKEN, выход = deleteToken; состояние и журнал для Настроек.
+  Пакет не импортируется — только NativeModules.RustorePush (на сайте
+  и iPhone модуля нет).
+- components/PushBridge.tsx — сайт и приложение: старт, вход/выход,
+  смена языка.
+- app/settings.tsx — блок пушей только для role = owner (Android).
+- plugins/withRustorePush.js — в app.json с projectId: meta-data
+  project_id + default_notification_icon; значок из
+  assets/notification-icon (5 плотностей) → res/drawable-*;
+  network_security_config: корень assets/certs/harica_tls_rsa_root_
+  ca_2021.crt ТОЛЬКО для rustore.ru и apptracer.ru; в android/
+  build.gradle — exclusiveContent: группы ru.rustore.* и ru.ok.tracer.*
+  берутся ТОЛЬКО из vendor/maven.
+- react-native.config.js — библиотека не подключается к iOS.
+- vendor/react-native-rustore-push-6.9.1-mt3.tgz — официальная обёртка
+  с gitflic, наши правки: убран buildscript (AGP 7.2.2) и package= в
+  манифесте; buildFeatures.buildConfig true; отключён генератор новой
+  архитектуры (модуль идёт через совместимость); onNewIntent(intent:
+  Intent) — без «?» (RN 0.81); PushLog.kt — журнал SDK в памяти +
+  метод getLogs.
+- vendor/maven + scripts/fetch-rustore-sdk.js — см. шапку 72.2(а).
+
+**Пробный пуш себе** (на ВМ; тип — любой существующий, иначе 'system'):
+docker exec supabase-db psql -U supabase_admin -d postgres -c "insert
+into public.notifications (user_id, type, title, body, link) select
+s.user_id, coalesce((select type from public.notifications order by
+created_at desc limit 1), 'system'), 'Проверка ' || to_char(now() at
+time zone 'Europe/Moscow', 'HH24:MI:SS'), 'Если видите время — дошло',
+'/notifications' from public.push_subscriptions s where
+s.kind='rustore' order by s.updated_at desc limit 1 returning id;"
+Затем: select created_at, note from push_log order by created_at desc
+limit 4; — «код 200» = RuStore принял.
 
 ## УВЕДОМЛЕНИЯ (Веха 13+) — своя таблица, переносимая
 
