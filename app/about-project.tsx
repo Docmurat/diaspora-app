@@ -15,6 +15,7 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
+  Image,
   Linking,
   Platform,
   ScrollView,
@@ -30,6 +31,25 @@ import { Tekmet } from "../components/mingi";
 import { t, useLanguage } from "../services/i18nService";
 
 const SUPPORT_URL = "https://tbank.ru/cf/7na5DSL69LB";
+
+// 21.12: команда проекта. Нажатие на карточку открывает Telegram человека.
+// Имена не переводятся; роль и строка — из translations.ts.
+const TEAM = [
+  {
+    name: "Мурат Курджиев",
+    roleKey: "about.team.founderRole",
+    lineKey: "about.team.founderLine",
+    telegram: "Doc_murat",
+    photo: require("../assets/team/murat.jpg"),
+  },
+  {
+    name: "Азамат Джанкезов",
+    roleKey: "about.team.azamatRole",
+    lineKey: "about.team.azamatLine",
+    telegram: "adzhankezov",
+    photo: require("../assets/team/azamat.jpg"),
+  },
+];
 
 // QR-код ссылки поддержки: чёрные клетки одним векторным контуром,
 // сетка QR_SIZE×QR_SIZE. Перегенерировать — попросить Клода при смене ссылки.
@@ -94,6 +114,40 @@ export default function AboutProjectScreen() {
         <Text style={styles.paragraph}>{t("about.p1")}</Text>
 
         <Text style={styles.paragraph}>{t("about.p2")}</Text>
+
+        {/* 21.12: команда проекта (имена не переводятся). */}
+        <Tekmet style={styles.tekmet} />
+
+        <Text style={styles.supportTitle}>{t("about.teamTitle")}</Text>
+
+        {TEAM.map((m, i) => (
+          <TouchableOpacity
+            key={m.telegram}
+            style={[
+              styles.teamCard,
+              i === TEAM.length - 1 && { marginBottom: 6 },
+            ]}
+            activeOpacity={0.85}
+            onPress={() =>
+              Linking.openURL(`https://t.me/${m.telegram}`).catch(() => {})
+            }
+          >
+            <Image source={m.photo} style={styles.teamPhoto} />
+            <View style={styles.teamBody}>
+              <Text style={styles.teamName}>{m.name}</Text>
+              <Text style={styles.teamRole}>{t(m.roleKey)}</Text>
+              <Text style={styles.teamLine}>{t(m.lineKey)}</Text>
+              <View style={styles.teamTgRow}>
+                <Ionicons
+                  name="paper-plane-outline"
+                  size={15}
+                  color="#69B78D"
+                />
+                <Text style={styles.teamTg}>@{m.telegram}</Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        ))}
 
         <Tekmet style={styles.tekmet} />
 
@@ -227,6 +281,64 @@ const styles = StyleSheet.create({
   tekmet: {
     alignSelf: "center",
     marginVertical: 10,
+  },
+
+  teamCard: {
+    borderRadius: 18,
+    borderWidth: 0.75,
+    borderColor: "rgba(93,140,120,0.28)",
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  teamPhoto: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    marginRight: 14,
+    backgroundColor: "#EEF5F1",
+  },
+
+  teamBody: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  teamName: {
+    fontFamily: "Philosopher_700Bold",
+    fontSize: 17,
+    color: "#3F6B5B",
+  },
+
+  teamRole: {
+    fontFamily: "Philosopher_400Regular",
+    fontSize: 15,
+    color: "#719686",
+    marginTop: 1,
+  },
+
+  teamLine: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#4E7364",
+    marginTop: 3,
+  },
+
+  teamTgRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 6,
+  },
+
+  teamTg: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#69B78D",
   },
 
   supportTitle: {

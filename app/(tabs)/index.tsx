@@ -808,7 +808,17 @@ const styles = StyleSheet.create({
   // Обычное (не стеклянное) белое поле поиска — форма прежняя.
   inputPlain: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 16,  
+
+
+
+
+
+
+
+
+
+    tSdyuio[  ]
     borderWidth: 0.75,
     borderColor: "rgba(93,140,120,0.45)",
     overflow: "hidden",
