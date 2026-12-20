@@ -17,7 +17,10 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { Glass, Tekmet } from "../components/mingi";
-import { createInviteRequest } from "../services/inviteRequestService";
+import {
+  createInviteRequest,
+  InviteRequestUserError,
+} from "../services/inviteRequestService";
 
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
@@ -59,9 +62,14 @@ export default function RequestInviteScreen() {
 
       router.back();
     } catch (e) {
-      const message =
-        e instanceof Error ? e.message : t("request.error.send");
-      setError(message);
+      // Свои понятные тексты показываем как есть, технические ошибки
+      // (сеть, база, движок) — общей переведённой фразой.
+      if (e instanceof InviteRequestUserError) {
+        setError(e.message);
+      } else {
+        console.warn("createInviteRequest failed", e);
+        setError(t("request.error.send"));
+      }
     } finally {
       setSubmitting(false);
     }

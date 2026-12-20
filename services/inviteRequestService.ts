@@ -1,5 +1,36 @@
 import { supabase } from '../lib/supabase';
 
+// Ошибка, которую можно показать человеку как есть (наш русский текст).
+// Все прочие (сеть, база) экран заменяет на переведённое «Не удалось
+// отправить заявку» — без английских технических сообщений.
+export class InviteRequestUserError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InviteRequestUserError';
+  }
+}
+
+// Веха 73: в приложении (Android/iOS, движок Hermes) нет глобального
+// crypto — crypto.randomUUID() падал с «Property 'crypto' doesn't exist»
+// (на сайте работало, в браузере crypto есть). Берём crypto, если он
+// есть, иначе собираем UUID v4 сами — для id заявки этого достаточно.
+function makeUuid(): string {
+  const c = (globalThis as any).crypto;
+  if (c && typeof c.randomUUID === 'function') {
+    return c.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') {
+    c.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export type CreateInviteRequestInput = {
   fullName: string;
   contact: string;
@@ -97,14 +128,14 @@ export async function createInviteRequest(input: CreateInviteRequestInput) {
   const parsed = parseContact(input.contact);
 
   if (!fullName) {
-    throw new Error('Введите имя');
+    throw new InviteRequestUserError('Введите имя');
   }
 
   if (!parsed.phone && !parsed.telegram) {
-    throw new Error('Укажите корректный телефон или Telegram');
+    throw new InviteRequestUserError('Укажите корректный телефон или Telegram');
   }
 
-  const requestId = crypto.randomUUID();
+  const requestId = makeUuid();
 
   const { error } = await supabase.from('invite_requests').insert({
     id: requestId,
