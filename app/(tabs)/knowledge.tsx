@@ -72,6 +72,15 @@ const SECTIONS = [
   },
 ];
 
+// Карточка ресурса: сколько строк описания видно в свёрнутом виде и
+// какое описание считать длинным (тогда появляется «Подробнее»).
+const COLLAPSED_LINES = 3;
+function isLongText(text?: string | null): boolean {
+  if (!text) return false;
+  const breaks = (text.match(/\n/g) || []).length;
+  return text.length > 140 || breaks >= 3;
+}
+
 export default function KnowledgeScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const insets = useSafeAreaInsets(); // кнопка «+» — над островком вкладок
@@ -91,6 +100,8 @@ export default function KnowledgeScreen() {
   const [loading, setLoading] = useState(!getCachedResources());
   const [loadFailed, setLoadFailed] = useState(false);
   const [canManage, setCanManage] = useState(false);
+  // Какие карточки развёрнуты (id → true). Сбрасывается при уходе с экрана.
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const isOnline = useOnline();
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -274,7 +285,44 @@ export default function KnowledgeScreen() {
                     )}
                   </View>
 
-                  <Text style={styles.cardText}>{item.description}</Text>
+                  {/* 20.12: длинное описание — свёрнуто до 3 строк,
+                      «Подробнее» разворачивает (нажатие на остальную
+                      карточку по-прежнему открывает сайт). */}
+                  <Text
+                    style={styles.cardText}
+                    numberOfLines={
+                      isLongText(item.description) && !expanded[item.id]
+                        ? COLLAPSED_LINES
+                        : undefined
+                    }
+                  >
+                    {item.description}
+                  </Text>
+
+                  {isLongText(item.description) && (
+                    <TouchableOpacity
+                      hitSlop={8}
+                      activeOpacity={0.7}
+                      onPress={() =>
+                        setExpanded((prev) => ({
+                          ...prev,
+                          [item.id]: !prev[item.id],
+                        }))
+                      }
+                      style={styles.moreButton}
+                    >
+                      <Text style={styles.moreText}>
+                        {expanded[item.id]
+                          ? L("Свернуть", "Show less")
+                          : L("Подробнее", "Show more")}
+                      </Text>
+                      <Feather
+                        name={expanded[item.id] ? "chevron-up" : "chevron-down"}
+                        size={15}
+                        color="#69B78D"
+                      />
+                    </TouchableOpacity>
+                  )}
 
                   <View style={styles.cardBottom}>
                     <Text style={styles.cardUrl} numberOfLines={1}>
@@ -593,6 +641,20 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: "#4E7364",
     marginTop: 6,
+  },
+
+  moreButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    marginTop: 4,
+    gap: 2,
+  },
+
+  moreText: {
+    fontSize: 13.5,
+    fontWeight: "600",
+    color: "#69B78D",
   },
 
   cardBottom: {
