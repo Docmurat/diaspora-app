@@ -313,8 +313,8 @@ export default function KnowledgeScreen() {
                     >
                       <Text style={styles.moreText}>
                         {expanded[item.id]
-                          ? L("Свернуть", "Show less")
-                          : L("Подробнее", "Show more")}
+                          ? L("Свернуть", "Show less", "Къысхарт")
+                          : L("Подробнее", "Show more", "Толуракъ")}
                       </Text>
                       <Feather
                         name={expanded[item.id] ? "chevron-up" : "chevron-down"}
