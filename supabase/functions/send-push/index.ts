@@ -1,4 +1,4 @@
-// Почтальон пушей «Минги-Тау» (Веха 65; каналы приложений — Веха 72).
+// Почтальон пушей «Минги-Тау» (Веха 65; RuStore — Веха 72; Google Play — Веха 78).
 //
 // Кто зовёт: триггер базы trg_notify_push — при рождении каждого
 // НЕтихого уведомления в public.notifications (тихие «Выходного»
@@ -14,7 +14,12 @@
 //   rustore — приложение Android из RuStore (Веха 72): запрос к
 //             vkpns.rustore.ru с СЕРВИСНЫМ ТОКЕНОМ из ~/supabase/.env;
 //             нажатие на пуш открывает приложение ссылкой diasporaapp://…
-//   fcm, apns — заготовки под Google Play и App Store: пока пропускаются.
+//   fcm     — приложение Android из Google Play (Веха 78): Google FCM
+//             HTTP v1; вход по сервисному ключу Firebase из ~/supabase/.env
+//             (FCM_SERVICE_ACCOUNT_B64 — весь JSON-ключ в base64, СЕКРЕТ).
+//             Пуш «только данные» — его показывает сам expo-notifications
+//             в приложении (канал «Минги-Тау»), нажатие ведёт по link;
+//   apns    — заготовка под App Store: пока пропускается.
 // Тексты, перевод и «человек уже в диалоге» — общие для всех каналов.
 //
 // Хитрость чата: для «Новое сообщение:» почтальон ждёт 3 секунды и
@@ -38,6 +43,10 @@ const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "https://mingi-tau.ru";
 const PUSH_SECRET = Deno.env.get("PUSH_SECRET") ?? "";
 const RUSTORE_PROJECT_ID = Deno.env.get("RUSTORE_PROJECT_ID") ?? "";
 const RUSTORE_SERVICE_TOKEN = Deno.env.get("RUSTORE_SERVICE_TOKEN") ?? "";
+const FCM_SERVICE_ACCOUNT_B64 = Deno.env.get("FCM_SERVICE_ACCOUNT_B64") ?? "";
+// Канал уведомлений в приложении из Google Play — его создаёт
+// services/nativePushService.ts (FCM_CHANNEL_ID). Менять ТОЛЬКО вместе.
+const FCM_CHANNEL_ID = "mingi-default";
 const APP_SCHEME = "diasporaapp"; // scheme из app.json — НЕ менять
 
 const MESSAGE_TITLE_PREFIX = "Новое сообщение:";
@@ -328,6 +337,157 @@ async function sendRustorePush(
   return { status: res.status, code };
 }
 
+// --- Отправка в приложение Android из Google Play через FCM (Веха 78) ----
+
+type FcmResult = { status: number; code: string };
+
+// Сервисный ключ Firebase: читаем один раз за жизнь работника.
+let fcmAccount: { project_id: string; client_email: string; private_key: string } | null = null;
+
+function getFcmAccount() {
+  if (fcmAccount) return fcmAccount;
+  if (!FCM_SERVICE_ACCOUNT_B64) return null;
+  try {
+    const bin = atob(FCM_SERVICE_ACCOUNT_B64.trim());
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const acc = JSON.parse(new TextDecoder().decode(bytes));
+    if (!acc.project_id || !acc.client_email || !acc.private_key) return null;
+    fcmAccount = acc;
+    return fcmAccount;
+  } catch {
+    return null;
+  }
+}
+
+// Пропуск Google (access token) живёт час — держим его в памяти и
+// берём новый за минуту до конца.
+let fcmToken = "";
+let fcmTokenUntil = 0;
+
+async function getFcmAccessToken(acc: {
+  client_email: string;
+  private_key: string;
+}): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  if (fcmToken && now < fcmTokenUntil - 60) return fcmToken;
+
+  const header = bytesToB64url(
+    textEncoder.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })),
+  );
+  const claims = bytesToB64url(
+    textEncoder.encode(
+      JSON.stringify({
+        iss: acc.client_email,
+        scope: "https://www.googleapis.com/auth/firebase.messaging",
+        aud: "https://oauth2.googleapis.com/token",
+        iat: now,
+        exp: now + 3600,
+      }),
+    ),
+  );
+
+  // Ключ в формате PEM (PKCS#8): убираем рамки и переносы, остальное — base64.
+  const pem = acc.private_key
+    .replace(/-----BEGIN PRIVATE KEY-----/, "")
+    .replace(/-----END PRIVATE KEY-----/, "")
+    .replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    der,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = new Uint8Array(
+    await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      key,
+      textEncoder.encode(`${header}.${claims}`),
+    ),
+  );
+  const assertion = `${header}.${claims}.${bytesToB64url(signature)}`;
+
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body:
+      "grant_type=" +
+      encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") +
+      "&assertion=" +
+      assertion,
+    signal: AbortSignal.timeout(10_000),
+  });
+  const answer = await res.json().catch(() => ({}));
+  if (!res.ok || !answer.access_token) {
+    throw new Error(
+      "Google не выдал пропуск: код " + res.status + " " +
+        String(answer.error || "") + " " + String(answer.error_description || ""),
+    );
+  }
+  fcmToken = String(answer.access_token);
+  fcmTokenUntil = now + Number(answer.expires_in || 3600);
+  return fcmToken;
+}
+
+async function sendFcmPush(
+  token: string,
+  title: string,
+  body: string,
+  link: string,
+  tag: string,
+): Promise<FcmResult> {
+  const acc = getFcmAccount();
+  if (!acc) throw new Error("ключ Firebase не прочитан");
+  const access = await getFcmAccessToken(acc);
+
+  // «Только данные»: показывает уведомление сам expo-notifications
+  // (ключи title / message / body / channelId — его формат), а нажатие
+  // отдаёт приложению body.link — экран открывает PushBridge.
+  // Все значения data — только строки.
+  const message = {
+    message: {
+      token,
+      data: {
+        title,
+        message: body,
+        body: JSON.stringify({ link, tag }),
+        channelId: FCM_CHANNEL_ID,
+        tag,
+      },
+      android: {
+        priority: "HIGH",
+        ttl: `${PUSH_TTL_SECONDS}s`,
+      },
+    },
+  };
+
+  const res = await fetch(
+    `https://fcm.googleapis.com/v1/projects/${acc.project_id}/messages:send`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${access}`,
+      },
+      body: JSON.stringify(message),
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
+
+  let code = "";
+  try {
+    const answer = await res.json();
+    const details = Array.isArray(answer?.error?.details) ? answer.error.details : [];
+    const fcmCode = details.find((d: any) => d && d.errorCode)?.errorCode;
+    code = String(fcmCode || answer?.error?.status || "");
+  } catch {
+    // успех — разбирать нечего
+  }
+  return { status: res.status, code };
+}
+
 // --- Основная работа ----------------------------------------------------
 
 // Журнал почтальона пишется в базу (public.push_log): журнал контейнера
@@ -443,7 +603,41 @@ async function handleNotification(notificationId: string): Promise<void> {
       continue;
     }
 
-    // Google Play / App Store — каналы ещё не подключены.
+    // Приложение Android из Google Play (Веха 78).
+    if (kind === "fcm") {
+      if (!getFcmAccount()) {
+        await plog(supabase, "Google FCM не настроен (нет ключа в .env) — пропуск");
+        continue;
+      }
+      try {
+        const r = await sendFcmPush(
+          sub.endpoint,
+          shown.title,
+          shownBody,
+          link,
+          String(n.id),
+        );
+        await plog(
+          supabase,
+          "доставка " + sub.id + " (fcm) → код " + r.status +
+            (r.code ? " " + r.code : ""),
+        );
+        // UNREGISTERED / 404 — адрес телефона умер (вышел из аккаунта,
+        // удалил приложение): тихо прибираем за собой.
+        if (r.status === 404 || r.code === "UNREGISTERED") {
+          await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+        }
+      } catch (e) {
+        await plog(
+          supabase,
+          "ошибка доставки " + sub.id + " (fcm): " +
+            String(e && e.message ? e.message : e).slice(0, 160),
+        );
+      }
+      continue;
+    }
+
+    // App Store — канал ещё не подключён.
     if (kind !== "web") {
       await plog(supabase, "канал " + kind + " ещё не подключён — пропуск");
       continue;

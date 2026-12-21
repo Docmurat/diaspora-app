@@ -9,20 +9,26 @@
 // 4) принимает от public/sw.js просьбу «открой экран», когда человек
 //    нажал на пуш при уже открытом сайте, — переходим без перезагрузки.
 //
-// ПРИЛОЖЕНИЕ (services/nativePushService.ts; сейчас — RuStore на Android):
-// те же 1–3. Пункт 4 приложению не нужен: нажатие на пуш открывает
-// приложение глубокой ссылкой diasporaapp://… (её кладёт почтальон
-// send-push), и экран открывает сам expo-router.
+// ПРИЛОЖЕНИЕ (services/nativePushService.ts): те же 1–3.
+// • Версия из RuStore: нажатие на пуш открывает приложение глубокой
+//   ссылкой diasporaapp://… (её кладёт почтальон send-push), экран
+//   открывает сам expo-router.
+// • Версия из Google Play (Веха 78): пуш показывает expo-notifications,
+//   ссылку отдаёт нам — переходим сами (5). Если приложение было
+//   ЗАКРЫТО, ссылку держим, пока стартовая проверка (app/index → splash)
+//   не довела человека до вкладок, — иначе она перебила бы наш переход.
 
-import { router } from "expo-router";
-import { useEffect } from "react";
+import { router, useSegments } from "expo-router";
+import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "../services/i18nService";
 import {
   dropNativePushOnLogout,
+  getLaunchPushLink,
   isNativePushAvailable,
+  subscribeNativePushOpen,
   syncNativePush,
 } from "../services/nativePushService";
 import {
@@ -33,6 +39,42 @@ import {
 
 export default function PushBridge() {
   const lang = useLanguage();
+  const segments = useSegments();
+
+  // (5) Нажатие на пуш Google. readyRef — человек уже дошёл до вкладок
+  // в этом запуске; pendingRef — ссылка, ждущая этого момента.
+  const readyRef = useRef(false);
+  const pendingRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (segments[0] !== "(tabs)") return;
+    readyRef.current = true;
+    const link = pendingRef.current;
+    if (link) {
+      pendingRef.current = null;
+      router.push(link as any);
+    }
+  }, [segments]);
+
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+
+    const open = (link: string) => {
+      if (readyRef.current) router.push(link as any);
+      else pendingRef.current = link;
+    };
+
+    let alive = true;
+    getLaunchPushLink().then((link) => {
+      if (alive && link) open(link);
+    });
+    const unsubscribe = subscribeNativePushOpen(open);
+
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, []);
 
   // Смена языка (и первый запуск): обновляем язык подписки.
   useEffect(() => {
