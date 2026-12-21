@@ -1,5 +1,4 @@
 import { supabase } from "../lib/supabase";
-import { createNotification } from "./notificationService";
 
 export type ChatMessage = {
   id: string;
@@ -167,39 +166,10 @@ export async function getOlderMessages(
   return messages;
 }
 
-// Уведомляем собеседников о новом сообщении. Ошибка здесь не должна
-// мешать отправке — вызывающий заворачивает в try/catch.
-async function notifyParticipants(
-  chatId: string,
-  senderId: string,
-  bodyText: string,
-) {
-  const { data: participants } = await supabase
-    .from("chat_participants")
-    .select("user_id")
-    .eq("chat_id", chatId);
-
-  const { data: me } = await supabase
-    .from("users")
-    .select("first_name, last_name")
-    .eq("id", senderId)
-    .maybeSingle();
-
-  const senderName =
-    `${me?.first_name || ""} ${me?.last_name || ""}`.trim() || "Участник";
-
-  for (const participant of participants || []) {
-    if (participant.user_id === senderId) continue;
-
-    await createNotification({
-      userId: participant.user_id,
-      type: "message",
-      title: `Новое сообщение: ${senderName}`,
-      body: bodyText.slice(0, 140),
-      link: `/chat?userId=${senderId}&name=${encodeURIComponent(senderName)}`,
-    });
-  }
-}
+// Уведомление собеседникам о новом сообщении с Вехи 76 создаёт СЕРВЕР
+// (триггер trg_notify_new_message на messages): раньше его слал телефон
+// отправителя, и при обрыве связи получатель оставался без пуша.
+// Вставлять уведомления вручную участникам теперь запрещено правилами.
 
 export async function sendMessage(
   chatId: string,
@@ -230,10 +200,6 @@ export async function sendMessage(
   if (error || !data) {
     throw new Error(error?.message || "Не удалось отправить сообщение");
   }
-
-  try {
-    await notifyParticipants(chatId, senderId, trimmedText);
-  } catch (e) {}
 
   return data as ChatMessage;
 }
@@ -312,10 +278,6 @@ export async function sendAttachmentMessage(
   if (error || !data) {
     throw new Error(error?.message || "Не удалось отправить вложение");
   }
-
-  try {
-    await notifyParticipants(chatId, senderId, text);
-  } catch (e) {}
 
   return data as ChatMessage;
 }
