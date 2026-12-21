@@ -1,21 +1,89 @@
 # МИНГИ-ТАУ — память проекта (CLAUDE.md)
 
-> Обновлено: 21.12.2026 (вечер). ✅ ВЕХИ 74–77 НА БОЮ, аудит
-> безопасности ЗАВЕРШЁН — приложение готово к публикации. Профиль
-> RuStore подтверждён через VK Business ID (21.12). Веха 73 (Google
-> Play): выпуск ждёт проверки Google, тестировщиков набрано 13.
+> Обновлено: 22.12.2026 (ночь). 🔨 ВЕХА 78 «ПУШИ GOOGLE PLAY (FCM)» —
+> код, сервер и сборки готовы; версия 5 (1.0.0) отправлена на проверку
+> и в Google Play (закрытый тест Alpha), и в RuStore. Пуши RuStore в
+> версии 5 проверены на Huawei владельца ✅. Пуши Google — ЕЩЁ НЕ
+> проверены (нужен телефон с Play Маркетом).
 >
-> 🔨 СЛЕДУЮЩЕЕ (новый чат): GOOGLE PLAY — (1) внести адреса
-> тестировщиков (Закрытое тестирование → Alpha → Тестировщики; адреса
-> НЕ в чат Claude) и после одобрения выпуска разослать ссылку;
-> (2) пуши в Play-версии через Firebase (FCM): проект Firebase (ведёт
-> владелец), kind 'fcm' в push_subscriptions и ветка fcm в send-push
-> (FCM HTTP v1, сервисный ключ — ТОЛЬКО в ~/supabase/.env на ВМ),
-> подключение в сборке "play"; проверить, что ВМ достаёт
-> fcm.googleapis.com и oauth2.googleapis.com; (3) новая сборка play →
-> обновление выпуска в закрытом тесте; (4) через 14 дней — заявка на
-> рабочую версию; (5) новая сборка RuStore (versionCode 5) с
-> исправлениями 20–21.12; (6) App Store.
+> 🔨 СЛЕДУЮЩЕЕ (новый чат): (1) письмо/статус Google об одобрении версии
+> 5 → Play Console → Закрытое тестирование → Alpha → «Тестировщики» →
+> «Копировать ссылку» → разослать 13+ тестировщикам (у кого версия из
+> RuStore — сначала удалить её); список «Тестировщики Минги-Тау» уже
+> привязан к треку и опубликован 21.12; набрать 15–16 человек;
+> (2) проверить пуш Google на телефоне С PLAY МАРКЕТОМ (не Huawei):
+> Настройки → статус «включены ✓ (Google…)», пробный пуш командой ниже с
+> kind='fcm', нажатие открывает экран; (3) через 14 дней — заявка на
+> рабочую версию; (4) модерация RuStore версии 5; (5) январь — R8
+> (см. 78.6); (6) App Store.
+>
+> 78 ПУШИ GOOGLE PLAY (22.12): проект Firebase «Mingi-Tau» (id
+>    mingi-tau, тариф Spark, Analytics ВЫКЛ; старые проекты Diaspora и
+>    DocMurat не трогаем), Android-приложение ru.mingitau.app. FCM API
+>    (V1) — Enabled. Файлы у владельца в C:\dev\Backups:
+>    google-services.json и firebase-server-key.json (СЕКРЕТ). ⚠️ В
+>    Windows скрыты расширения: вписывать имя БЕЗ «.json» (иначе
+>    .json.json — так было и с vapid-keys.txt.txt).
+> 78.1 СЕРВЕР: ВМ достаёт oauth2.googleapis.com и fcm.googleapis.com
+>    (проверено, 404 = связь есть). В ~/supabase/.env —
+>    FCM_SERVICE_ACCOUNT_B64 (весь JSON-ключ в base64 одной строкой;
+>    бэкап .env.bak-fcm), в docker-compose.yml строка 468 (после
+>    RUSTORE_SERVICE_TOKEN; бэкап docker-compose.yml.bak-fcm). send-push:
+>    ветка fcm — пропуск Google (JWT RS256 на WebCrypto, кэш ~час) →
+>    POST fcm.googleapis.com/v1/projects/mingi-tau/messages:send;
+>    сообщение «ТОЛЬКО ДАННЫЕ» в формате expo-notifications (title,
+>    message, body = JSON {link, tag}, channelId «mingi-default», tag),
+>    priority HIGH; 404 / UNREGISTERED → подписка удаляется. Старый
+>    файл — ~/send-push-index.bak-veha77.ts. Проверено: ветка RuStore
+>    после замены работает (код 200).
+> 78.2 ПРИЛОЖЕНИЕ: пакет expo-notifications ~0.32.17. Канал выбирает
+>    ТЕЛЕФОН по модулям сборки (не настройки — eas update один на обе
+>    версии): есть RustorePush → RuStore; нет, но есть ExpoPushTokenManager
+>    → FCM. expo-notifications подгружается require ТОЛЬКО при наличии
+>    родного модуля (requireOptionalNativeModule из "expo") — старые
+>    сборки v4 без модуля обновление по воздуху не уронит. FCM: канал
+>    «Минги-Тау» (id mingi-default, важность HIGH = баннер; id менять
+>    ТОЛЬКО вместе с FCM_CHANNEL_ID в send-push) → разрешение →
+>    getDevicePushTokenAsync → register_push_token('fcm'); смена токена —
+>    addPushTokenListener; выход — unregisterForNotificationsAsync. При
+>    открытом приложении пуш Google НЕ показывается (как сайт), только
+>    колокольчик. Нажатие: PushBridge берёт link из ответа уведомления;
+>    при холодном старте ждёт, пока человек дойдёт до (tabs) (иначе
+>    app/index → splash перебьют переход).
+> 78.3 СБОРКА: новый app.config.js поверх app.json — ТОЛЬКО при
+>    APP_STORE=play: googleServicesFile из переменной-файла
+>    GOOGLE_SERVICES_JSON (expo.dev, окружение production, secret;
+>    создана eas env:create) + плагин expo-notifications (значок —
+>    assets/notification-icon/notification_icon-xxxhdpi.png, цвет
+>    #69B78D, канал по умолчанию mingi-default). Без переменной сборка
+>    play на сервере падает с понятной ошибкой. RuStore-сборка и eas
+>    update от файла не меняются (проверено prebuild обеих). В
+>    RuStore-сборке модуль expo-notifications есть, но не используется.
+>    versionCode = 5 (обе сборки 22.12: play AAB, production APK).
+> 78.4 ВЫПУСКИ 22.12: Google Play — Alpha 5 (1.0.0), «Что нового»:
+>    «Добавлены push-уведомления…», на проверке (предупреждение про
+>    файл деобфускации — норма). RuStore — версия 5 отправлена на
+>    модерацию (демо-пароль обновлён).
+> 78.5 HUAWEI: ПОСЛЕ КАЖДОГО ОБНОВЛЕНИЯ приложения Huawei СБРАСЫВАЕТ
+>    «Запуск приложений» (батарея) на «Управлять автоматически» — пуши
+>    при закрытом приложении пропадают. Лечение — снова выключить авто и
+>    включить 3 переключателя (Минги-Тау и RuStore). Подсказка участникам
+>    Huawei — возможная доработка.
+> 78.6 РЕКОМЕНДАЦИИ PLAY (к версии 4): (а) «Требуется действие:
+>    оптимизация DEX-кода, обфускация 1 %», срок — февраль 2027: включить
+>    сжатие R8 (expo-build-properties, enableMinifyInReleaseBuilds) +
+>    правила для RuStore SDK и Firebase, ПОЛНАЯ проверка на телефонах;
+>    делать в январе, после закрытого теста; (б) устаревшие API
+>    edge-to-edge (Android 15) — внутри библиотек, ждём обновлений Expo;
+>    (в) ограничение ориентации на больших экранах — совет, позже.
+> Пробный пуш в Google-версию — команда раздела «ПУШИ В ПРИЛОЖЕНИИ» с
+> s.kind='fcm' вместо 'rustore'. На ВМ при вставке ^[[200~: команду
+> bind 'set enable-bracketed-paste off' НАБРАТЬ РУКАМИ (вставка её
+> тоже портит).
+>
+>    Ранее — 21.12.2026 (вечер). ✅ ВЕХИ 74–77 НА БОЮ, аудит
+> безопасности ЗАВЕРШЁН. Профиль RuStore подтверждён через VK Business
+> ID (21.12). Тогда было СЛЕДУЮЩЕЕ — Google Play (сделано выше).
 >
 > 76 УВЕДОМЛЕНИЯ (supabase/sql/veha76-notifications.sql, применён,
 >    проверен): (а) уведомление о сообщении в чате теперь создаёт
