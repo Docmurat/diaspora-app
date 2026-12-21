@@ -1,4 +1,4 @@
-// Вкладка «Знания» — пилюли Ресурсы · Статьи · Афиша.
+// Вкладка «Знания» — пилюли Ресурсы · Афиша · Статьи.
 // Статьи — пока заглушка. АФИША — живой раздел (Веха 74), всё её
 // содержимое — в components/EventsSection.tsx; здесь только пилюля и
 // общая кнопка «+». РЕСУРСЫ — живой раздел (Веха 71):
@@ -55,8 +55,8 @@ import {
   ResourceItem,
 } from "../../services/resourcesService";
 
-// Порядок пилюль: Ресурсы · Статьи · Афиша (решение владельца 23.11 —
-// живой раздел первым, заглушки после него).
+// Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
+// живые разделы первыми, недоработанные «Статьи» в конце).
 const SECTIONS = [
   {
     key: "resources",
@@ -64,14 +64,14 @@ const SECTIONS = [
     text: "know.resourcesText",
   },
   {
-    key: "articles",
-    label: "know.articles",
-    text: "know.articlesText",
-  },
-  {
     key: "events",
     label: "know.events",
     text: "know.eventsText",
+  },
+  {
+    key: "articles",
+    label: "know.articles",
+    text: "know.articlesText",
   },
 ];
 
