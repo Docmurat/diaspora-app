@@ -85,6 +85,9 @@ export default function RootLayout() {
             <Stack.Screen name="report-user" />
             <Stack.Screen name="suggest-resource" />
             <Stack.Screen name="resource-edit" />
+            {/* Веха 74: Афиша */}
+            <Stack.Screen name="suggest-event" />
+            <Stack.Screen name="event-edit" />
             <Stack.Screen name="moderation" />
             <Stack.Screen name="moderation-case-details" />
             <Stack.Screen name="moderation-edit-profile" />

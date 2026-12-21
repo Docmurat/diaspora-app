@@ -1,5 +1,7 @@
 // Вкладка «Знания» — пилюли Ресурсы · Статьи · Афиша.
-// Статьи и Афиша — пока заглушки. РЕСУРСЫ — живой раздел (Веха 71):
+// Статьи — пока заглушка. АФИША — живой раздел (Веха 74), всё её
+// содержимое — в components/EventsSection.tsx; здесь только пилюля и
+// общая кнопка «+». РЕСУРСЫ — живой раздел (Веха 71):
 // список полезных сервисов карточками (картинка, название, описание,
 // адрес и стрелка; карточка целиком открывает ссылку),
 // кнопка «Предложить ресурс» у участников, «+» и карандаш — у
@@ -39,6 +41,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import EventsSection from "../../components/EventsSection";
 import TopBar from "../../components/TopBar";
 import { Glass, Tekmet } from "../../components/mingi";
 import { useOnline } from "../../lib/offline";
@@ -168,6 +171,7 @@ export default function KnowledgeScreen() {
 
   const current = SECTIONS.find((s) => s.key === active) || SECTIONS[0];
   const isResources = active === "resources";
+  const isEvents = active === "events";
 
   return (
     <View style={styles.screen}>
@@ -195,7 +199,9 @@ export default function KnowledgeScreen() {
         })}
       </View>
 
-      {isResources ? (
+      {isEvents ? (
+        <EventsSection lang={lang} canManage={canManage} />
+      ) : isResources ? (
         <ScrollView
           style={styles.listScroll}
           contentContainerStyle={styles.listContainer}
@@ -410,11 +416,13 @@ export default function KnowledgeScreen() {
 
       {/* Новый ресурс — плавающая кнопка над капсулой вкладок (как «+»
           на Стене). Только основатель и модераторы. */}
-      {isResources && canManage && (
+      {(isResources || isEvents) && canManage && (
         <TouchableOpacity
           style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
           activeOpacity={0.85}
-          onPress={() => router.push("/resource-edit" as any)}
+          onPress={() =>
+            router.push((isEvents ? "/event-edit" : "/resource-edit") as any)
+          }
         >
           <Glass
             radius={26}
