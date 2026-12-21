@@ -107,6 +107,15 @@ export function parseTimeInput(raw: string): string | null | "" {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
+// Маска поля времени, как у даты в анкете (formatBirthDateInput в
+// store/user.ts): человек набирает цифры как угодно — «1930», «19 30»,
+// «19.30» — поле само показывает «19:30».
+export function formatTimeInput(input: string): string {
+  const digits = input.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
 const MONTHS_RU = [
   "января", "февраля", "марта", "апреля", "мая", "июня",
   "июля", "августа", "сентября", "октября", "ноября", "декабря",

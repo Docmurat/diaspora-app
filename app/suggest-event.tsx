@@ -34,8 +34,11 @@ import {
   EVENT_CITY_MAX,
   EVENT_PLACE_MAX,
   EVENT_TITLE_MAX,
+  formatTimeInput,
+  parseDateInput,
   suggestEvent,
 } from "../services/eventsService";
+import { formatBirthDateInput } from "../store/user";
 import { normalizeUrl } from "../services/resourcesService";
 
 const glassInputProps = {
@@ -55,6 +58,7 @@ export default function SuggestEventScreen() {
 
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [city, setCity] = useState("");
   const [place, setPlace] = useState("");
   const [url, setUrl] = useState("");
@@ -90,6 +94,16 @@ export default function SuggestEventScreen() {
       return;
     }
 
+    if (!parseDateInput(date)) {
+      setError(
+        L(
+          "Проверьте дату: нужна в виде ДД.ММ.ГГГГ",
+          "Check the date: use DD.MM.YYYY",
+        ),
+      );
+      return;
+    }
+
     if (url.trim() && !normalizeUrl(url)) {
       setError(
         L(
@@ -105,7 +119,14 @@ export default function SuggestEventScreen() {
       setSending(true);
       setError("");
 
-      await suggestEvent({ title, date, city, place, url, comment });
+      await suggestEvent({
+        title,
+        date: time.trim() ? `${date}, ${time}` : date,
+        city,
+        place,
+        url,
+        comment,
+      });
 
       setSuccess(true);
     } catch (e) {
@@ -214,22 +235,39 @@ export default function SuggestEventScreen() {
           />
         </Glass>
 
-        <Glass {...glassInputProps} style={styles.inputWrap}>
-          <TextInput
-            style={styles.input}
-            value={date}
-            onChangeText={(text) => {
-              setDate(text);
-              setError("");
-            }}
-            placeholder={L(
-              "Дата и время * (например, 15.01.2027, 19:00)",
-              "Date and time * (e.g. 15.01.2027, 19:00)",
-            )}
-            placeholderTextColor="#8FA79A"
-            maxLength={60}
-          />
-        </Glass>
+        {/* Дата и время — с той же маской, что дата рождения в анкете:
+            цифры в любом виде → «ДД.ММ.ГГГГ» и «ЧЧ:ММ». */}
+        <View style={styles.row}>
+          <Glass {...glassInputProps} style={{ ...styles.inputWrap, flex: 3 }}>
+            <TextInput
+              style={styles.input}
+              value={date}
+              onChangeText={(text) => {
+                setDate(formatBirthDateInput(text));
+                setError("");
+              }}
+              placeholder={L("Дата * ДД.ММ.ГГГГ", "Date * DD.MM.YYYY")}
+              placeholderTextColor="#8FA79A"
+              keyboardType="number-pad"
+              maxLength={10}
+            />
+          </Glass>
+
+          <Glass {...glassInputProps} style={{ ...styles.inputWrap, flex: 2 }}>
+            <TextInput
+              style={styles.input}
+              value={time}
+              onChangeText={(text) => {
+                setTime(formatTimeInput(text));
+                setError("");
+              }}
+              placeholder={L("Время ЧЧ:ММ", "Time HH:MM")}
+              placeholderTextColor="#8FA79A"
+              keyboardType="number-pad"
+              maxLength={5}
+            />
+          </Glass>
+        </View>
 
         <Glass {...glassInputProps} style={styles.inputWrap}>
           <TextInput
@@ -390,6 +428,11 @@ const styles = StyleSheet.create({
     color: "#7E988B",
     textAlign: "center",
     marginBottom: 20,
+  },
+
+  row: {
+    flexDirection: "row",
+    gap: 10,
   },
 
   inputWrap: {

@@ -32,6 +32,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
+import { formatBirthDateInput } from "../store/user";
 import { Glass, Tekmet } from "../components/mingi";
 import { t, useLanguage } from "../services/i18nService";
 import {
@@ -41,6 +42,7 @@ import {
   EVENT_DESCRIPTION_MAX,
   EVENT_PLACE_MAX,
   EVENT_TITLE_MAX,
+  formatTimeInput,
   getEvent,
   isoToInput,
   parseDateInput,
@@ -391,12 +393,14 @@ export default function EventEditScreen() {
               style={styles.input}
               value={date}
               onChangeText={(text) => {
-                setDate(text);
+                // Та же маска, что у даты рождения в анкете: цифры в
+                // любом виде → «ДД.ММ.ГГГГ».
+                setDate(formatBirthDateInput(text));
                 setError("");
               }}
-              placeholder="Дата * 15.01.2027"
+              placeholder="Дата * ДД.ММ.ГГГГ"
               placeholderTextColor="#8FA79A"
-              keyboardType="numbers-and-punctuation"
+              keyboardType="number-pad"
               maxLength={10}
             />
           </Glass>
@@ -406,12 +410,12 @@ export default function EventEditScreen() {
               style={styles.input}
               value={time}
               onChangeText={(text) => {
-                setTime(text);
+                setTime(formatTimeInput(text));
                 setError("");
               }}
-              placeholder="19:00"
+              placeholder="Время ЧЧ:ММ"
               placeholderTextColor="#8FA79A"
-              keyboardType="numbers-and-punctuation"
+              keyboardType="number-pad"
               maxLength={5}
             />
           </Glass>
