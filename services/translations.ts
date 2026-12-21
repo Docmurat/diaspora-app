@@ -1113,6 +1113,17 @@ export const STRINGS: Record<string, Entry> = {
     en: "What's wrong with this post?",
     kb: "Бу постда не терсди?",
   },
+  // 21.12: жалоба на комментарий стены.
+  "post.reportComment": {
+    ru: "Пожаловаться",
+    en: "Report",
+    kb: "Тарыгъыргъа",
+  },
+  "post.reportCommentPh": {
+    ru: "Что не так с этим комментарием?",
+    en: "What's wrong with this comment?",
+    kb: "Бу комментарийде не терсди?",
+  },
   "post.reportNote": {
     ru: "Жалобу увидят модераторы. Автору о ней не сообщается.",
     en: "The moderators will see the report. The author is not informed.",

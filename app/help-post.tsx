@@ -63,6 +63,7 @@ import {
   isHelpModerator,
   markHelpPostNotificationsRead,
   reopenHelpPost,
+  reportHelpComment,
   reportHelpPost,
   unblockHelpPost,
 } from "../services/helpService";
@@ -383,6 +384,36 @@ export default function HelpPostScreen() {
   const [reportText, setReportText] = useState("");
   const [reportSending, setReportSending] = useState(false);
   const [reportDone, setReportDone] = useState(false);
+
+  // Жалоба на комментарий (21.12): открыта форма у одного комментария
+  // за раз; отправленные помечаются, чтобы не жаловаться дважды.
+  const [commentReportId, setCommentReportId] = useState<string | null>(null);
+  const [commentReportText, setCommentReportText] = useState("");
+  const [commentReportSending, setCommentReportSending] = useState(false);
+  const [commentReported, setCommentReported] = useState<Record<string, boolean>>({});
+
+  const handleSendCommentReport = async (comment: HelpCommentItem) => {
+    if (!post || !comment.author || commentReportSending) return;
+    if (!commentReportText.trim()) return;
+    setCommentReportSending(true);
+    setActionError("");
+    try {
+      await reportHelpComment(
+        post.id,
+        comment.author.id,
+        comment.body,
+        commentReportText,
+      );
+      setCommentReported((prev) => ({ ...prev, [comment.id]: true }));
+      setCommentReportId(null);
+      setCommentReportText("");
+    } catch (e: any) {
+      console.log("Жалоба на комментарий не ушла:", e);
+      setActionError(e?.message || t("post.error.report"));
+    } finally {
+      setCommentReportSending(false);
+    }
+  };
 
   const handleSendReport = async () => {
     if (!post?.author || reportSending || !reportText.trim()) return;
@@ -1200,6 +1231,12 @@ export default function HelpPostScreen() {
                   : null;
                 const canDelete = comment.isMine || post.isMine;
                 const armed = deleteArmedId === comment.id;
+                // Пожаловаться: чужой комментарий, не модератор (он
+                // действует напрямую), не демо-пост.
+                const canReport =
+                  !comment.isMine && !isModerator && !isDemoPost && !!comment.author;
+                const reportOpenHere = commentReportId === comment.id;
+                const reportedHere = !!commentReported[comment.id];
 
                 return (
                   <View key={comment.id} style={styles.commentRow}>
@@ -1280,7 +1317,74 @@ export default function HelpPostScreen() {
                             </Text>
                           </TouchableOpacity>
                         )}
+
+                        {canReport && (
+                          <TouchableOpacity
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                            disabled={reportedHere}
+                            onPress={() => {
+                              setCommentReportId(reportOpenHere ? null : comment.id);
+                              setCommentReportText("");
+                              setDeleteArmedId(null);
+                            }}
+                          >
+                            <Text
+                              style={[
+                                styles.commentActionText,
+                                reportedHere && { color: "#96AC9E" },
+                              ]}
+                            >
+                              {reportedHere
+                                ? t("report.success.title")
+                                : t("post.reportComment")}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
                       </View>
+
+                      {reportOpenHere && !reportedHere && (
+                        <View style={styles.reportBox}>
+                          <TextInput
+                            style={styles.reportInput}
+                            multiline
+                            placeholder={t("post.reportCommentPh")}
+                            placeholderTextColor="#8FA79A"
+                            value={commentReportText}
+                            onChangeText={setCommentReportText}
+                            editable={!commentReportSending}
+                          />
+                          <View style={styles.reportButtons}>
+                            <TouchableOpacity
+                              style={[
+                                styles.reportSend,
+                                (!commentReportText.trim() || commentReportSending) && {
+                                  opacity: 0.6,
+                                },
+                              ]}
+                              disabled={!commentReportText.trim() || commentReportSending}
+                              onPress={() => handleSendCommentReport(comment)}
+                            >
+                              <Text style={styles.reportSendText}>
+                                {commentReportSending
+                                  ? t("common.sending")
+                                  : t("report.submit")}
+                              </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setCommentReportId(null);
+                                setCommentReportText("");
+                              }}
+                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                            >
+                              <Text style={styles.reportCancel}>
+                                {t("common.cancel")}
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                          <Text style={styles.modMenuHint}>{t("post.reportNote")}</Text>
+                        </View>
+                      )}
                     </View>
                   </View>
                 );

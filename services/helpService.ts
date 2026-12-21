@@ -1211,3 +1211,32 @@ export async function reportHelpPost(
 
   if (error) throw new Error(error.message);
 }
+
+// ЖАЛОБА НА КОММЕНТАРИЙ (21.12, аудит Вехи 75). Тот же конвейер
+// complaints, без новых полей в базе: target — автор комментария,
+// help_post_id — пост (модератор откроет его из карточки), а сам текст
+// комментария — в причине жалобы, чтобы модератор видел, о чём речь,
+// даже если автор успеет его удалить. Уведомление модераторам шлёт
+// прежний триггер notify_moderators_new_complaint.
+export async function reportHelpComment(
+  postId: string,
+  commentAuthorId: string,
+  commentBody: string,
+  reason: string,
+): Promise<void> {
+  const myUserId = await getCurrentUserId();
+  const text = reason.trim();
+  if (!text) throw new Error(t("wallSvc.error.reportEmpty"));
+
+  const quoted = commentBody.trim().slice(0, 500);
+
+  const { error } = await supabase.from("complaints").insert({
+    reporter_user_id: myUserId,
+    target_user_id: commentAuthorId,
+    help_post_id: postId,
+    reason: `Жалоба на КОММЕНТАРИЙ к посту Стены помощи. ${text}\n\nТекст комментария: «${quoted}»`,
+    status: "pending",
+  });
+
+  if (error) throw new Error(error.message);
+}
