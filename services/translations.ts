@@ -1576,14 +1576,41 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Почта тюрлендириу",
   },
   "mail.desc": {
-    ru: "Укажите новую электронную почту и подтвердите изменение через письмо, которое придёт на неё.",
-    en: "Enter your new email address and confirm the change via the email that will arrive there.",
-    kb: "Джангы электронная почтаны джазыгъыз эмда тюрлениуню анга келлик письмо бла бегитигиз.",
+    // 22.12: смена почты — нашим кодом (как при регистрации). kb: null —
+    // русский, пока владелец не даст перевод новых строк.
+    ru: "Укажите новую электронную почту — мы пришлём на неё код подтверждения.",
+    en: "Enter your new email address — we will send a confirmation code to it.",
+    kb: null,
   },
   "mail.ph": {
     ru: "Новая электронная почта",
     en: "New email",
     kb: "Джангы электронная почта",
+  },
+  "mail.getCode": {
+    ru: "Получить код",
+    en: "Get code",
+    kb: null,
+  },
+  "mail.codeSent": {
+    ru: "Код отправлен на {почта}. Проверьте почту, в том числе папку «Спам».",
+    en: "The code has been sent to {почта}. Check your inbox, including the spam folder.",
+    kb: null,
+  },
+  "mail.codePh": {
+    ru: "Код из письма",
+    en: "Code from the email",
+    kb: null,
+  },
+  "mail.confirm": {
+    ru: "Подтвердить",
+    en: "Confirm",
+    kb: null,
+  },
+  "mail.otherEmail": {
+    ru: "Указать другую почту",
+    en: "Use a different email",
+    kb: null,
   },
   "mail.error.empty": {
     ru: "Введите новую почту",
@@ -1596,9 +1623,9 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Почтаны тюз джазыгъыз.",
   },
   "mail.success": {
-    ru: "Запрос отправлен. Подтвердите смену почты через письмо, которое пришло на ваш email.",
-    en: "Request sent. Confirm the change via the email that has arrived in your inbox.",
-    kb: "Тилек ийилди. Почта тюрлениуню сизге келген письмо бла бегитигиз.",
+    ru: "Готово! Почта изменена. Теперь входите с новым адресом.",
+    en: "Done! Your email has been changed. Sign in with the new address from now on.",
+    kb: null,
   },
   "mail.error.taken": {
     ru: "Пользователь с такой электронной почтой уже зарегистрирован.",

@@ -21,40 +21,6 @@ import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 
-function getChangeEmailErrorMessage(message?: string) {
-  if (!message) {
-    return t("mail.error.change");
-  }
-
-  const normalized = message.toLowerCase();
-
-  if (
-    normalized.includes(
-      "a user with this email address has already been registered",
-    )
-  ) {
-    return t("mail.error.taken");
-  }
-
-  if (normalized.includes("unable to validate email address")) {
-    return t("mail.error.invalid");
-  }
-
-  if (normalized.includes("email rate limit exceeded")) {
-    return t("mail.error.rate");
-  }
-
-  if (normalized.includes("same email")) {
-    return t("mail.error.same");
-  }
-
-  if (normalized.includes("for security purposes")) {
-    return t("mail.error.security");
-  }
-
-  return t("mail.error.request");
-}
-
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -72,11 +38,34 @@ export default function ChangeEmailScreen() {
   });
 
   const [newEmail, setNewEmail] = useState("");
+  const [code, setCode] = useState("");
+  // Шаг 1 — ввод почты, шаг 2 — ввод кода из письма.
+  const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  const handleChangeEmail = async () => {
+  // 22.12.2026: смена почты — нашим почтальоном send-email-code с кодом
+  // (как при регистрации). Встроенная почта службы auth на ВМ не
+  // настроена — прежний supabase.auth.updateUser({ email }) всегда падал
+  // с «Не удалось отправить запрос на смену почты».
+  const callMailer = async (body: Record<string, string>) => {
+    const { data, error: fnError } = await supabase.functions.invoke(
+      "send-email-code",
+      { body: { ...body, purpose: "change_email" } },
+    );
+    if (fnError) {
+      let message = t("mail.error.request");
+      try {
+        const context = await (fnError as any).context?.json?.();
+        if (context?.error) message = context.error;
+      } catch {}
+      throw new Error(message);
+    }
+    return data;
+  };
+
+  const handleSendCode = async () => {
     const email = newEmail.trim().toLowerCase();
 
     if (!email) {
@@ -94,22 +83,31 @@ export default function ChangeEmailScreen() {
       setLoading(true);
       setError("");
       setSuccessMessage("");
+      await callMailer({ action: "send", email });
+      setCode("");
+      setStep(2);
+    } catch (e: any) {
+      console.log("Ошибка отправки кода смены почты:", e);
+      setError(e?.message || t("mail.error.request"));
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const { error: updateError } = await supabase.auth.updateUser({
-        email,
-      });
+  const handleConfirm = async () => {
+    const email = newEmail.trim().toLowerCase();
+    if (!code.trim()) return;
 
-      if (updateError) {
-        setError(getChangeEmailErrorMessage(updateError.message));
-        return;
-      }
-
-      setSuccessMessage(
-        t("mail.success"),
-      );
+    try {
+      setLoading(true);
+      setError("");
+      await callMailer({ action: "change_email", email, code: code.trim() });
+      // Подтянуть новую почту в сессию приложения.
+      await supabase.auth.refreshSession().catch(() => {});
+      setSuccessMessage(t("mail.success"));
     } catch (e: any) {
       console.log("Ошибка смены почты:", e);
-      setError(getChangeEmailErrorMessage(e?.message));
+      setError(e?.message || t("mail.error.change"));
     } finally {
       setLoading(false);
     }
@@ -166,35 +164,83 @@ export default function ChangeEmailScreen() {
               }}
               autoCapitalize="none"
               keyboardType="email-address"
+              editable={step === 1 && !loading}
             />
           </Glass>
+
+          {step === 2 && !successMessage && (
+            <>
+              <Text style={styles.description}>
+                {t("mail.codeSent", { почта: newEmail.trim().toLowerCase() })}
+              </Text>
+
+              <Glass {...glassInputProps} style={styles.inputWrap}>
+                <TextInput
+                  placeholder={t("mail.codePh")}
+                  placeholderTextColor="#8FA79A"
+                  style={styles.input}
+                  value={code}
+                  onChangeText={(text) => {
+                    setCode(text.replace(/\D/g, "").slice(0, 6));
+                    setError("");
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  editable={!loading}
+                />
+              </Glass>
+            </>
+          )}
 
           {!!error && <Text style={styles.error}>{error}</Text>}
           {!!successMessage && (
             <Text style={styles.success}>{successMessage}</Text>
           )}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleChangeEmail}
-            disabled={loading || !newEmail.trim()}
-            style={[
-              styles.primaryShadow,
-              (loading || !newEmail.trim()) && styles.disabled,
-            ]}
-          >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+          {!successMessage && (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={step === 1 ? handleSendCode : handleConfirm}
+              disabled={
+                loading || (step === 1 ? !newEmail.trim() : code.trim().length < 6)
+              }
+              style={[
+                styles.primaryShadow,
+                (loading ||
+                  (step === 1 ? !newEmail.trim() : code.trim().length < 6)) &&
+                  styles.disabled,
+              ]}
             >
-              <View style={styles.buttonInner}>
-                <Text style={styles.primaryButtonText}>
-                  {loading ? t("common.sending") : t("edit.changeEmail")}
-                </Text>
-              </View>
-            </Glass>
-          </TouchableOpacity>
+              <Glass
+                radius={18}
+                tintColor="rgba(105,183,141,0.92)"
+                borderColor="rgba(255,255,255,0.85)"
+              >
+                <View style={styles.buttonInner}>
+                  <Text style={styles.primaryButtonText}>
+                    {loading
+                      ? t("common.sending")
+                      : step === 1
+                        ? t("mail.getCode")
+                        : t("mail.confirm")}
+                  </Text>
+                </View>
+              </Glass>
+            </TouchableOpacity>
+          )}
+
+          {step === 2 && !successMessage && (
+            <TouchableOpacity
+              onPress={() => {
+                setStep(1);
+                setCode("");
+                setError("");
+              }}
+              style={styles.secondaryLink}
+            >
+              <Text style={styles.secondaryLinkText}>{t("mail.otherEmail")}</Text>
+            </TouchableOpacity>
+          )}
 
         </View>
       </KeyboardAwareScrollView>
@@ -203,6 +249,18 @@ export default function ChangeEmailScreen() {
 }
 
 const styles = StyleSheet.create({
+  secondaryLink: {
+    alignSelf: "center",
+    marginTop: 16,
+    ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
+  },
+
+  secondaryLinkText: {
+    fontSize: 14.5,
+    color: "#719686",
+    textDecorationLine: "underline",
+  },
+
   backLink: {
     position: "absolute",
     left: 20,

@@ -29,7 +29,24 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function buildHtml(code: string) {
+// purpose: "register" (регистрация, по умолчанию) или "change_email"
+// (смена почты в профиле — с 22.12.2026 тоже нашим кодом: встроенная
+// почта службы auth на ВМ не настроена — ящик supabase-mail не существует).
+function purposeTexts(purpose: string) {
+  if (purpose === "change_email") {
+    return {
+      lead: "Код подтверждения для смены почты",
+      ignore: "Если вы не меняли почту в «Минги-Тау», просто удалите это письмо.",
+    };
+  }
+  return {
+    lead: "Код подтверждения для завершения регистрации",
+    ignore: "Если вы не регистрировались в «Минги-Тау», просто удалите это письмо.",
+  };
+}
+
+function buildHtml(code: string, purpose = "register") {
+  const texts = purposeTexts(purpose);
   return `<!DOCTYPE html>
 <html lang="ru">
 <body style="margin:0;padding:0;background:#F4FAF4;font-family:Arial,Helvetica,sans-serif;">
@@ -38,11 +55,11 @@ function buildHtml(code: string) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#FFFFFF;border-radius:20px;padding:32px 28px;border:1px solid #DCEBE1;">
         <tr><td align="center" style="font-size:26px;font-weight:bold;color:#3F6B5B;padding-bottom:4px;">Минги-Тау</td></tr>
         <tr><td align="center" style="font-size:11px;letter-spacing:3px;color:#719686;padding-bottom:20px;">КАРАЧАЕВО-БАЛКАРСКОЕ СООБЩЕСТВО</td></tr>
-        <tr><td align="center" style="font-size:15px;color:#4E7364;line-height:22px;padding-bottom:20px;">Код подтверждения для завершения регистрации</td></tr>
+        <tr><td align="center" style="font-size:15px;color:#4E7364;line-height:22px;padding-bottom:20px;">${texts.lead}</td></tr>
         <tr><td align="center" style="padding-bottom:20px;">
           <div style="display:inline-block;background:#EDF7F0;border:1px solid #9FC5AF;border-radius:16px;padding:16px 28px;font-size:32px;letter-spacing:8px;color:#3F6B5B;font-weight:bold;">${code}</div>
         </td></tr>
-        <tr><td align="center" style="font-size:13px;color:#7E988B;line-height:20px;">Код действует ${CODE_TTL_MINUTES} минут.<br>Если вы не регистрировались в «Минги-Тау», просто удалите это письмо.</td></tr>
+        <tr><td align="center" style="font-size:13px;color:#7E988B;line-height:20px;">Код действует ${CODE_TTL_MINUTES} минут.<br>${texts.ignore}</td></tr>
       </table>
     </td></tr>
   </table>
@@ -218,7 +235,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { action, email, code } = await req.json();
+    const { action, email, code, purpose: rawPurpose } = await req.json();
+    const purpose = rawPurpose === "change_email" ? "change_email" : "register";
     const normalizedEmail = String(email || "")
       .trim()
       .toLowerCase();
@@ -234,6 +252,40 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Смена почты — только вошедшему: узнаём, кто просит, по его токену.
+    let changingUserId: string | null = null;
+    if (purpose === "change_email" || action === "change_email") {
+      const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: authData } = await supabase.auth.getUser(token);
+      changingUserId = authData?.user?.id ?? null;
+      if (!changingUserId) {
+        return json({ error: "Войдите в аккаунт ещё раз" }, 401);
+      }
+      // Заблокированный или удалённый почту не меняет: иначе он мог бы
+      // «освободить» адрес, на который наложены санкции.
+      const { data: me } = await supabase
+        .from("users")
+        .select("is_blocked, is_deleted")
+        .eq("id", changingUserId)
+        .maybeSingle();
+      if (me?.is_blocked || me?.is_deleted) {
+        return json({ error: "Смена почты недоступна. Напишите администрации." }, 403);
+      }
+      if ((authData.user.email || "").toLowerCase() === normalizedEmail) {
+        return json({ error: "Это и так ваша текущая почта" }, 400);
+      }
+      const { data: taken } = await supabase
+        .from("users")
+        .select("id")
+        .eq("email", normalizedEmail)
+        .neq("id", changingUserId)
+        .limit(1)
+        .maybeSingle();
+      if (taken) {
+        return json({ error: "Эта почта уже занята другим участником" }, 409);
+      }
+    }
 
     if (action === "send") {
       // Защита от спама: не чаще одного письма в минуту
@@ -284,16 +336,17 @@ Deno.serve(async (req) => {
       }
 
       try {
+        const texts = purposeTexts(purpose);
         await sendViaYandex(
           normalizedEmail,
           `Mingi-Tau: code ${newCode}`,
           [
-            `Ваш код подтверждения: ${newCode}`,
+            `${texts.lead}: ${newCode}`,
             "",
             `Код действует ${CODE_TTL_MINUTES} минут.`,
-            "Если вы не регистрировались в «Минги-Тау», просто удалите это письмо.",
+            texts.ignore,
           ].join("\n"),
-          buildHtml(newCode),
+          buildHtml(newCode, purpose),
         );
       } catch (mailError) {
         console.error("почтальон: отправка не удалась:", mailError);
@@ -306,7 +359,7 @@ Deno.serve(async (req) => {
       return json({ sent: true });
     }
 
-    if (action === "verify") {
+    if (action === "verify" || action === "change_email") {
       const inputCode = String(code || "").trim();
 
       if (!inputCode) {
@@ -350,7 +403,40 @@ Deno.serve(async (req) => {
         .update({ verified: true })
         .eq("id", row.id);
 
-      return json({ verified: true });
+      if (action === "verify") {
+        return json({ verified: true });
+      }
+
+      // action === "change_email": код верный — меняем почту входа и
+      // почту в анкете. Служебный ключ: сторож анкеты (Веха 77) пишет
+      // только прямые запросы людей, сюда он не вмешивается.
+      const { error: authError } = await supabase.auth.admin.updateUserById(
+        changingUserId!,
+        { email: normalizedEmail, email_confirm: true },
+      );
+      if (authError) {
+        console.error("смена почты: auth не принял:", authError.message);
+        const taken = /already|registered|exists/i.test(authError.message || "");
+        return json(
+          { error: taken ? "Эта почта уже занята" : "Не удалось сменить почту" },
+          taken ? 409 : 500,
+        );
+      }
+
+      const { error: profileError } = await supabase
+        .from("users")
+        .update({ email: normalizedEmail, updated_at: new Date().toISOString() })
+        .eq("id", changingUserId!);
+      if (profileError) {
+        console.error("смена почты: анкета не обновилась:", profileError.message);
+      }
+
+      await supabase
+        .from("email_verification_codes")
+        .delete()
+        .eq("email", normalizedEmail);
+
+      return json({ changed: true });
     }
 
     return json({ error: "Неизвестное действие" }, 400);
