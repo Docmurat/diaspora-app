@@ -71,6 +71,19 @@ import { dateLocale, t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
 import CachedImage from "../components/CachedImage";
 
+// Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
+// у живой ссылки и у переписки из памяти (24.12.2026).
+function photoKey(path?: string | null): string | undefined {
+  return path ? `chat-attachments/${path}` : undefined;
+}
+
+// Адрес-заглушка для фото из памяти: само фото берётся из памяти
+// телефона по ключу; в сеть этот адрес не ведёт (без подписи сервер
+// его не отдаст) — если фото в памяти нет, рамка просто пустая.
+function photoFallbackUri(path: string): string {
+  return `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/sign/chat-attachments/${path}`;
+}
+
 type OtherProfile = {
   id: string;
   first_name: string | null;
@@ -406,7 +419,9 @@ export default function ChatScreen() {
 
       // Веха 70: сначала — переписка из памяти телефона. Показываем её
       // сразу (и без сети тоже), а свежую догружаем с сервера поверх.
-      const cached = fromCacheRef.current ? null : await readDialogCache(otherUserId);
+      const cached = fromCacheRef.current
+        ? null
+        : await readDialogCache(otherUserId);
       if (cached) {
         myUserIdRef.current = cached.userId;
         chatIdRef.current = cached.chatId;
@@ -827,9 +842,7 @@ export default function ChatScreen() {
     () =>
       groupedMessages.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <Text style={styles.emptyTitle}>
-            {t("chats.noMessagesPreview")}
-          </Text>
+          <Text style={styles.emptyTitle}>{t("chats.noMessagesPreview")}</Text>
           <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
         </View>
       ) : (
@@ -868,10 +881,23 @@ export default function ChatScreen() {
                   >
                     <CachedImage
                       source={{ uri: message.attachmentUrl }}
+                      cacheKey={photoKey(message.attachment_path)}
                       style={styles.imageAttachment}
                       resizeMode="cover"
                     />
                   </TouchableOpacity>
+                ) : fromCache && message.attachment_path ? (
+                  // Переписка из памяти (24.12.2026): живой ссылки ещё
+                  // нет, но фото уже лежит в памяти телефона по своему
+                  // ключу — показываем его сразу в той же рамке. Раньше
+                  // здесь стояла надпись «доступно при подключении», а
+                  // через миг её сменяло фото — пузырь прыгал и мигал.
+                  <CachedImage
+                    source={{ uri: photoFallbackUri(message.attachment_path) }}
+                    cacheKey={photoKey(message.attachment_path)}
+                    style={styles.imageAttachment}
+                    resizeMode="cover"
+                  />
                 ) : (
                   <Text
                     style={[
@@ -1146,247 +1172,281 @@ export default function ChatScreen() {
           становится короче, капсула встаёт на край клавиатуры, шапка
           остаётся на месте. */}
       <KeyboardAvoidingView behavior="padding" style={styles.keyboardBody}>
-      {/* Внутренняя рамка: капсула прижата к ЕЁ низу, а рамка
+        {/* Внутренняя рамка: капсула прижата к ЕЁ низу, а рамка
           кончается ровно над клавиатурой. */}
-      <View style={styles.keyboardBody}>
-      <View style={styles.messagesArea}>
-        {/* Фоновая фактура ленты: двуглавый Эльбрус + текмет, тонкая
+        <View style={styles.keyboardBody}>
+          <View style={styles.messagesArea}>
+            {/* Фоновая фактура ленты: двуглавый Эльбрус + текмет, тонкая
             линия фирменной зелени. Узор неподвижен — сообщения
             проезжают по нему, как по бумаге. */}
-        <Svg
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-          width="100%"
-          height="100%"
-        >
-          <Defs>
-            <Pattern
-              id="mingiChatPattern"
-              width="90"
-              height="64"
-              patternUnits="userSpaceOnUse"
-            >
-              {/* Вариант А — горная цепь: ряды двуглавых вершин со
-                  сдвигом в шахматном порядке (выбор владельца) */}
-              <Path
-                d="M0 40 L14 22 L23 31 L34 18 L48 40 L90 40"
-                stroke="#5D8C78"
-                strokeOpacity="0.11"
-                strokeWidth="1.1"
-                fill="none"
-              />
-              <Path
-                d="M-45 72 L-31 54 L-22 63 L-11 50 L3 72 L45 72 M45 72 L59 54 L68 63 L79 50 L93 72 L135 72"
-                stroke="#5D8C78"
-                strokeOpacity="0.11"
-                strokeWidth="1.1"
-                fill="none"
-              />
-            </Pattern>
-          </Defs>
-          <Rect
-            x="0"
-            y="0"
-            width="100%"
-            height="100%"
-            fill="url(#mingiChatPattern)"
-          />
-        </Svg>
-
-        <ScrollView
-          ref={scrollViewRef}
-          style={listReady ? undefined : styles.listHidden}
-          contentContainerStyle={styles.messagesContainer}
-          showsVerticalScrollIndicator={false}
-          scrollEventThrottle={16}
-          keyboardShouldPersistTaps="handled"
-          onLayout={() => {
-            // Окно ленты сжалось (выехала клавиатура) — если были внизу,
-            // остаёмся внизу: последние сообщения видны над капсулой.
-            if (nearBottomRef.current) {
-              scrollViewRef.current?.scrollToEnd({ animated: false });
-            }
-          }}
-          onScroll={(e) => {
-            const y = e.nativeEvent.contentOffset.y;
-            scrollOffsetRef.current = y;
-            const { layoutMeasurement, contentSize } = e.nativeEvent;
-            nearBottomRef.current =
-              y + layoutMeasurement.height >= contentSize.height - 120;
-            // Доехали до верха — тихо просим более раннюю страницу.
-            if (y < 60) {
-              loadOlderMessages();
-            }
-          }}
-          onContentSizeChange={(_w, h) => {
-            const pending = pendingRestoreRef.current;
-            if (pending) {
-              // Вклеили старую страницу сверху: возвращаем ленту на
-              // прежнее место (насколько выросла высота — настолько
-              // и сдвигаем), без анимации — глазу незаметно.
-              pendingRestoreRef.current = null;
-              scrollViewRef.current?.scrollTo({
-                y: h - pending.prevHeight + pending.prevOffset,
-                animated: false,
-              });
-            } else if (Date.now() < settleUntilRef.current) {
-              // Лента встаёт на место — держим её внизу без анимации.
-              scrollViewRef.current?.scrollToEnd({ animated: false });
-            }
-            contentHeightRef.current = h;
-          }}
-        >
-          {loadingOlder && (
-            <View style={styles.olderLoader}>
-              <ActivityIndicator size="small" color="#69B78D" />
-            </View>
-          )}
-
-          {messageList}
-        </ScrollView>
-      </View>
-
-      {canWrite && (
-        <View
-          pointerEvents="box-none"
-          style={styles.inputDock}
-        >
-          {/* Дымка под капсулой: белый снизу → прозрачный сверху
-              (образец MingiTabBar, Веха 36; свой id градиента). */}
-          <Svg
-            pointerEvents="none"
-            style={StyleSheet.absoluteFill}
-            width="100%"
-            height="100%"
-          >
-            <Defs>
-              <LinearGradient
-                id="mingiChatInputFade"
-                x1="0"
-                y1="1"
-                x2="0"
-                y2="0"
-              >
-                <Stop offset="0" stopColor="#F4FAF4" stopOpacity="1" />
-                <Stop offset="0.55" stopColor="#F4FAF4" stopOpacity="0.9" />
-                <Stop offset="1" stopColor="#F4FAF4" stopOpacity="0" />
-              </LinearGradient>
-            </Defs>
-            <Rect
-              x="0"
-              y="0"
+            <Svg
+              pointerEvents="none"
+              style={StyleSheet.absoluteFill}
               width="100%"
               height="100%"
-              fill="url(#mingiChatInputFade)"
-            />
-          </Svg>
-
-          {/* Ошибка отправки вложения — плашкой над капсулой. */}
-          {attachError ? (
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setAttachError("")}
             >
-              <Text style={styles.attachErrorText}>{attachError}</Text>
-            </TouchableOpacity>
-          ) : null}
+              <Defs>
+                <Pattern
+                  id="mingiChatPattern"
+                  width="90"
+                  height="64"
+                  patternUnits="userSpaceOnUse"
+                >
+                  {/* Вариант А — горная цепь: ряды двуглавых вершин со
+                  сдвигом в шахматном порядке (выбор владельца) */}
+                  <Path
+                    d="M0 40 L14 22 L23 31 L34 18 L48 40 L90 40"
+                    stroke="#5D8C78"
+                    strokeOpacity="0.11"
+                    strokeWidth="1.1"
+                    fill="none"
+                  />
+                  <Path
+                    d="M-45 72 L-31 54 L-22 63 L-11 50 L3 72 L45 72 M45 72 L59 54 L68 63 L79 50 L93 72 L135 72"
+                    stroke="#5D8C78"
+                    strokeOpacity="0.11"
+                    strokeWidth="1.1"
+                    fill="none"
+                  />
+                </Pattern>
+              </Defs>
+              <Rect
+                x="0"
+                y="0"
+                width="100%"
+                height="100%"
+                fill="url(#mingiChatPattern)"
+              />
+            </Svg>
 
-          {/* Меню скрепки: Фото / Документ. */}
-          {attachMenuOpen && (
-            <View style={styles.attachMenuCard}>
-              <TouchableOpacity
-                style={styles.attachMenuItem}
-                activeOpacity={0.7}
-                onPress={handlePickImage}
-              >
-                <Ionicons name="image-outline" size={20} color="#3F6B5B" />
-                <Text style={styles.attachMenuItemText}>
-                  {t("chat.attach.photo")}
-                </Text>
-              </TouchableOpacity>
-
-              <View style={styles.menuDivider} />
-
-              <TouchableOpacity
-                style={styles.attachMenuItem}
-                activeOpacity={0.7}
-                onPress={handlePickDocument}
-              >
-                <Ionicons
-                  name="document-text-outline"
-                  size={20}
-                  color="#3F6B5B"
-                />
-                <Text style={styles.attachMenuItemText}>
-                  {t("chat.attach.doc")}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          <View style={styles.inputCapsule}>
-            {/* Скрепка. Пока файл летит на сервер — крутилка. */}
-            <TouchableOpacity
-              style={styles.attachButton}
-              activeOpacity={0.7}
-              disabled={uploading || sending}
-              onPress={() =>
-                isDemoDialog
-                  ? setAttachError(demoOffText)
-                  : setAttachMenuOpen((v) => !v)
-              }
-            >
-              {uploading ? (
-                <ActivityIndicator size="small" color="#69B78D" />
-              ) : (
-                <Ionicons name="attach" size={24} color="#4E7364" />
-              )}
-            </TouchableOpacity>
-
-            <TextInput
-              placeholder={t("chat.inputPh")}
-              placeholderTextColor="#8FA79A"
-              style={styles.input}
-              value={input}
-              onChangeText={setInput}
-              multiline
-              // Поле НЕ блокируем на время отправки (24.12.2026): на
-              // Android поле, ставшее недоступным, теряет фокус — и
-              // клавиатура пряталась после каждого сообщения. Повторную
-              // отправку и так не пускает проверка в handleSend.
-              onKeyPress={(e: any) => {
-                // На сайте Enter по-прежнему отправляет,
-                // Shift+Enter — новая строка. На телефоне Enter —
-                // перенос, отправка — кнопкой.
-                if (
-                  Platform.OS === "web" &&
-                  e.nativeEvent.key === "Enter" &&
-                  !e.nativeEvent.shiftKey
-                ) {
-                  e.preventDefault?.();
-                  handleSend();
+            <ScrollView
+              ref={scrollViewRef}
+              style={listReady ? undefined : styles.listHidden}
+              contentContainerStyle={styles.messagesContainer}
+              showsVerticalScrollIndicator={false}
+              scrollEventThrottle={16}
+              keyboardShouldPersistTaps="handled"
+              onLayout={() => {
+                // Окно ленты сжалось (выехала клавиатура) — если были внизу,
+                // остаёмся внизу: последние сообщения видны над капсулой.
+                if (nearBottomRef.current) {
+                  scrollViewRef.current?.scrollToEnd({ animated: false });
                 }
               }}
-            />
-
-            <TouchableOpacity
-              style={[
-                styles.sendButton,
-                (sending || uploading) && styles.sendButtonDisabled,
-              ]}
-              onPress={handleSend}
-              disabled={sending || uploading}
-              activeOpacity={0.85}
+              onScroll={(e) => {
+                const y = e.nativeEvent.contentOffset.y;
+                scrollOffsetRef.current = y;
+                const { layoutMeasurement, contentSize } = e.nativeEvent;
+                nearBottomRef.current =
+                  y + layoutMeasurement.height >= contentSize.height - 120;
+                // Доехали до верха — тихо просим более раннюю страницу.
+                if (y < 60) {
+                  loadOlderMessages();
+                }
+              }}
+              onContentSizeChange={(_w, h) => {
+                const pending = pendingRestoreRef.current;
+                if (pending) {
+                  // Вклеили старую страницу сверху: возвращаем ленту на
+                  // прежнее место (насколько выросла высота — настолько
+                  // и сдвигаем), без анимации — глазу незаметно.
+                  pendingRestoreRef.current = null;
+                  scrollViewRef.current?.scrollTo({
+                    y: h - pending.prevHeight + pending.prevOffset,
+                    animated: false,
+                  });
+                } else if (Date.now() < settleUntilRef.current) {
+                  // Лента встаёт на место — держим её внизу без анимации.
+                  scrollViewRef.current?.scrollToEnd({ animated: false });
+                }
+                contentHeightRef.current = h;
+              }}
             >
-              <Text style={styles.sendButtonText}>{sending ? "…" : "→"}</Text>
-            </TouchableOpacity>
+              {loadingOlder && (
+                <View style={styles.olderLoader}>
+                  <ActivityIndicator size="small" color="#69B78D" />
+                </View>
+              )}
+
+              {messageList}
+            </ScrollView>
           </View>
 
-          {/* Запас под системную полоску — тает, когда выезжает клавиатура */}
-          <Reanimated.View style={dockSpacerStyle} />
+          {canWrite && (
+            <View pointerEvents="box-none" style={styles.inputDock}>
+              {/* Дымка под капсулой: белый снизу → прозрачный сверху
+              (образец MingiTabBar, Веха 36; свой id градиента).
+              24.12.2026: дымка на ВСЮ ширину экрана — раньше она
+              считала ширину без боковых отступов капсулы и справа
+              оставалась полоса, где пузыри «обрывались»; и тает плавно,
+              по многим ступеням. */}
+              <View pointerEvents="none" style={styles.inputFade}>
+                <Svg width="100%" height="100%" preserveAspectRatio="none">
+                  <Defs>
+                    <LinearGradient
+                      id="mingiChatInputFade"
+                      x1="0"
+                      y1="1"
+                      x2="0"
+                      y2="0"
+                    >
+                      <Stop offset="0" stopColor="#F4FAF4" stopOpacity="1" />
+                      <Stop
+                        offset="0.3"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.97"
+                      />
+                      <Stop
+                        offset="0.45"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.88"
+                      />
+                      <Stop
+                        offset="0.58"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.72"
+                      />
+                      <Stop
+                        offset="0.7"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.52"
+                      />
+                      <Stop
+                        offset="0.8"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.32"
+                      />
+                      <Stop
+                        offset="0.89"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.15"
+                      />
+                      <Stop
+                        offset="0.96"
+                        stopColor="#F4FAF4"
+                        stopOpacity="0.04"
+                      />
+                      <Stop offset="1" stopColor="#F4FAF4" stopOpacity="0" />
+                    </LinearGradient>
+                  </Defs>
+                  <Rect
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="100%"
+                    fill="url(#mingiChatInputFade)"
+                  />
+                </Svg>
+              </View>
+
+              {/* Ошибка отправки вложения — плашкой над капсулой. */}
+              {attachError ? (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => setAttachError("")}
+                >
+                  <Text style={styles.attachErrorText}>{attachError}</Text>
+                </TouchableOpacity>
+              ) : null}
+
+              {/* Меню скрепки: Фото / Документ. */}
+              {attachMenuOpen && (
+                <View style={styles.attachMenuCard}>
+                  <TouchableOpacity
+                    style={styles.attachMenuItem}
+                    activeOpacity={0.7}
+                    onPress={handlePickImage}
+                  >
+                    <Ionicons name="image-outline" size={20} color="#3F6B5B" />
+                    <Text style={styles.attachMenuItemText}>
+                      {t("chat.attach.photo")}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <View style={styles.menuDivider} />
+
+                  <TouchableOpacity
+                    style={styles.attachMenuItem}
+                    activeOpacity={0.7}
+                    onPress={handlePickDocument}
+                  >
+                    <Ionicons
+                      name="document-text-outline"
+                      size={20}
+                      color="#3F6B5B"
+                    />
+                    <Text style={styles.attachMenuItemText}>
+                      {t("chat.attach.doc")}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              <View style={styles.inputCapsule}>
+                {/* Скрепка. Пока файл летит на сервер — крутилка. */}
+                <TouchableOpacity
+                  style={styles.attachButton}
+                  activeOpacity={0.7}
+                  disabled={uploading || sending}
+                  onPress={() =>
+                    isDemoDialog
+                      ? setAttachError(demoOffText)
+                      : setAttachMenuOpen((v) => !v)
+                  }
+                >
+                  {uploading ? (
+                    <ActivityIndicator size="small" color="#69B78D" />
+                  ) : (
+                    <Ionicons name="attach" size={24} color="#4E7364" />
+                  )}
+                </TouchableOpacity>
+
+                <TextInput
+                  placeholder={t("chat.inputPh")}
+                  placeholderTextColor="#8FA79A"
+                  style={styles.input}
+                  value={input}
+                  onChangeText={setInput}
+                  multiline
+                  // Поле НЕ блокируем на время отправки (24.12.2026): на
+                  // Android поле, ставшее недоступным, теряет фокус — и
+                  // клавиатура пряталась после каждого сообщения. Повторную
+                  // отправку и так не пускает проверка в handleSend.
+                  onKeyPress={(e: any) => {
+                    // На сайте Enter по-прежнему отправляет,
+                    // Shift+Enter — новая строка. На телефоне Enter —
+                    // перенос, отправка — кнопкой.
+                    if (
+                      Platform.OS === "web" &&
+                      e.nativeEvent.key === "Enter" &&
+                      !e.nativeEvent.shiftKey
+                    ) {
+                      e.preventDefault?.();
+                      handleSend();
+                    }
+                  }}
+                />
+
+                <TouchableOpacity
+                  style={[
+                    styles.sendButton,
+                    (sending || uploading) && styles.sendButtonDisabled,
+                  ]}
+                  onPress={handleSend}
+                  disabled={sending || uploading}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.sendButtonText}>
+                    {sending ? "…" : "→"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Запас под системную полоску — тает, когда выезжает клавиатура */}
+              <Reanimated.View style={dockSpacerStyle} />
+            </View>
+          )}
         </View>
-      )}
-      </View>
       </KeyboardAvoidingView>
 
       <PhotoFullscreen uri={viewerUri} onClose={() => setViewerUri(null)} />
@@ -1805,6 +1865,15 @@ const styles = StyleSheet.create({
     // Отступ от края клавиатуры / низа экрана; запас под системную
     // полоску добавляет тающая прокладка (Веха 69).
     paddingBottom: 14,
+  },
+
+  // Дымка под капсулой: строго на всю ширину экрана (без отступов).
+  inputFade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    top: 0,
   },
 
   // Всё под шапкой: лента + капсула (Веха 69).

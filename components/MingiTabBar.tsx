@@ -162,8 +162,16 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
           <Defs>
             {/* id уникальный — по правилу проекта для svg-градиентов в вебе */}
             <LinearGradient id="mingiTabBarFade" x1="0" y1="0" x2="0" y2="1">
+              {/* 24.12.2026: тает плавно, по многим ступеням — без
+                  заметного края, о который «обрывались» карточки. */}
               <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-              <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0.85" />
+              <Stop offset="0.1" stopColor="#FFFFFF" stopOpacity="0.04" />
+              <Stop offset="0.22" stopColor="#FFFFFF" stopOpacity="0.15" />
+              <Stop offset="0.35" stopColor="#FFFFFF" stopOpacity="0.33" />
+              <Stop offset="0.48" stopColor="#FFFFFF" stopOpacity="0.55" />
+              <Stop offset="0.6" stopColor="#FFFFFF" stopOpacity="0.74" />
+              <Stop offset="0.72" stopColor="#FFFFFF" stopOpacity="0.88" />
+              <Stop offset="0.85" stopColor="#FFFFFF" stopOpacity="0.97" />
               <Stop offset="1" stopColor="#FFFFFF" stopOpacity="1" />
             </LinearGradient>
           </Defs>

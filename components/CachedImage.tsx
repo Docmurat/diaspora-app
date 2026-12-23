@@ -22,6 +22,10 @@ type Props = {
   source: ImageSourcePropType | { uri: string } | number | null | undefined;
   style?: StyleProp<ImageStyle>;
   resizeMode?: "cover" | "contain" | "stretch" | "center";
+  // Свой ключ запоминания (например, путь файла в хранилище). С ним
+  // картинка находится в памяти телефона даже без живой ссылки —
+  // чат из памяти показывает фото сразу, без мигания (24.12.2026).
+  cacheKey?: string;
 };
 
 const FIT = {
@@ -42,11 +46,12 @@ export default function CachedImage({
   source,
   style,
   resizeMode = "cover",
+  cacheKey: ownKey,
 }: Props) {
   let src: any = source;
   if (source && typeof source === "object" && "uri" in (source as any)) {
     const uri = String((source as any).uri || "");
-    const cacheKey = keyFor(uri);
+    const cacheKey = ownKey || keyFor(uri);
     src = cacheKey ? { uri, cacheKey } : { uri };
   }
 
