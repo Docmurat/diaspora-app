@@ -3,6 +3,7 @@
 // переписывается этот файл.
 
 import { supabase } from "../lib/supabase";
+import { readUploadBody } from "../lib/uploadBody";
 
 import { t } from "./i18nService";
 // ─────────────────────────────────────────────────────────────────────
@@ -685,8 +686,8 @@ export async function createHelpPost(input: {
 
   for (const file of input.files) {
     try {
-      const response = await fetch(file.uri);
-      const blob = await response.blob();
+      // В приложении — ArrayBuffer (Blob ломал загрузку, lib/uploadBody.ts).
+      const { body } = await readUploadBody(file.uri);
 
       const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
       const folder = file.isHidden ? "hidden" : "open";
@@ -694,7 +695,7 @@ export async function createHelpPost(input: {
 
       const { error: uploadError } = await supabase.storage
         .from("help-attachments")
-        .upload(storagePath, blob, {
+        .upload(storagePath, body, {
           contentType: file.mimeType || "application/octet-stream",
         });
 

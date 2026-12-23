@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { readUploadBody } from "../lib/uploadBody";
 
 export type ChatMessage = {
   id: string;
@@ -223,17 +224,14 @@ export async function sendAttachmentMessage(
     throw new Error("Файл больше 15 МБ — выберите файл поменьше");
   }
 
-  // Содержимое файла: на вебе документы приходят готовым File,
-  // остальное читаем по локальному адресу.
-  let blob: Blob;
-  if (attachment.webFile) {
-    blob = attachment.webFile;
-  } else {
-    const response = await fetch(attachment.uri);
-    blob = await response.blob();
-  }
+  // Содержимое файла: на вебе — File/Blob, в приложении — ArrayBuffer
+  // (Blob в приложении ломал загрузку, см. lib/uploadBody.ts).
+  const { body, size: bodySize } = await readUploadBody(
+    attachment.uri,
+    attachment.webFile,
+  );
 
-  if (blob.size > MAX_ATTACHMENT_BYTES) {
+  if (bodySize > MAX_ATTACHMENT_BYTES) {
     throw new Error("Файл больше 15 МБ — выберите файл поменьше");
   }
 
@@ -248,9 +246,11 @@ export async function sendAttachmentMessage(
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(path, blob, {
+    .upload(path, body, {
       contentType:
-        attachment.mimeType || blob.type || "application/octet-stream",
+        attachment.mimeType ||
+        (body instanceof Blob ? body.type : "") ||
+        "application/octet-stream",
       upsert: false,
     });
 
@@ -270,7 +270,7 @@ export async function sendAttachmentMessage(
       attachment_path: path,
       attachment_type: attachment.kind,
       attachment_name: attachment.name,
-      attachment_size: attachment.size ?? blob.size ?? null,
+      attachment_size: attachment.size ?? bodySize ?? null,
     })
     .select(MESSAGE_FIELDS)
     .single();
