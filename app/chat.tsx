@@ -138,6 +138,12 @@ export default function ChatScreen() {
   // держим низ переписки на виду (как в Telegram), иначе не трогаем —
   // человек читает историю.
   const nearBottomRef = useRef(true);
+  // Плавность (24.12.2026): до какого момента лента «прилипает» к низу
+  // без анимации (открытие чата, подмена памяти свежей перепиской) и
+  // скрыта ли она, пока не встала на место — чтобы не было рывка
+  // «сверху вниз» при открытии.
+  const settleUntilRef = useRef(Number.POSITIVE_INFINITY);
+  const [listReady, setListReady] = useState(false);
   const pendingRestoreRef = useRef<null | {
     prevHeight: number;
     prevOffset: number;
@@ -433,16 +439,29 @@ export default function ChatScreen() {
 
         myUserIdRef.current = user.id;
 
-        // Анкета собеседника: имя, аватар, признак удаления. Если правила
-        // базы её прячут (вычищен или отключён) — диалог только для чтения.
-        try {
-          const { data: other } = await supabase
+        // Скорость (24.12.2026): анкету собеседника и проверку блокировки
+        // спрашиваем у сервера ОДНОВРЕМЕННО, а не по очереди.
+        const otherPromise = Promise.resolve(
+          supabase
             .from("users")
             .select(
               "id, first_name, last_name, avatar_path, is_deleted, last_seen_at",
             )
             .eq("id", otherUserId)
-            .maybeSingle();
+            .maybeSingle(),
+        );
+        const relationPromise = Promise.all([
+          hasMutualBlock(otherUserId),
+          getMyProfile().catch(() => null),
+        ]);
+        // Ошибку каждой ветки разбираем ниже, на своём месте.
+        otherPromise.catch(() => {});
+        relationPromise.catch(() => {});
+
+        // Анкета собеседника: имя, аватар, признак удаления. Если правила
+        // базы её прячут (вычищен или отключён) — диалог только для чтения.
+        try {
+          const { data: other } = await otherPromise;
 
           if (other) {
             setOtherProfile(other as OtherProfile);
@@ -463,10 +482,7 @@ export default function ChatScreen() {
         // Личная блокировка: поле ввода пропадает без пояснений
         // (решение владельца, Веха 17).
         try {
-          const [relation, myProfile] = await Promise.all([
-            hasMutualBlock(otherUserId),
-            getMyProfile().catch(() => null),
-          ]);
+          const [relation, myProfile] = await relationPromise;
 
           const isFounder = myProfile?.role === "owner";
 
@@ -488,32 +504,54 @@ export default function ChatScreen() {
         chatIdRef.current = directChatId;
         setChatId(directChatId);
 
-        try {
-          const { data: myRow } = await supabase
-            .from("chat_participants")
-            .select("cleared_at")
-            .eq("chat_id", directChatId)
-            .eq("user_id", user.id)
-            .maybeSingle();
-          clearedAtRef.current = myRow?.cleared_at || null;
-        } catch {
-          clearedAtRef.current = null;
-        }
+        // Скорость (24.12.2026): отметку «Очистить чат» и последние
+        // сообщения берём ОДНОВРЕМЕННО; сообщения до отметки отсекаем
+        // здесь, на телефоне (результат тот же, что фильтр на сервере).
+        const [clearedAt, rawMessages] = await Promise.all([
+          (async () => {
+            try {
+              const { data: myRow } = await supabase
+                .from("chat_participants")
+                .select("cleared_at")
+                .eq("chat_id", directChatId)
+                .eq("user_id", user.id)
+                .maybeSingle();
+              return ((myRow as any)?.cleared_at as string | null) || null;
+            } catch {
+              return null;
+            }
+          })(),
+          getMessages(directChatId, null),
+        ]);
+        clearedAtRef.current = clearedAt;
+        const clearedMs = clearedAt ? new Date(clearedAt).getTime() : 0;
+        const initialMessages = clearedMs
+          ? rawMessages.filter(
+              (m) => new Date(m.created_at).getTime() > clearedMs,
+            )
+          : rawMessages;
 
-        const initialMessages = await getMessages(
-          directChatId,
-          clearedAtRef.current,
-        );
+        // Память на экране и человек её не листал — свежая переписка
+        // встаёт на место без рывка (лента «прилипает» к низу).
+        if (fromCacheRef.current && nearBottomRef.current) {
+          settleUntilRef.current = Date.now() + 700;
+        }
         setMessages(initialMessages);
-        // Ровно полная страница — на сервере, скорее всего, есть ещё.
-        hasMoreRef.current = initialMessages.length >= MESSAGES_PAGE;
+        // Ровно полная страница и отметка очистки не отрезала ни одного —
+        // на сервере, скорее всего, есть ещё.
+        hasMoreRef.current =
+          rawMessages.length >= MESSAGES_PAGE &&
+          initialMessages.length === rawMessages.length;
         // Свежая переписка с сервера — запоминаем, память больше не нужна.
         fromCacheRef.current = false;
         setFromCache(false);
         persistDialog(initialMessages);
+        // Переписка готова — крутилку убираем сразу, остальное фоном.
+        setLoading(false);
 
-        await markChatAsRead(directChatId);
-        await muteThisChatNotifications();
+        markChatAsRead(directChatId)
+          .then(() => muteThisChatNotifications())
+          .catch(() => {});
 
         if (unsubscribeRef.current) {
           unsubscribeRef.current();
@@ -575,6 +613,11 @@ export default function ChatScreen() {
   useEffect(() => {
     if (!loading) {
       scrollToBottom(false);
+      // Лента «прилипает» к низу ещё чуть-чуть (пока всё дорисуется)
+      // и показывается, когда уже встала на место.
+      settleUntilRef.current = Date.now() + 700;
+      const timer = setTimeout(() => setListReady(true), 120);
+      return () => clearTimeout(timer);
     }
   }, [loading]);
 
@@ -585,7 +628,8 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (lastMessageId) {
-      scrollToBottom(true);
+      // Пока лента встаёт на место — без анимации (иначе виден «проезд»).
+      scrollToBottom(Date.now() >= settleUntilRef.current);
     }
   }, [lastMessageId]);
 
@@ -763,6 +807,162 @@ export default function ChatScreen() {
     openDocument(url);
   };
 
+  // Вложение в переписке из памяти (без сети): ссылки нет — честно
+  // говорим, что оно откроется при подключении (а не «удалено»).
+  // ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
+  const offlineAttachText = (kind: "photo" | "file") =>
+    lang === "en"
+      ? kind === "photo"
+        ? "📷 Photo — available when online"
+        : "Available when online"
+      : kind === "photo"
+        ? "📷 Фото — доступно при подключении"
+        : "Доступно при подключении";
+
+  // Плавность (24.12.2026): пузыри переписки пересобираются ТОЛЬКО когда
+  // меняются сами сообщения — а не на каждую букву в поле ввода.
+  const messageList = useMemo(
+    () =>
+      groupedMessages.length === 0 ? (
+        <View style={styles.emptyWrap}>
+          <Text style={styles.emptyTitle}>
+            {t("chats.noMessagesPreview")}
+          </Text>
+          <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
+        </View>
+      ) : (
+        groupedMessages.map((message) => (
+          <View
+            key={message.id}
+            style={[
+              styles.messageWrapper,
+              message.mine
+                ? styles.myMessageWrapper
+                : styles.otherMessageWrapper,
+            ]}
+          >
+            <View
+              style={[
+                styles.messageBubble,
+                message.mine ? styles.myMessage : styles.otherMessage,
+              ]}
+            >
+              {message.is_deleted ? (
+                <Text
+                  style={[
+                    styles.messageText,
+                    message.mine && styles.myMessageText,
+                    styles.deletedText,
+                  ]}
+                >
+                  {t("chat.msg.deleted")}
+                </Text>
+              ) : message.attachment_type === "image" ? (
+                // Фото: предпросмотр в пузырьке, нажатие — полный размер.
+                message.attachmentUrl ? (
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => setViewerUri(message.attachmentUrl || null)}
+                  >
+                    <Image
+                      source={{ uri: message.attachmentUrl }}
+                      style={styles.imageAttachment}
+                      resizeMode="cover"
+                      // Android: раскодировать под размер пузыря, а не
+                      // всё фото целиком — меньше памяти, лента не дёргается.
+                      resizeMethod="resize"
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <Text
+                    style={[
+                      styles.messageText,
+                      message.mine && styles.myMessageText,
+                      styles.deletedText,
+                    ]}
+                  >
+                    {fromCache
+                      ? offlineAttachText("photo")
+                      : t("chat.attach.photoGone")}
+                  </Text>
+                )
+              ) : message.attachment_type === "file" ? (
+                // Документ: строка с именем и размером, нажатие — скачать.
+                <TouchableOpacity
+                  style={styles.fileRow}
+                  activeOpacity={0.8}
+                  disabled={!message.attachmentUrl}
+                  onPress={() => openAttachment(message.attachmentUrl)}
+                >
+                  <View
+                    style={[
+                      styles.fileIcon,
+                      message.mine && styles.fileIconMine,
+                    ]}
+                  >
+                    <Ionicons
+                      name="document-text-outline"
+                      size={22}
+                      color={message.mine ? "#FFFFFF" : "#3F6B5B"}
+                    />
+                  </View>
+                  <View style={styles.fileInfo}>
+                    <Text
+                      style={[
+                        styles.messageText,
+                        message.mine && styles.myMessageText,
+                        styles.fileName,
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {message.attachment_name || t("chat.attach.file")}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.fileMeta,
+                        message.mine && styles.fileMetaMine,
+                      ]}
+                    >
+                      {message.attachmentUrl
+                        ? [
+                            formatSize(message.attachment_size),
+                            t("chat.attach.download"),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : fromCache
+                          ? offlineAttachText("file")
+                          : t("chat.attach.fileGone")}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <Text
+                  style={[
+                    styles.messageText,
+                    message.mine && styles.myMessageText,
+                  ]}
+                >
+                  {message.text}
+                </Text>
+              )}
+
+              <Text
+                style={[
+                  styles.messageTime,
+                  message.mine && styles.myMessageTime,
+                ]}
+              >
+                {formatTime(message.created_at)}
+              </Text>
+            </View>
+          </View>
+        ))
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [groupedMessages, fromCache, lang],
+  );
+
   if (!fontsLoaded) {
     return <View style={styles.emptyBg} />;
   }
@@ -797,18 +997,6 @@ export default function ChatScreen() {
   }
 
   const canWrite = !blocked && !otherUnavailable;
-
-  // Вложение в переписке из памяти (без сети): ссылки нет — честно
-  // говорим, что оно откроется при подключении (а не «удалено»).
-  // ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
-  const offlineAttachText = (kind: "photo" | "file") =>
-    lang === "en"
-      ? kind === "photo"
-        ? "📷 Photo — available when online"
-        : "Available when online"
-      : kind === "photo"
-        ? "📷 Фото — доступно при подключении"
-        : "Доступно при подключении";
 
   return (
     <View style={styles.container}>
@@ -1008,6 +1196,7 @@ export default function ChatScreen() {
 
         <ScrollView
           ref={scrollViewRef}
+          style={listReady ? undefined : styles.listHidden}
           contentContainerStyle={styles.messagesContainer}
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
@@ -1041,6 +1230,9 @@ export default function ChatScreen() {
                 y: h - pending.prevHeight + pending.prevOffset,
                 animated: false,
               });
+            } else if (Date.now() < settleUntilRef.current) {
+              // Лента встаёт на место — держим её внизу без анимации.
+              scrollViewRef.current?.scrollToEnd({ animated: false });
             }
             contentHeightRef.current = h;
           }}
@@ -1051,139 +1243,7 @@ export default function ChatScreen() {
             </View>
           )}
 
-          {groupedMessages.length === 0 ? (
-            <View style={styles.emptyWrap}>
-              <Text style={styles.emptyTitle}>
-                {t("chats.noMessagesPreview")}
-              </Text>
-              <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
-            </View>
-          ) : (
-            groupedMessages.map((message) => (
-              <View
-                key={message.id}
-                style={[
-                  styles.messageWrapper,
-                  message.mine
-                    ? styles.myMessageWrapper
-                    : styles.otherMessageWrapper,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.messageBubble,
-                    message.mine ? styles.myMessage : styles.otherMessage,
-                  ]}
-                >
-                  {message.is_deleted ? (
-                    <Text
-                      style={[
-                        styles.messageText,
-                        message.mine && styles.myMessageText,
-                        styles.deletedText,
-                      ]}
-                    >
-                      {t("chat.msg.deleted")}
-                    </Text>
-                  ) : message.attachment_type === "image" ? (
-                    // Фото: предпросмотр в пузырьке, нажатие — полный размер.
-                    message.attachmentUrl ? (
-                      <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() => setViewerUri(message.attachmentUrl || null)}
-                      >
-                        <Image
-                          source={{ uri: message.attachmentUrl }}
-                          style={styles.imageAttachment}
-                          resizeMode="cover"
-                        />
-                      </TouchableOpacity>
-                    ) : (
-                      <Text
-                        style={[
-                          styles.messageText,
-                          message.mine && styles.myMessageText,
-                          styles.deletedText,
-                        ]}
-                      >
-                        {fromCache
-                          ? offlineAttachText("photo")
-                          : t("chat.attach.photoGone")}
-                      </Text>
-                    )
-                  ) : message.attachment_type === "file" ? (
-                    // Документ: строка с именем и размером, нажатие — скачать.
-                    <TouchableOpacity
-                      style={styles.fileRow}
-                      activeOpacity={0.8}
-                      disabled={!message.attachmentUrl}
-                      onPress={() => openAttachment(message.attachmentUrl)}
-                    >
-                      <View
-                        style={[
-                          styles.fileIcon,
-                          message.mine && styles.fileIconMine,
-                        ]}
-                      >
-                        <Ionicons
-                          name="document-text-outline"
-                          size={22}
-                          color={message.mine ? "#FFFFFF" : "#3F6B5B"}
-                        />
-                      </View>
-                      <View style={styles.fileInfo}>
-                        <Text
-                          style={[
-                            styles.messageText,
-                            message.mine && styles.myMessageText,
-                            styles.fileName,
-                          ]}
-                          numberOfLines={2}
-                        >
-                          {message.attachment_name || t("chat.attach.file")}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.fileMeta,
-                            message.mine && styles.fileMetaMine,
-                          ]}
-                        >
-                          {message.attachmentUrl
-                            ? [
-                                formatSize(message.attachment_size),
-                                t("chat.attach.download"),
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")
-                            : fromCache
-                              ? offlineAttachText("file")
-                              : t("chat.attach.fileGone")}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  ) : (
-                    <Text
-                      style={[
-                        styles.messageText,
-                        message.mine && styles.myMessageText,
-                      ]}
-                    >
-                      {message.text}
-                    </Text>
-                  )}
-
-                  <Text
-                    style={[
-                      styles.messageTime,
-                      message.mine && styles.myMessageTime,
-                    ]}
-                  >
-                    {formatTime(message.created_at)}
-                  </Text>
-                </View>
-              </View>
-            ))
-          )}
+          {messageList}
         </ScrollView>
       </View>
 
@@ -1627,6 +1687,10 @@ const styles = StyleSheet.create({
   },
 
   // Фото в пузырьке: скруглённый предпросмотр, нажатие — полный размер.
+  listHidden: {
+    opacity: 0,
+  },
+
   imageAttachment: {
     width: 220,
     height: 220,
