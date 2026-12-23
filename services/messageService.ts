@@ -69,32 +69,48 @@ const MESSAGE_FIELDS = `
 // Подписанные ссылки на вложения — одним запросом на пачку сообщений.
 // Полка закрытая: голый путь не открывается, ссылка живёт 1 час.
 // Ошибка подписи не роняет переписку: вложение покажется заглушкой.
+//
+// 23.12.2026: картинки в чате МИГАЛИ — переписка перечитывается при
+// каждом новом сообщении, и каждый раз выдавалась НОВАЯ ссылка (другой
+// адрес = картинка грузится заново). Теперь ссылка на файл запоминается
+// и переиспользуется, пока ей жить больше 10 минут.
+const SIGNED_TTL_SEC = 3600;
+const SIGNED_REUSE_MS = (SIGNED_TTL_SEC - 600) * 1000;
+const signedUrlCache = new Map<string, { url: string; at: number }>();
+
 async function attachSignedUrls(messages: ChatMessage[]): Promise<void> {
+  const now = Date.now();
   const paths = messages
     .filter((m) => m.attachment_path && !m.is_deleted)
     .map((m) => m.attachment_path as string);
 
   if (paths.length === 0) return;
 
-  try {
-    const { data: signed } = await supabase.storage
-      .from(BUCKET)
-      .createSignedUrls(paths, 3600);
+  const missing = Array.from(new Set(paths)).filter((path) => {
+    const cached = signedUrlCache.get(path);
+    return !cached || now - cached.at > SIGNED_REUSE_MS;
+  });
 
-    const urlByPath = new Map<string, string>();
-    for (const item of signed || []) {
-      if (item.path && item.signedUrl) {
-        urlByPath.set(item.path, item.signedUrl);
-      }
-    }
+  if (missing.length > 0) {
+    try {
+      const { data: signed } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrls(missing, SIGNED_TTL_SEC);
 
-    for (const m of messages) {
-      if (m.attachment_path) {
-        m.attachmentUrl = urlByPath.get(m.attachment_path) || null;
+      for (const item of signed || []) {
+        if (item.path && item.signedUrl) {
+          signedUrlCache.set(item.path, { url: item.signedUrl, at: now });
+        }
       }
+    } catch {
+      // без новых ссылок — покажем, что помним, остальное заглушкой
     }
-  } catch {
-    // без ссылок, но с текстами — лучше, чем ничего
+  }
+
+  for (const m of messages) {
+    if (m.attachment_path) {
+      m.attachmentUrl = signedUrlCache.get(m.attachment_path)?.url || null;
+    }
   }
 }
 
