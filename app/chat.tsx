@@ -1291,7 +1291,10 @@ export default function ChatScreen() {
               value={input}
               onChangeText={setInput}
               multiline
-              editable={!sending && !uploading}
+              // Поле НЕ блокируем на время отправки (24.12.2026): на
+              // Android поле, ставшее недоступным, теряет фокус — и
+              // клавиатура пряталась после каждого сообщения. Повторную
+              // отправку и так не пускает проверка в handleSend.
               onKeyPress={(e: any) => {
                 // На сайте Enter по-прежнему отправляет,
                 // Shift+Enter — новая строка. На телефоне Enter —
