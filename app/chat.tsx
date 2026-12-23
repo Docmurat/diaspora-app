@@ -48,7 +48,9 @@ import {
   getDemoUser,
   isDemoId,
 } from "../lib/demoData";
+import PhotoFullscreen from "../components/PhotoFullscreen";
 import { useOnline } from "../lib/offline";
+import { openDocument } from "../lib/openDocument";
 import { supabase } from "../lib/supabase";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { getOrCreateDirectChat } from "../services/chatService";
@@ -753,15 +755,11 @@ export default function ChatScreen() {
     }
   };
 
-  // Открыть/скачать вложение: на вебе — новая вкладка, на телефоне —
-  // системный просмотрщик по подписанной ссылке.
+  // 23.12: фото — на весь экран внутри приложения, документ — во
+  // встроенном браузере поверх приложения (lib/openDocument.ts).
+  const [viewerUri, setViewerUri] = useState<string | null>(null);
   const openAttachment = (url?: string | null) => {
-    if (!url) return;
-    if (Platform.OS === "web") {
-      (window as any).open(url, "_blank");
-    } else {
-      Linking.openURL(url).catch(() => {});
-    }
+    openDocument(url);
   };
 
   if (!fontsLoaded) {
@@ -1091,7 +1089,7 @@ export default function ChatScreen() {
                     message.attachmentUrl ? (
                       <TouchableOpacity
                         activeOpacity={0.85}
-                        onPress={() => openAttachment(message.attachmentUrl)}
+                        onPress={() => setViewerUri(message.attachmentUrl || null)}
                       >
                         <Image
                           source={{ uri: message.attachmentUrl }}
@@ -1327,6 +1325,8 @@ export default function ChatScreen() {
       )}
       </View>
       </KeyboardAvoidingView>
+
+      <PhotoFullscreen uri={viewerUri} onClose={() => setViewerUri(null)} />
     </View>
   );
 }

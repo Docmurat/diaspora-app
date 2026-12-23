@@ -37,6 +37,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { openDocument } from "../lib/openDocument";
 import {
   KeyboardAvoidingView,
   useReanimatedKeyboardAnimation,
@@ -281,7 +282,7 @@ function FileRow({ file }: { file: HelpAttachmentItem }) {
       style={styles.docRow}
       activeOpacity={0.75}
       onPress={() => {
-        if (file.signedUrl) Linking.openURL(file.signedUrl);
+        if (file.signedUrl) openDocument(file.signedUrl);
       }}
     >
       <Ionicons name="document-text-outline" size={18} color="#4E7364" />
