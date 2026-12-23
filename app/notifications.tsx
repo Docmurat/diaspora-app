@@ -31,6 +31,7 @@ import {
 import { getMyProfile } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { localizeNotification } from "../services/notificationI18n";
+import { getSessionUser } from "../lib/authFast";
 
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   message: "chatbubble-ellipses-outline",
@@ -183,7 +184,7 @@ export default function NotificationsScreen() {
     const subscribe = async () => {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSessionUser();
 
       if (!user || !alive) return;
 

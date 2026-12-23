@@ -20,6 +20,7 @@ import {
   refreshMyAvatarPath,
 } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
+import { getSessionUser } from "../lib/authFast";
 
 export default function TopBar({
   transparent = false,
@@ -85,7 +86,7 @@ export default function TopBar({
     const subscribe = async () => {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSessionUser();
 
       if (!user || !alive) return;
 

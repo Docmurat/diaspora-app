@@ -37,6 +37,7 @@ import { getTotalUnread } from "../services/chatService";
 import { hasUnseenHelpPosts, onHelpSeen } from "../services/helpService";
 import { subscribeToChanges } from "../services/liveService";
 import { t, useLanguage } from "../services/i18nService";
+import { getSessionUser } from "../lib/authFast";
 
 const ACTIVE_COLOR = "#3F6B5B";
 const INACTIVE_COLOR = "#A8BDB1";
@@ -115,7 +116,7 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
       // Для подписки на СВОИ строки нужен свой id.
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSessionUser();
 
       if (!alive || !user?.id) return;
 

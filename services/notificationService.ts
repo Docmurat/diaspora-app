@@ -3,6 +3,7 @@
 // переносится вместе со всем остальным.
 
 import { supabase } from "../lib/supabase";
+import { getSessionUser } from "../lib/authFast";
 
 export type AppNotification = {
   id: string;
@@ -18,7 +19,7 @@ export type AppNotification = {
 async function getCurrentUserId(): Promise<string | null> {
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   return user?.id || null;
 }

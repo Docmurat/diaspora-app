@@ -16,6 +16,7 @@ import { Platform } from "react-native";
 
 import { supabase } from "../lib/supabase";
 import { getLanguage } from "./i18nService";
+import { getSessionUser } from "../lib/authFast";
 
 const VAPID_PUBLIC_KEY =
   "BBh2ry3YzFUkEEwOZ7F-NJNDYEWvZeHd5oOFpuOARskSvxoeY7ve7Y174L5XFTchb9DLqofKHq8RXooOhyQOYbI";
@@ -73,7 +74,7 @@ async function getExistingSubscription(): Promise<PushSubscription | null> {
 async function saveSubscription(sub: PushSubscription): Promise<void> {
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
   if (!user) return;
 
   const json = sub.toJSON();

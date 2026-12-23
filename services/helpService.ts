@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase";
 import { readUploadBody } from "../lib/uploadBody";
 
 import { t } from "./i18nService";
+import { getSessionUser } from "../lib/authFast";
 // ─────────────────────────────────────────────────────────────────────
 // Категории. Источник истины — список categories в app/register.tsx:
 // при изменении там НЕ ЗАБЫТЬ поправить здесь (и наоборот).
@@ -116,7 +117,7 @@ async function getCurrentUserId(): Promise<string> {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   if (error || !user?.id) {
     throw new Error(t("chat.error.noAuth"));

@@ -68,6 +68,7 @@ import { getMyProfile } from "../services/profileService";
 import { hasMutualBlock } from "../services/userBlockService";
 
 import { dateLocale, t, useLanguage } from "../services/i18nService";
+import { getSessionUser } from "../lib/authFast";
 type OtherProfile = {
   id: string;
   first_name: string | null;
@@ -424,7 +425,7 @@ export default function ChatScreen() {
         const {
           data: { user },
           error: authError,
-        } = await supabase.auth.getUser();
+        } = await getSessionUser();
 
         if (authError || !user?.id) {
           throw new Error(t("chat.error.noAuth"));

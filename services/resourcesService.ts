@@ -18,6 +18,7 @@ import { Platform } from "react-native";
 import { supabase } from "../lib/supabase";
 import { sendAppealMessage } from "./moderationService";
 import { getMyProfile } from "./profileService";
+import { getSessionUser } from "../lib/authFast";
 
 export type ResourceItem = {
   id: string;
@@ -188,7 +189,7 @@ export async function createResource(input: ResourceInput): Promise<void> {
   const row = checkInput(input);
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   const imageUrl = isLocalImage(input.image)
     ? await uploadResourceImage(input.image as string, !!input.imageWide)

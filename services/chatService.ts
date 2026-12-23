@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { getSessionUser } from "../lib/authFast";
 
 export type ChatListItem = {
   chatId: string;
@@ -22,7 +23,7 @@ async function getCurrentUserId(): Promise<string> {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   if (error || !user?.id) {
     throw new Error("Пользователь не авторизован");

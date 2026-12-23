@@ -20,6 +20,7 @@ import { supabase } from "../lib/supabase";
 import { sendAppealMessage } from "./moderationService";
 import { getMyProfile } from "./profileService";
 import { normalizeUrl } from "./resourcesService";
+import { getSessionUser } from "../lib/authFast";
 
 export type EventItem = {
   id: string;
@@ -263,7 +264,7 @@ export async function createEvent(input: EventInput): Promise<void> {
   const row = checkInput(input);
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   const imageUrl = isLocalImage(input.image)
     ? await uploadEventImage(input.image as string)

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { removeAllUserAvatars } from './storageService';
+import { getSessionUser } from '../lib/authFast';
 
 export type DbUserProfile = {
   id: string;
@@ -30,17 +31,36 @@ export type DbUserProfile = {
   updated_at: string;
 };
 
-export async function getMyProfile(): Promise<DbUserProfile | null> {
-  try {
-    await syncMyEmailFromAuth();
-  } catch (e) {
-    console.log('sync email skipped');
+// Ускорение 23.12.2026: раньше каждый вызов — 4 запроса подряд к серверу
+// (getUser → почта → getUser → анкета), а вызывается он на каждом экране
+// по нескольку раз (шапка, охранник, сам экран). Теперь:
+//  • «кто я» — из сессии в телефоне (lib/authFast), без сети;
+//  • сверка почты — один раз за запуск и в фоне, экран её не ждёт;
+//  • одновременные вызовы делят ОДИН запрос (без кэша на потом — данные
+//    всегда свежие).
+let emailSyncStarted = false;
+let myProfileInFlight: Promise<DbUserProfile | null> | null = null;
+
+export function getMyProfile(): Promise<DbUserProfile | null> {
+  if (!emailSyncStarted) {
+    emailSyncStarted = true;
+    syncMyEmailFromAuth().catch(() => {});
   }
+
+  if (!myProfileInFlight) {
+    myProfileInFlight = loadMyProfile().finally(() => {
+      myProfileInFlight = null;
+    });
+  }
+  return myProfileInFlight;
+}
+
+async function loadMyProfile(): Promise<DbUserProfile | null> {
 
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   if (authError) {
     throw new Error(authError.message);
@@ -93,7 +113,7 @@ export async function refreshMyAvatarPath(): Promise<string | null> {
   try {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
 
     if (!user) return avatarPathCache ?? null;
 
@@ -116,7 +136,7 @@ export async function syncMyEmailFromAuth(): Promise<void> {
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
 
     if (authError || !user) {
       return;
@@ -157,7 +177,7 @@ export async function softDeleteMyAccount(): Promise<void> {
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   if (authError) {
     throw new Error(authError.message);

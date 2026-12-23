@@ -21,6 +21,7 @@ import { signOutUser } from "../services/sessionService";
 
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import { getSessionUser } from "../lib/authFast";
 const glassCardProps = {
   radius: 18,
   tintColor: "rgba(255,255,255,0.55)",
@@ -101,7 +102,7 @@ export default function PendingApprovalScreen() {
     const subscribe = async () => {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSessionUser();
 
       if (!user || !alive) return;
 

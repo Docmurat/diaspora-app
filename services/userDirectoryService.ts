@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { getSessionUser } from "../lib/authFast";
 
 export type DirectoryUser = {
   id: string;
@@ -26,7 +27,7 @@ export async function getApprovedUsers(): Promise<DirectoryUser[]> {
   // приходит из функции demo_people, очищенный от любых контактов.
   const {
     data: { user: authUser },
-  } = await supabase.auth.getUser();
+  } = await getSessionUser();
 
   if (authUser) {
     const { data: meRow } = await supabase
