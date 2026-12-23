@@ -42,6 +42,7 @@ import {
 } from "../services/eventsService";
 import { prettyUrl } from "../services/resourcesService";
 import { Tekmet } from "./mingi";
+import { usePullRefresh } from "../lib/usePullRefresh";
 
 const COLLAPSED_LINES = 3;
 function isLongText(text?: string | null): boolean {
@@ -85,6 +86,9 @@ export default function EventsSection({ lang, canManage }: Props) {
       load();
     }, [load]),
   );
+
+  // Потяни вниз — обнови афишу (23.12).
+  const pullRefresh = usePullRefresh(load);
 
   useEffect(() => {
     if (isOnline && loadFailed) load();
@@ -207,6 +211,7 @@ export default function EventsSection({ lang, canManage }: Props) {
       style={styles.listScroll}
       contentContainerStyle={styles.listContainer}
       showsVerticalScrollIndicator={false}
+      refreshControl={pullRefresh}
     >
       {loadFailed && events.length > 0 && (
         <Text style={styles.offlineNote}>

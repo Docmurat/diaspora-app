@@ -455,16 +455,38 @@ export async function saveMyHelpNotifySettings(
 }
 
 // Открыл вкладку «Помощь» — точка гаснет.
+// 23.12: точка на панели гасла только по «живому» сигналу базы о смене
+// своей строки users — если он не приходил (сайт, слабая сеть), точка
+// горела дальше. Теперь панель слушает и прямой сигнал отсюда.
+const helpSeenListeners = new Set<() => void>();
+
+export function onHelpSeen(listener: () => void): () => void {
+  helpSeenListeners.add(listener);
+  return () => {
+    helpSeenListeners.delete(listener);
+  };
+}
+
 export async function markHelpSeen(): Promise<void> {
   try {
     const myUserId = await getCurrentUserId();
 
-    await supabase
+    const { error } = await supabase
       .from("users")
       .update({ help_seen_at: new Date().toISOString() })
       .eq("id", myUserId);
+
+    if (error) {
+      console.log("Стена: отметка «просмотрено» не сохранилась:", error.message);
+    }
   } catch {
     // точка — украшение, ошибку молчим
+  } finally {
+    helpSeenListeners.forEach((listener) => {
+      try {
+        listener();
+      } catch {}
+    });
   }
 }
 

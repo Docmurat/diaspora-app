@@ -34,7 +34,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { supabase } from "../lib/supabase";
 import { getTotalUnread } from "../services/chatService";
-import { hasUnseenHelpPosts } from "../services/helpService";
+import { hasUnseenHelpPosts, onHelpSeen } from "../services/helpService";
 import { subscribeToChanges } from "../services/liveService";
 import { t, useLanguage } from "../services/i18nService";
 
@@ -105,6 +105,9 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
       }
     };
 
+    // Стену просмотрели — пересчитать точку сразу, не дожидаясь базы.
+    const offHelpSeen = onHelpSeen(refresh);
+
     (async () => {
       // Первый счёт сразу при появлении панели.
       refresh();
@@ -136,6 +139,7 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
 
     return () => {
       alive = false;
+      offHelpSeen();
       if (unsubscribe) unsubscribe();
     };
   }, []);

@@ -54,6 +54,7 @@ import {
   prettyUrl,
   ResourceItem,
 } from "../../services/resourcesService";
+import { usePullRefresh } from "../../lib/usePullRefresh";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -125,6 +126,9 @@ export default function KnowledgeScreen() {
       setLoading(false);
     }
   }, []);
+
+  // Потяни вниз — обнови ресурсы (23.12).
+  const pullRefresh = usePullRefresh(loadResources);
 
   // Заход на вкладку и возврат с экранов «Добавить» / «Предложить» —
   // список освежается, если открыта пилюля «Ресурсы».
@@ -206,6 +210,7 @@ export default function KnowledgeScreen() {
           style={styles.listScroll}
           contentContainerStyle={styles.listContainer}
           showsVerticalScrollIndicator={false}
+          refreshControl={pullRefresh}
         >
           {loadFailed && resources.length > 0 && (
             <Text style={styles.offlineNote}>

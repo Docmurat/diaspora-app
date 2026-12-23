@@ -1456,9 +1456,13 @@ export default function HelpPostScreen() {
                   disabled={sending}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.sendButtonText}>
-                    {sending ? "…" : "→"}
-                  </Text>
+                  {/* 23.12: значок вместо символа «→» — символ на сайте
+                      съезжал вниз (у шрифта своя базовая линия). */}
+                  <Ionicons
+                    name={sending ? "ellipsis-horizontal" : "arrow-forward"}
+                    size={22}
+                    color="#FFFFFF"
+                  />
                 </TouchableOpacity>
               </View>
 

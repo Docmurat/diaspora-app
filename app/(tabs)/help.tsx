@@ -58,6 +58,7 @@ import { amIDemo, getDemoFeed } from "../../lib/demoData";
 import { useOnline } from "../../lib/offline";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
+import { usePullRefresh } from "../../lib/usePullRefresh";
 export default function HelpScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const insets = useSafeAreaInsets(); // кнопка «+» — над островком вкладок
@@ -192,6 +193,11 @@ export default function HelpScreen() {
       setLoading(false);
     }
   }, []);
+
+  // Потяни вниз — обнови ленту с текущим фильтром (23.12).
+  const pullRefresh = usePullRefresh(
+    useCallback(() => loadFeed(filterRef.current), [loadFeed]),
+  );
 
   // Сеть вернулась, а на экране сохранённая лента — освежаем.
   useEffect(() => {
@@ -337,6 +343,7 @@ export default function HelpScreen() {
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        refreshControl={pullRefresh}
       >
         {/* Заголовок «Стена помощи» убран по решению владельца — больше
             света; остаётся только подзаголовок. */}

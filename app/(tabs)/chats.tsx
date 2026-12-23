@@ -25,6 +25,7 @@ import { ChatListItem, getMyChats } from "../../services/chatService";
 import { subscribeToChanges } from "../../services/liveService";
 
 import { dateLocale, t, useLanguage } from "../../services/i18nService";
+import { usePullRefresh } from "../../lib/usePullRefresh";
 function formatChatTime(dateString?: string | null) {
   if (!dateString) return "";
 
@@ -138,6 +139,9 @@ export default function ChatsScreen() {
     }
   };
 
+  // Потяни вниз — обнови список чатов (23.12).
+  const pullRefresh = usePullRefresh(loadChats);
+
   // Сеть вернулась — тихо освежаем список.
   useEffect(() => {
     if (isOnline && (loadedOnceRef.current || shownFromCacheRef.current)) {
@@ -249,6 +253,7 @@ export default function ChatsScreen() {
         <ScrollView
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
+          refreshControl={pullRefresh}
         >
           {preparedChats.map((chat) => (
             <TouchableOpacity

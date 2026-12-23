@@ -49,6 +49,7 @@ import { DEMO_USERS, amIDemo } from "../../lib/demoData";
 import { useOnline } from "../../lib/offline";
 import { useSmartKeyboard } from "../../lib/useSmartKeyboard";
 import { t, useLanguage } from "../../services/i18nService";
+import { usePullRefresh } from "../../lib/usePullRefresh";
 type PreparedUser = DirectoryUser & {
   fullName: string;
 };
@@ -166,6 +167,9 @@ export default function HomeScreen() {
       setLoading(false);
     }
   }, []);
+
+  // Потяни вниз — обнови список людей (23.12).
+  const pullRefresh = usePullRefresh(loadUsers);
 
   useFocusEffect(
     useCallback(() => {
@@ -464,6 +468,7 @@ export default function HomeScreen() {
           строка поиска поднимается над клавиатурой; в списке можно
           докрутить до последней карточки при открытой клавиатуре. */}
       <KeyboardAwareScrollView
+        refreshControl={pullRefresh}
         bottomOffset={16}
         contentContainerStyle={[
           styles.container,
