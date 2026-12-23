@@ -6,7 +6,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -73,9 +73,13 @@ export default function Invites() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("created");
 
+  // Без крутилки (24.12.2026): при возврате на экран и после создания
+  // инвайта список обновляется тихо, крутилка — только в первый раз.
+  const loadedRef = useRef(false);
+
   const loadData = async () => {
     try {
-      setLoading(true);
+      if (!loadedRef.current) setLoading(true);
 
       const [invitesData, invitedUsersData] = await Promise.all([
         getMyInvites(),
@@ -84,6 +88,7 @@ export default function Invites() {
 
       setInvites(invitesData || []);
       setInvitedUsers(invitedUsersData || []);
+      loadedRef.current = true;
     } catch (e) {
       const message = e instanceof Error ? e.message : t("inv.error.load");
       Alert.alert(t("common.error"), message);

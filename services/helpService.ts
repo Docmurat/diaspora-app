@@ -185,13 +185,31 @@ async function enrichFeedItems(
   const postIds = posts.map((p: any) => p.id);
   const authorIds = Array.from(new Set(posts.map((p: any) => p.author_id)));
 
+  // Скорость (24.12.2026): авторы, комментарии и фото — три НЕЗАВИСИМЫХ
+  // вопроса к серверу. Задаём их одновременно, а не по очереди.
+  const authorsReq = Promise.resolve(
+    supabase.from("users").select(AUTHOR_FIELDS).in("id", authorIds),
+  );
+  const commentsReq = Promise.resolve(
+    supabase.from("help_comments").select("post_id").in("post_id", postIds),
+  );
+  const attachmentsReq = Promise.resolve(
+    supabase
+      .from("help_attachments")
+      .select("post_id, is_hidden, mime_type, storage_path, created_at")
+      .in("post_id", postIds)
+      .eq("is_hidden", false)
+      .order("created_at", { ascending: true }),
+  );
+  // Ошибку каждого разбираем ниже, на своём месте.
+  authorsReq.catch(() => {});
+  commentsReq.catch(() => {});
+  attachmentsReq.catch(() => {});
+
   // Авторы — вторым запросом, как в chatService.
   const authorById = new Map<string, HelpAuthor>();
   try {
-    const { data: authors } = await supabase
-      .from("users")
-      .select(AUTHOR_FIELDS)
-      .in("id", authorIds);
+    const { data: authors } = await authorsReq;
 
     for (const a of authors || []) {
       const row = a as unknown as HelpAuthor;
@@ -205,10 +223,7 @@ async function enrichFeedItems(
   // при ошибке лента живёт без них.
   const commentCountByPost = new Map<string, number>();
   try {
-    const { data: comments } = await supabase
-      .from("help_comments")
-      .select("post_id")
-      .in("post_id", postIds);
+    const { data: comments } = await commentsReq;
 
     for (const c of comments || []) {
       commentCountByPost.set(
@@ -223,12 +238,7 @@ async function enrichFeedItems(
   const photoCountByPost = new Map<string, number>();
   const thumbUrlsByPost = new Map<string, string[]>();
   try {
-    const { data: attachments } = await supabase
-      .from("help_attachments")
-      .select("post_id, is_hidden, mime_type, storage_path, created_at")
-      .in("post_id", postIds)
-      .eq("is_hidden", false)
-      .order("created_at", { ascending: true });
+    const { data: attachments } = await attachmentsReq;
 
     const wanted: { postId: string; path: string }[] = [];
     const ttlEdge =
@@ -811,14 +821,41 @@ export function authorProfileParams(author: HelpAuthor) {
 export async function getHelpPost(postId: string): Promise<HelpPostDetails> {
   const myUserId = await getCurrentUserId();
 
-  const { data: post, error } = await supabase
-    .from("help_posts")
-    .select(
-      "id, author_id, category, post_type, body, status, has_hidden, " +
-        "comments_hidden, created_at, blocked_reason",
-    )
-    .eq("id", postId)
-    .single();
+  // Скорость (24.12.2026): пост, скрытый текст и вложения — три
+  // независимых вопроса к серверу, задаём их ОДНОВРЕМЕННО. Автора
+  // спрашиваем сразу, как узнали его id, параллельно с подписью ссылок.
+  const postReq = Promise.resolve(
+    supabase
+      .from("help_posts")
+      .select(
+        "id, author_id, category, post_type, body, status, has_hidden, " +
+          "comments_hidden, created_at, blocked_reason",
+      )
+      .eq("id", postId)
+      .single(),
+  );
+  // Скрытый текст: строка придёт только при допуске.
+  const hiddenReq = Promise.resolve(
+    supabase
+      .from("help_post_hidden")
+      .select("body")
+      .eq("post_id", postId)
+      .maybeSingle(),
+  );
+  // Вложения: скрытые тоже придут только при допуске.
+  const rowsReq = Promise.resolve(
+    supabase
+      .from("help_attachments")
+      .select(
+        "id, storage_path, file_name, mime_type, file_size, is_hidden, created_at",
+      )
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true }),
+  );
+  hiddenReq.catch(() => {});
+  rowsReq.catch(() => {});
+
+  const { data: post, error } = await postReq;
 
   if (error || !post) {
     throw new Error(error?.message || t("post.error.notFound"));
@@ -828,41 +865,22 @@ export async function getHelpPost(postId: string): Promise<HelpPostDetails> {
   // и подсказчик Supabase не может его прочитать — берём строку как есть.
   const p = post as any;
 
-  let author: HelpAuthor | null = null;
-  try {
-    const { data: authorRow } = await supabase
-      .from("users")
-      .select(AUTHOR_FIELDS)
-      .eq("id", p.author_id)
-      .single();
+  const authorReq = Promise.resolve(
+    supabase.from("users").select(AUTHOR_FIELDS).eq("id", p.author_id).single(),
+  );
+  authorReq.catch(() => {});
 
-    author = (authorRow as unknown as HelpAuthor) || null;
-  } catch {}
-
-  // Скрытый текст: строка придёт только при допуске.
   let hiddenBody: string | null = null;
   try {
-    const { data: hiddenRow } = await supabase
-      .from("help_post_hidden")
-      .select("body")
-      .eq("post_id", postId)
-      .maybeSingle();
-
+    const { data: hiddenRow } = await hiddenReq;
     hiddenBody = hiddenRow?.body || null;
   } catch {}
 
-  // Вложения: скрытые тоже придут только при допуске.
   const attachments: HelpAttachmentItem[] = [];
   let sawHiddenAttachment = false;
 
   try {
-    const { data: rows } = await supabase
-      .from("help_attachments")
-      .select(
-        "id, storage_path, file_name, mime_type, file_size, is_hidden, created_at",
-      )
-      .eq("post_id", postId)
-      .order("created_at", { ascending: true });
+    const { data: rows } = await rowsReq;
 
     const ttlEdge = Date.now() - HELP_ATTACHMENT_TTL_DAYS * 24 * 60 * 60 * 1000;
     const isExpired = (row: any) =>
@@ -892,6 +910,12 @@ export async function getHelpPost(postId: string): Promise<HelpPostDetails> {
         expired: isExpired(row),
       });
     });
+  } catch {}
+
+  let author: HelpAuthor | null = null;
+  try {
+    const { data: authorRow } = await authorReq;
+    author = (authorRow as unknown as HelpAuthor) || null;
   } catch {}
 
   return {

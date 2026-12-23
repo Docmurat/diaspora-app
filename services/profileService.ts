@@ -41,6 +41,19 @@ export type DbUserProfile = {
 let emailSyncStarted = false;
 let myProfileInFlight: Promise<DbUserProfile | null> | null = null;
 
+// Последняя загруженная анкета (24.12.2026, «без крутилки»): экраны
+// (Кабинет) показывают её СРАЗУ, а свежую подменяют тихо. Живёт, пока
+// открыто приложение; при выходе из аккаунта стирается.
+let lastMyProfile: DbUserProfile | null = null;
+
+export function getLastMyProfile(): DbUserProfile | null {
+  return lastMyProfile;
+}
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT') lastMyProfile = null;
+});
+
 export function getMyProfile(): Promise<DbUserProfile | null> {
   if (!emailSyncStarted) {
     emailSyncStarted = true;
@@ -88,10 +101,11 @@ async function loadMyProfile(): Promise<DbUserProfile | null> {
   // кабинете сразу доедет и до шапки.
   avatarPathCache = (profile as any)?.avatar_path ?? null;
 
-  return {
+  lastMyProfile = {
     ...profile,
     phone: users_private?.phone ?? null,
   } as DbUserProfile;
+  return lastMyProfile;
 }
 
 // ─────────────────────────────────────────────────────────────────────

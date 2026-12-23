@@ -8,7 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -33,7 +33,11 @@ import {
   getModerationTaskCount,
   sendAppealMessage,
 } from "../../services/moderationService";
-import { DbUserProfile, getMyProfile } from "../../services/profileService";
+import {
+  DbUserProfile,
+  getLastMyProfile,
+  getMyProfile,
+} from "../../services/profileService";
 import { signOutUser } from "../../services/sessionService";
 import { getAgeFromBirthDate } from "../../store/user";
 
@@ -92,8 +96,11 @@ export default function ProfileScreen() {
   // Хук обязан стоять ДО ранних выходов — иначе падение.
   const insets = useSafeAreaInsets();
 
-  const [user, setUser] = useState<DbUserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<DbUserProfile | null>(
+    () => getLastMyProfile(),
+  );
+  const hasDataRef = useRef(!!getLastMyProfile());
+  const [loading, setLoading] = useState(() => !getLastMyProfile());
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
   const [moderationCount, setModerationCount] = useState(0);
 
@@ -154,9 +161,12 @@ export default function ProfileScreen() {
     useCallback(() => {
       const refresh = async () => {
         try {
-          setLoading(true);
+          // Без крутилки (24.12.2026): если анкета уже на экране (или
+          // в памяти приложения) — показываем её, свежую подменяем тихо.
+          if (!hasDataRef.current) setLoading(true);
           setConfirmLogout(false);
           const profile = await getMyProfile();
+          hasDataRef.current = !!profile;
           setUser(profile);
 
           const isAdmin =
@@ -174,7 +184,8 @@ export default function ProfileScreen() {
           }
         } catch (e) {
           console.log("Ошибка загрузки профиля:", e);
-          setUser(null);
+          // Нет связи, а анкета уже на экране — оставляем её.
+          if (!hasDataRef.current) setUser(null);
         } finally {
           setLoading(false);
         }

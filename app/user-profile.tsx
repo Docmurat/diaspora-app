@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -44,7 +44,7 @@ import {
   softDeleteUser,
   unblockUser,
 } from "../services/moderationService";
-import { getMyProfile } from "../services/profileService";
+import { getLastMyProfile, getMyProfile } from "../services/profileService";
 import {
   blockUserForMe,
   hasMutualBlock,
@@ -103,6 +103,21 @@ function buildOpenableLink(value: string) {
   return `https://${trimmed}`;
 }
 
+// Без крутилки (24.12.2026): последняя загруженная анкета каждого
+// человека живёт в памяти, пока открыто приложение. При повторном
+// заходе она на экране СРАЗУ, свежая подменяет её тихо.
+type ProfileSnapshot = {
+  user: any;
+  me: any;
+  blockState: {
+    iBlockedUser: boolean;
+    userBlockedMe: boolean;
+    isAnyBlocked: boolean;
+  };
+  isFavorite: boolean;
+};
+const profileSnapshots = new Map<string, ProfileSnapshot>();
+
 export default function UserProfileScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
 
@@ -127,30 +142,41 @@ export default function UserProfileScreen() {
   const isModerationMode = params.mode === "moderation";
   const targetUserId = isModerationMode ? moderationUserId : profileId;
 
+  const snapshotKey = (isModerationMode ? "m:" : "u:") + targetUserId;
+  const snapshot = profileSnapshots.get(snapshotKey);
+  const hasDataRef = useRef(!!snapshot);
+
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
-  const [user, setUser] = useState<any>(null);
-  const [me, setMe] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(snapshot?.user ?? null);
+  const [me, setMe] = useState<any>(snapshot?.me ?? null);
+  const [loading, setLoading] = useState(!snapshot);
   const [showMenu, setShowMenu] = useState(false);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(snapshot?.isFavorite ?? false);
   // Удаление подтверждается вторым нажатием: всплывающие окна с «Да/Нет»
   // в браузере не работают, а случайное касание стирает человека.
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmRevokeQual, setConfirmRevokeQual] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [blockState, setBlockState] = useState({
-    iBlockedUser: false,
-    userBlockedMe: false,
-    isAnyBlocked: false,
-  });
+  const [blockState, setBlockState] = useState(
+    snapshot?.blockState ?? {
+      iBlockedUser: false,
+      userBlockedMe: false,
+      isAnyBlocked: false,
+    },
+  );
 
   const loadProfile = async () => {
     try {
-      setLoading(true);
+      if (!hasDataRef.current) setLoading(true);
+
+      // Скорость (24.12.2026): свою анкету спрашиваем ОДНОВРЕМЕННО с
+      // чужой. Ждём её отдельно, только если ещё не знаем, не демо ли мы.
+      const myPromise = getMyProfile();
+      const known = getLastMyProfile();
 
       // Демо-гость (Веха 66): базу о чужих анкетах не спрашиваем —
       // анкета строится из очищенных данных списка, без контактов.
-      const myFirst = await getMyProfile();
+      const myFirst = known && !known.is_demo ? known : await myPromise;
       if (myFirst?.is_demo) {
         const nameParts = String(params.name || "")
           .trim()
@@ -226,22 +252,29 @@ export default function UserProfileScreen() {
             )
             .eq("id", targetUserId)
             .single(),
-          Promise.resolve(myFirst),
+          myPromise,
         ]);
 
         if (profileResult.error) throw new Error(profileResult.error.message);
 
-        {
-          const raw: any = profileResult.data;
-          setUser({ ...raw, phone: raw?.users_private?.phone ?? null });
-        }
-        setMe(myProfile);
-        setBlockState({
+        const raw: any = profileResult.data;
+        const freshUser = { ...raw, phone: raw?.users_private?.phone ?? null };
+        const noBlock = {
           iBlockedUser: false,
           userBlockedMe: false,
           isAnyBlocked: false,
-        });
+        };
+        setUser(freshUser);
+        setMe(myProfile);
+        setBlockState(noBlock);
         setIsFavorite(false);
+        hasDataRef.current = true;
+        profileSnapshots.set(snapshotKey, {
+          user: freshUser,
+          me: myProfile,
+          blockState: noBlock,
+          isFavorite: false,
+        });
         return;
       }
 
@@ -263,23 +296,30 @@ export default function UserProfileScreen() {
             )
             .eq("id", targetUserId)
             .single(),
-          Promise.resolve(myFirst),
+          myPromise,
           hasMutualBlock(targetUserId),
           isFavoriteInDb(targetUserId).catch(() => false),
         ]);
 
       if (profileResult.error) throw new Error(profileResult.error.message);
 
-      {
-        const raw: any = profileResult.data;
-        setUser({ ...raw, phone: raw?.users_private?.phone ?? null });
-      }
+      const raw: any = profileResult.data;
+      const freshUser = { ...raw, phone: raw?.users_private?.phone ?? null };
+      setUser(freshUser);
       setMe(myProfile);
       setBlockState(relation);
       setIsFavorite(!!favoriteStatus);
+      hasDataRef.current = true;
+      profileSnapshots.set(snapshotKey, {
+        user: freshUser,
+        me: myProfile,
+        blockState: relation,
+        isFavorite: !!favoriteStatus,
+      });
     } catch (e) {
       console.log("Ошибка загрузки профиля:", e);
-      setUser(null);
+      // Нет связи, а анкета уже на экране — оставляем её.
+      if (!hasDataRef.current) setUser(null);
     } finally {
       setLoading(false);
     }
