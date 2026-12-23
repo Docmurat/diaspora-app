@@ -69,6 +69,8 @@ import { hasMutualBlock } from "../services/userBlockService";
 
 import { dateLocale, t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
+import CachedImage from "../components/CachedImage";
+
 type OtherProfile = {
   id: string;
   first_name: string | null;
@@ -864,13 +866,10 @@ export default function ChatScreen() {
                     activeOpacity={0.85}
                     onPress={() => setViewerUri(message.attachmentUrl || null)}
                   >
-                    <Image
+                    <CachedImage
                       source={{ uri: message.attachmentUrl }}
                       style={styles.imageAttachment}
                       resizeMode="cover"
-                      // Android: раскодировать под размер пузыря, а не
-                      // всё фото целиком — меньше памяти, лента не дёргается.
-                      resizeMethod="resize"
                     />
                   </TouchableOpacity>
                 ) : (
@@ -1014,7 +1013,7 @@ export default function ChatScreen() {
         )}
 
         {otherProfile?.avatar_path ? (
-          <Image
+          <CachedImage
             source={{ uri: otherProfile.avatar_path }}
             style={styles.headerAvatarImage}
           />

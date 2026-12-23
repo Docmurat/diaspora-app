@@ -21,6 +21,7 @@ import {
 } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
+import CachedImage from "./CachedImage";
 
 export default function TopBar({
   transparent = false,
@@ -126,7 +127,7 @@ export default function TopBar({
         onPress={() => router.push("/profile" as any)}
         accessibilityLabel={t("a11y.myProfile")}
       >
-        <Image
+        <CachedImage
           source={
             avatarPath
               ? { uri: avatarPath }

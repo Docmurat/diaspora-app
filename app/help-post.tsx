@@ -73,6 +73,8 @@ import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { subscribeToChanges } from "../services/liveService";
 
 import { t, tCategory, useLanguage } from "../services/i18nService";
+import CachedImage from "../components/CachedImage";
+
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
   const d = new Date(iso);
@@ -137,7 +139,7 @@ function PhotoGrid({
               },
             ]}
           >
-            <Image
+            <CachedImage
               source={{ uri: photo.signedUrl! }}
               style={styles.gridImage}
               resizeMode="cover"
@@ -225,7 +227,7 @@ function PhotoViewer({
               onPress={onClose}
               style={{ width, height, justifyContent: "center" }}
             >
-              <Image
+              <CachedImage
                 source={{ uri: item.signedUrl! }}
                 style={{
                   width,
@@ -987,7 +989,7 @@ export default function HelpPostScreen() {
                   });
                 }}
               >
-                <Image
+                <CachedImage
                   source={
                     post.author?.avatar_path
                       ? { uri: post.author.avatar_path }
@@ -1251,7 +1253,7 @@ export default function HelpPostScreen() {
                         });
                       }}
                     >
-                      <Image
+                      <CachedImage
                         source={
                           comment.author?.avatar_path
                             ? { uri: comment.author.avatar_path }

@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Image,
   ScrollView,
   StyleSheet,
@@ -26,6 +27,8 @@ import { subscribeToChanges } from "../../services/liveService";
 
 import { dateLocale, t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
+import CachedImage from "../../components/CachedImage";
+
 function formatChatTime(dateString?: string | null) {
   if (!dateString) return "";
 
@@ -130,8 +133,7 @@ export default function ChatsScreen() {
       // о сети скажет плашка «Нет соединения».
       if (loadedOnceRef.current || shownFromCacheRef.current) return;
 
-      const message =
-        e instanceof Error ? e.message : t("chats.loadError");
+      const message = e instanceof Error ? e.message : t("chats.loadError");
       setScreenError(message);
       setChats([]);
     } finally {
@@ -194,7 +196,8 @@ export default function ChatsScreen() {
         timeLabel: formatChatTime(
           chat.lastMessageAt || chat.updatedAt || chat.createdAt,
         ),
-        previewText: chat.lastMessageText?.trim() || t("chats.noMessagesPreview"),
+        previewText:
+          chat.lastMessageText?.trim() || t("chats.noMessagesPreview"),
       };
     });
   }, [chats, lang]);
@@ -250,14 +253,19 @@ export default function ChatsScreen() {
           <Text style={styles.stateText}>{t("chats.empty.text")}</Text>
         </View>
       ) : (
-        <ScrollView
+        // Ленивый список (24.12.2026): рисуются только видимые чаты и
+        // немного вокруг — при сотнях переписок листается так же гладко.
+        <FlatList
+          data={preparedChats}
+          keyExtractor={(chat) => chat.chatId}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={pullRefresh}
-        >
-          {preparedChats.map((chat) => (
+          initialNumToRender={12}
+          maxToRenderPerBatch={10}
+          windowSize={9}
+          renderItem={({ item: chat }) => (
             <TouchableOpacity
-              key={chat.chatId}
               activeOpacity={0.85}
               onPress={() =>
                 router.push({
@@ -277,7 +285,7 @@ export default function ChatsScreen() {
               >
                 <View style={styles.chatCardInner}>
                   {chat.otherUser?.avatar_path ? (
-                    <Image
+                    <CachedImage
                       source={{ uri: chat.otherUser.avatar_path }}
                       style={styles.avatarImage}
                     />
@@ -303,10 +311,7 @@ export default function ChatsScreen() {
                     </View>
 
                     <View style={styles.bottomRow}>
-                      <Text
-                        style={styles.lastMessage}
-                        numberOfLines={1}
-                      >
+                      <Text style={styles.lastMessage} numberOfLines={1}>
                         {chat.previewText}
                       </Text>
 
@@ -322,8 +327,8 @@ export default function ChatsScreen() {
                 </View>
               </View>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          )}
+        />
       )}
     </View>
   );

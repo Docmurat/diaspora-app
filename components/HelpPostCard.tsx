@@ -10,6 +10,8 @@ import { Image, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } fr
 import { HelpFeedItem } from "../services/helpService";
 
 import { t, tCategory } from "../services/i18nService";
+import CachedImage from "./CachedImage";
+
 // Живые ссылки в тексте (Веха 67, решение владельца 10.09): режем текст
 // по адресам http(s)://…, адресные куски — нажимаемые и подчёркнутые.
 // Общая для карточек ленты и экрана поста (экспорт — как formatPostDate).
@@ -124,7 +126,7 @@ export default function HelpPostCard({
     >
       <View style={styles.cardTop}>
         <View style={styles.cardAuthor}>
-          <Image
+          <CachedImage
             source={
               post.author?.avatar_path
                 ? { uri: post.author.avatar_path }
@@ -214,7 +216,7 @@ export default function HelpPostCard({
                 post.thumbUrls.length === 1 && styles.thumbWrapSingle,
               ]}
             >
-              <Image source={{ uri: url }} style={styles.thumb} resizeMode="cover" />
+              <CachedImage source={{ uri: url }} style={styles.thumb} resizeMode="cover" />
               {i === 2 && post.photoCount > 3 && (
                 <View style={styles.thumbMore}>
                   <Text style={styles.thumbMoreText}>+{post.photoCount - 3}</Text>

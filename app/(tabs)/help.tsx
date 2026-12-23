@@ -30,6 +30,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Platform,
   ScrollView,
   StyleSheet,
@@ -147,7 +148,6 @@ export default function HelpScreen() {
     saveFeedCache(feed);
 
     try {
-
       // Где новое (по важным категориям), затем — умное гашение точки:
       // гасим только если текущий фильтр показывает ВСЕ категории с новым.
       // Точки считаем от ЗАМОРОЖЕННОГО момента визита, а не от базы:
@@ -340,305 +340,333 @@ export default function HelpScreen() {
       <StatusBar style="dark" />
       <TopBar />
 
-      <ScrollView
+      {/* Ленивая лента (24.12.2026): рисуются только видимые посты и
+          немного вокруг — до 200 постов листаются так же гладко. Всё, что
+          над постами (фильтры, колокольчик, пометки), — шапка списка. */}
+      <FlatList
+        data={loading ? [] : posts}
+        keyExtractor={(post) => post.id}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
         refreshControl={pullRefresh}
-      >
-        {/* Заголовок «Стена помощи» убран по решению владельца — больше
-            света; остаётся только подзаголовок. */}
-        <Text style={styles.subtitle}>{t("wall.subtitle")}</Text>
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={7}
+        // Пометка «новое» зависит от открытых постов; подписи — от языка.
+        extraData={`${openedIds.join(",")}|${lang}`}
+        ListHeaderComponent={
+          <>
+            {/* Заголовок «Стена помощи» убран по решению владельца — больше
+                света; остаётся только подзаголовок. */}
+            <Text style={styles.subtitle}>{t("wall.subtitle")}</Text>
 
-        {/* Кнопка фильтра + шестерёнка уведомлений */}
-        <View style={styles.controlsRow}>
-          <TouchableOpacity
-            style={styles.filterButton}
-            activeOpacity={0.8}
-            onPress={() => {
-              setFilterOpen((v) => !v);
-              setNotifyOpen(false);
-            }}
-          >
-            <Ionicons
-              name={filterOpen ? "options" : "options-outline"}
-              size={17}
-              color="#3F6B5B"
-            />
-            <Text style={styles.filterButtonText}>
-              {filter.length === 0
-                ? t("wall.allCategories")
-                : t("wall.categoriesCount", { N: filter.length })}
-            </Text>
-            {hiddenUnseen.length > 0 && <View style={styles.miniDot} />}
-            <Ionicons
-              name={filterOpen ? "chevron-up" : "chevron-down"}
-              size={15}
-              color="#719686"
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.gearButton, notifyOpen && styles.gearButtonActive]}
-            activeOpacity={0.8}
-            onPress={() => {
-              setNotifyOpen((v) => !v);
-              setFilterOpen(false);
-            }}
-            accessibilityLabel={t("a11y.wallNotify")}
-          >
-            <Ionicons
-              name={
-                notifyNewPosts
-                  ? "notifications-outline"
-                  : "notifications-off-outline"
-              }
-              size={18}
-              color={notifyOpen ? "#FFFFFF" : "#3F6B5B"}
-            />
-          </TouchableOpacity>
-
-          {/* Архив с поиском (Веха 56) */}
-          <TouchableOpacity
-            style={styles.gearButton}
-            activeOpacity={0.8}
-            onPress={() => router.push("/help-archive" as any)}
-            accessibilityLabel={t("a11y.wallArchive")}
-          >
-            <Ionicons name="search-outline" size={18} color="#3F6B5B" />
-          </TouchableOpacity>
-        </View>
-
-        {filterOpen && (
-          <View style={styles.filterPanel}>
-            <Text style={styles.notifyTitle}>{t("wall.filterTitle")}</Text>
-            <Text style={styles.filterHint}>{t("wall.filterHint")}</Text>
-
-            <View style={styles.chipsWrap}>
+            {/* Кнопка фильтра + шестерёнка уведомлений */}
+            <View style={styles.controlsRow}>
               <TouchableOpacity
-                style={[styles.chip, filter.length === 0 && styles.chipActive]}
-                activeOpacity={0.75}
-                onPress={setFilterAll}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    filter.length === 0 && styles.chipTextActive,
-                  ]}
-                >
-                  {t("wall.allCategories")}
-                </Text>
-              </TouchableOpacity>
-
-              {HELP_CATEGORIES.map((category) => {
-                const active = filter.includes(category);
-
-                return (
-                  <TouchableOpacity
-                    key={category}
-                    style={[styles.chip, active && styles.chipActive]}
-                    activeOpacity={0.75}
-                    onPress={() => toggleCategory(category)}
-                  >
-                    <Text
-                      style={[styles.chipText, active && styles.chipTextActive]}
-                    >
-                      {tCategory(category)}
-                    </Text>
-                    {liveUnseen.includes(category) && (
-                      <View
-                        style={[
-                          styles.chipDot,
-                          active && styles.chipDotOnActive,
-                        ]}
-                      />
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {notifyOpen && (
-          <View style={styles.filterPanel}>
-            <TouchableOpacity
-              style={styles.bellRow}
-              activeOpacity={0.75}
-              onPress={toggleBell}
-            >
-              <Ionicons
-                name={
-                  notifyNewPosts
-                    ? "notifications-outline"
-                    : "notifications-off-outline"
-                }
-                size={18}
-                color="#3F6B5B"
-              />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.bellTitle}>
-                  {notifyNewPosts ? t("wall.notifyOn") : t("wall.notifyOff")}
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.switchTrack,
-                  notifyNewPosts && styles.switchTrackOn,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.switchKnob,
-                    notifyNewPosts && styles.switchKnobOn,
-                  ]}
-                />
-              </View>
-            </TouchableOpacity>
-
-            <Text style={styles.filterHint}>{t("wall.notifyHint")}</Text>
-
-            <View style={styles.chipsWrap}>
-              <TouchableOpacity
-                style={[
-                  styles.chip,
-                  notifyCategories.length === 0 && styles.chipActive,
-                ]}
-                activeOpacity={0.75}
-                onPress={setNotifyAll}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    notifyCategories.length === 0 && styles.chipTextActive,
-                  ]}
-                >
-                  {t("wall.allCategories")}
-                </Text>
-              </TouchableOpacity>
-
-              {HELP_CATEGORIES.map((category) => {
-                const active = notifyCategories.includes(category);
-
-                return (
-                  <TouchableOpacity
-                    key={`n-${category}`}
-                    style={[styles.chip, active && styles.chipActive]}
-                    activeOpacity={0.75}
-                    onPress={() => toggleNotifyCategory(category)}
-                  >
-                    <Text
-                      style={[styles.chipText, active && styles.chipTextActive]}
-                    >
-                      {tCategory(category)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {/* Новое спрятано фильтром — подсказка, где именно; нажатие
-            переключает фильтр на эти категории. */}
-        {hiddenUnseen.length > 0 && (
-          <TouchableOpacity
-            style={styles.newInRow}
-            activeOpacity={0.8}
-            onPress={showUnseen}
-          >
-            <View style={styles.newInDot} />
-            <Text style={styles.newInText} numberOfLines={2}>
-              {t("wall.newIn", {
-                категории: hiddenUnseen.map(tCategory).join(" · "),
-              })}
-            </Text>
-            <Ionicons name="arrow-forward" size={15} color="#3F6B5B" />
-          </TouchableOpacity>
-        )}
-
-        {fromCache && !loading && (
-          <Text style={styles.offlineNote}>
-            {lang === "en"
-              ? "Offline — showing the latest saved posts"
-              : "Без сети — показаны последние сохранённые посты"}
-          </Text>
-        )}
-
-        {loading && (
-          <ActivityIndicator
-            color="#69B78D"
-            style={{ marginTop: 40 }}
-            size="small"
-          />
-        )}
-
-        {!loading && posts.length === 0 && (
-          <View style={styles.emptyWrap}>
-            <Tekmet style={styles.emptyTekmet} />
-            <Text style={styles.emptyText}>
-              {filter.length > 0
-                ? t("wall.empty.filtered")
-                : t("wall.empty.all")}
-            </Text>
-          </View>
-        )}
-
-        {!loading &&
-          posts.map((post) => {
-            const isClosed = post.status === "archived";
-
-            // «Новое» — любой чужой пост новее моего прошлого захода,
-            // категория не важна (важные категории — только для точки и
-            // колокольчика). Гаснет при открытии поста или при следующем
-            // заходе на вкладку.
-            const isNew =
-              !isClosed &&
-              !post.isMine &&
-              !openedIds.includes(post.id) &&
-              (!seenRef.current ||
-                new Date(post.createdAt).getTime() >
-                  new Date(seenRef.current).getTime());
-
-            // Карточка целиком открывает пост (решение владельца);
-            // в профиль автора ведут аватарка и имя уже внутри поста.
-            return (
-              <HelpPostCard
-                key={post.id}
-                post={post}
-                isNew={isNew}
+                style={styles.filterButton}
+                activeOpacity={0.8}
                 onPress={() => {
-                  setOpenedIds((ids) =>
-                    ids.includes(post.id) ? ids : [...ids, post.id],
-                  );
-                  router.push({
-                    pathname: "/help-post" as any,
-                    params: { id: post.id },
-                  });
+                  setFilterOpen((v) => !v);
+                  setNotifyOpen(false);
                 }}
-              />
-            );
-          })}
+              >
+                <Ionicons
+                  name={filterOpen ? "options" : "options-outline"}
+                  size={17}
+                  color="#3F6B5B"
+                />
+                <Text style={styles.filterButtonText}>
+                  {filter.length === 0
+                    ? t("wall.allCategories")
+                    : t("wall.categoriesCount", { N: filter.length })}
+                </Text>
+                {hiddenUnseen.length > 0 && <View style={styles.miniDot} />}
+                <Ionicons
+                  name={filterOpen ? "chevron-up" : "chevron-down"}
+                  size={15}
+                  color="#719686"
+                />
+              </TouchableOpacity>
 
-        {!loading && posts.length > 0 && <Tekmet style={styles.footerTekmet} />}
-      </ScrollView>
+              <TouchableOpacity
+                style={[
+                  styles.gearButton,
+                  notifyOpen && styles.gearButtonActive,
+                ]}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setNotifyOpen((v) => !v);
+                  setFilterOpen(false);
+                }}
+                accessibilityLabel={t("a11y.wallNotify")}
+              >
+                <Ionicons
+                  name={
+                    notifyNewPosts
+                      ? "notifications-outline"
+                      : "notifications-off-outline"
+                  }
+                  size={18}
+                  color={notifyOpen ? "#FFFFFF" : "#3F6B5B"}
+                />
+              </TouchableOpacity>
+
+              {/* Архив с поиском (Веха 56) */}
+              <TouchableOpacity
+                style={styles.gearButton}
+                activeOpacity={0.8}
+                onPress={() => router.push("/help-archive" as any)}
+                accessibilityLabel={t("a11y.wallArchive")}
+              >
+                <Ionicons name="search-outline" size={18} color="#3F6B5B" />
+              </TouchableOpacity>
+            </View>
+
+            {filterOpen && (
+              <View style={styles.filterPanel}>
+                <Text style={styles.notifyTitle}>{t("wall.filterTitle")}</Text>
+                <Text style={styles.filterHint}>{t("wall.filterHint")}</Text>
+
+                <View style={styles.chipsWrap}>
+                  <TouchableOpacity
+                    style={[
+                      styles.chip,
+                      filter.length === 0 && styles.chipActive,
+                    ]}
+                    activeOpacity={0.75}
+                    onPress={setFilterAll}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        filter.length === 0 && styles.chipTextActive,
+                      ]}
+                    >
+                      {t("wall.allCategories")}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {HELP_CATEGORIES.map((category) => {
+                    const active = filter.includes(category);
+
+                    return (
+                      <TouchableOpacity
+                        key={category}
+                        style={[styles.chip, active && styles.chipActive]}
+                        activeOpacity={0.75}
+                        onPress={() => toggleCategory(category)}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {tCategory(category)}
+                        </Text>
+                        {liveUnseen.includes(category) && (
+                          <View
+                            style={[
+                              styles.chipDot,
+                              active && styles.chipDotOnActive,
+                            ]}
+                          />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {notifyOpen && (
+              <View style={styles.filterPanel}>
+                <TouchableOpacity
+                  style={styles.bellRow}
+                  activeOpacity={0.75}
+                  onPress={toggleBell}
+                >
+                  <Ionicons
+                    name={
+                      notifyNewPosts
+                        ? "notifications-outline"
+                        : "notifications-off-outline"
+                    }
+                    size={18}
+                    color="#3F6B5B"
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.bellTitle}>
+                      {notifyNewPosts
+                        ? t("wall.notifyOn")
+                        : t("wall.notifyOff")}
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.switchTrack,
+                      notifyNewPosts && styles.switchTrackOn,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.switchKnob,
+                        notifyNewPosts && styles.switchKnobOn,
+                      ]}
+                    />
+                  </View>
+                </TouchableOpacity>
+
+                <Text style={styles.filterHint}>{t("wall.notifyHint")}</Text>
+
+                <View style={styles.chipsWrap}>
+                  <TouchableOpacity
+                    style={[
+                      styles.chip,
+                      notifyCategories.length === 0 && styles.chipActive,
+                    ]}
+                    activeOpacity={0.75}
+                    onPress={setNotifyAll}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        notifyCategories.length === 0 && styles.chipTextActive,
+                      ]}
+                    >
+                      {t("wall.allCategories")}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {HELP_CATEGORIES.map((category) => {
+                    const active = notifyCategories.includes(category);
+
+                    return (
+                      <TouchableOpacity
+                        key={`n-${category}`}
+                        style={[styles.chip, active && styles.chipActive]}
+                        activeOpacity={0.75}
+                        onPress={() => toggleNotifyCategory(category)}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {tCategory(category)}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {/* Новое спрятано фильтром — подсказка, где именно; нажатие
+                переключает фильтр на эти категории. */}
+            {hiddenUnseen.length > 0 && (
+              <TouchableOpacity
+                style={styles.newInRow}
+                activeOpacity={0.8}
+                onPress={showUnseen}
+              >
+                <View style={styles.newInDot} />
+                <Text style={styles.newInText} numberOfLines={2}>
+                  {t("wall.newIn", {
+                    категории: hiddenUnseen.map(tCategory).join(" · "),
+                  })}
+                </Text>
+                <Ionicons name="arrow-forward" size={15} color="#3F6B5B" />
+              </TouchableOpacity>
+            )}
+
+            {fromCache && !loading && (
+              <Text style={styles.offlineNote}>
+                {lang === "en"
+                  ? "Offline — showing the latest saved posts"
+                  : "Без сети — показаны последние сохранённые посты"}
+              </Text>
+            )}
+
+            {loading && (
+              <ActivityIndicator
+                color="#69B78D"
+                style={{ marginTop: 40 }}
+                size="small"
+              />
+            )}
+
+            {!loading && posts.length === 0 && (
+              <View style={styles.emptyWrap}>
+                <Tekmet style={styles.emptyTekmet} />
+                <Text style={styles.emptyText}>
+                  {filter.length > 0
+                    ? t("wall.empty.filtered")
+                    : t("wall.empty.all")}
+                </Text>
+              </View>
+            )}
+          </>
+        }
+        ListFooterComponent={
+          !loading && posts.length > 0 ? (
+            <Tekmet style={styles.footerTekmet} />
+          ) : null
+        }
+        renderItem={({ item: post }) => {
+          const isClosed = post.status === "archived";
+
+          // «Новое» — любой чужой пост новее моего прошлого захода,
+          // категория не важна (важные категории — только для точки и
+          // колокольчика). Гаснет при открытии поста или при следующем
+          // заходе на вкладку.
+          const isNew =
+            !isClosed &&
+            !post.isMine &&
+            !openedIds.includes(post.id) &&
+            (!seenRef.current ||
+              new Date(post.createdAt).getTime() >
+                new Date(seenRef.current).getTime());
+
+          // Карточка целиком открывает пост (решение владельца);
+          // в профиль автора ведут аватарка и имя уже внутри поста.
+          return (
+            <HelpPostCard
+              post={post}
+              isNew={isNew}
+              onPress={() => {
+                setOpenedIds((ids) =>
+                  ids.includes(post.id) ? ids : [...ids, post.id],
+                );
+                router.push({
+                  pathname: "/help-post" as any,
+                  params: { id: post.id },
+                });
+              }}
+            />
+          );
+        }}
+      />
 
       {/* Новый пост — плавающая кнопка над капсулой вкладок */}
       {!isDemo && (
-      <TouchableOpacity
-        style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
-        activeOpacity={0.85}
-        onPress={() => router.push("/new-help-post" as any)}
-      >
-        <Glass
-          radius={26}
-          tintColor="rgba(105,183,141,0.92)"
-          borderColor="rgba(255,255,255,0.85)"
+        <TouchableOpacity
+          style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
+          activeOpacity={0.85}
+          onPress={() => router.push("/new-help-post" as any)}
         >
-          <View style={styles.fabInner}>
-            <Feather name="plus" size={24} color="#FFFFFF" />
-          </View>
-        </Glass>
-      </TouchableOpacity>
+          <Glass
+            radius={26}
+            tintColor="rgba(105,183,141,0.92)"
+            borderColor="rgba(255,255,255,0.85)"
+          >
+            <View style={styles.fabInner}>
+              <Feather name="plus" size={24} color="#FFFFFF" />
+            </View>
+          </Glass>
+        </TouchableOpacity>
       )}
     </View>
   );

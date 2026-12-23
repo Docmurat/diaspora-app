@@ -15,6 +15,7 @@ import {
 } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Animated,
   Easing,
   Image,
@@ -50,6 +51,8 @@ import { useOnline } from "../../lib/offline";
 import { useSmartKeyboard } from "../../lib/useSmartKeyboard";
 import { t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
+import CachedImage from "../../components/CachedImage";
+
 type PreparedUser = DirectoryUser & {
   fullName: string;
 };
@@ -467,120 +470,137 @@ export default function HomeScreen() {
       {/* Веха 69: прокрутка сама следит за клавиатурой. На главной
           строка поиска поднимается над клавиатурой; в списке можно
           докрутить до последней карточки при открытой клавиатуре. */}
-      <KeyboardAwareScrollView
-        refreshControl={pullRefresh}
-        bottomOffset={16}
-        contentContainerStyle={[
-          styles.container,
-          showList && styles.containerList,
-        ]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {!showList && (
-          <View style={styles.halfTop}>
-            <Text style={styles.title}>{t("people.title")}</Text>
-            <Text style={styles.subtitle}>{t("common.brandCaps")}</Text>
+      {!showList ? (
+        <KeyboardAwareScrollView
+          refreshControl={pullRefresh}
+          bottomOffset={16}
+          contentContainerStyle={[
+            styles.container,
+            showList && styles.containerList,
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {!showList && (
+            <View style={styles.halfTop}>
+              <Text style={styles.title}>{t("people.title")}</Text>
+              <Text style={styles.subtitle}>{t("common.brandCaps")}</Text>
 
-            <Tekmet style={styles.tekmet} />
-          </View>
-        )}
-
-        {!showList && <View style={styles.stickyBar}>{searchBar}</View>}
-
-        <View style={!showList && styles.halfBottom}>
-          {!showList && users.length > 0 && (
-            <View style={styles.counterRow}>
-              <Text style={styles.counterLabel}>
-                {t("people.counterLabel")}
-              </Text>
-              <Text style={styles.counterValue}>
-                {total || users.length}
-              </Text>
+              <Tekmet style={styles.tekmet} />
             </View>
           )}
 
-          {showList && fromCache && (
-            <Text style={styles.offlineNote}>
-              {lang === "en"
-                ? "Offline — showing saved members"
-                : "Без сети — показаны сохранённые участники"}
-            </Text>
+          {!showList && <View style={styles.stickyBar}>{searchBar}</View>}
+
+          <View style={!showList && styles.halfBottom}>
+            {!showList && users.length > 0 && (
+              <View style={styles.counterRow}>
+                <Text style={styles.counterLabel}>
+                  {t("people.counterLabel")}
+                </Text>
+                <Text style={styles.counterValue}>{total || users.length}</Text>
+              </View>
+            )}
+          </View>
+        </KeyboardAwareScrollView>
+      ) : (
+        // Ленивый список участников (24.12.2026): рисуются только видимые
+        // карточки и немного вокруг — сотни участников листаются гладко.
+        // Прокрутка та же, что следит за клавиатурой (Веха 69).
+        <FlatList
+          data={visibleResults}
+          keyExtractor={(user) => user.id}
+          // Перерисовать карточки при смене закладок или языка.
+          extraData={`${favoriteIds.join(",")}|${lang}`}
+          renderScrollComponent={(props) => (
+            <KeyboardAwareScrollView {...props} bottomOffset={16} />
           )}
-
-          {showList &&
-            visibleResults.map((user) => {
-              const age = user.birth_date
-                ? getAgeFromBirthDate(user.birth_date)
-                : "";
-
-              return (
-                <View key={user.id} style={styles.card}>
-                  <View style={styles.cardContent}>
-                    <TouchableOpacity
-                      style={styles.userMain}
-                      activeOpacity={0.85}
-                      onPress={() => openUser(user)}
-                    >
-                      <Image
-                        source={
-                          user.avatar_path
-                            ? { uri: user.avatar_path }
-                            : require("../../assets/default-avatar.png")
-                        }
-                        style={styles.avatar}
-                      />
-
-                      <View style={styles.info}>
-                        <Text style={styles.name} numberOfLines={2}>
-                          {user.fullName}
-                        </Text>
-                        {!!age && (
-                          <Text style={styles.age}>
-                            {t("common.ageSuffix", { возраст: age })}
-                          </Text>
-                        )}
-                        <Text style={styles.profession}>
-                          {user.profession || "—"}
-                        </Text>
-                        <Text style={styles.location}>
-                          {formatLocations(user.country, user.city) || "—"}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={styles.favoriteButton}
-                      onPress={() => toggleFavorite(user)}
-                      activeOpacity={0.7}
-                      hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
-                    >
-                      <Ionicons
-                        name={
-                          favoriteIds.includes(user.id)
-                            ? "bookmark"
-                            : "bookmark-outline"
-                        }
-                        size={20}
-                        color="#69B78D"
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            })}
-
-          {showList && visibleResults.length === 0 && (
+          refreshControl={pullRefresh}
+          contentContainerStyle={[styles.container, styles.containerList]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={9}
+          ListHeaderComponent={
+            fromCache ? (
+              <Text style={styles.offlineNote}>
+                {lang === "en"
+                  ? "Offline — showing saved members"
+                  : "Без сети — показаны сохранённые участники"}
+              </Text>
+            ) : null
+          }
+          ListEmptyComponent={
             <Text style={styles.emptyText}>
               {mode === "saved" && !isSearching
                 ? t("people.empty.saved")
                 : t("people.empty.search")}
             </Text>
-          )}
+          }
+          ListFooterComponent={<Tekmet style={styles.footerTekmet} />}
+          renderItem={({ item: user }) => {
+            const age = user.birth_date
+              ? getAgeFromBirthDate(user.birth_date)
+              : "";
 
-          {showList && <Tekmet style={styles.footerTekmet} />}
-        </View>
-      </KeyboardAwareScrollView>
+            return (
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <TouchableOpacity
+                    style={styles.userMain}
+                    activeOpacity={0.85}
+                    onPress={() => openUser(user)}
+                  >
+                    <CachedImage
+                      source={
+                        user.avatar_path
+                          ? { uri: user.avatar_path }
+                          : require("../../assets/default-avatar.png")
+                      }
+                      style={styles.avatar}
+                    />
+
+                    <View style={styles.info}>
+                      <Text style={styles.name} numberOfLines={2}>
+                        {user.fullName}
+                      </Text>
+                      {!!age && (
+                        <Text style={styles.age}>
+                          {t("common.ageSuffix", { возраст: age })}
+                        </Text>
+                      )}
+                      <Text style={styles.profession}>
+                        {user.profession || "—"}
+                      </Text>
+                      <Text style={styles.location}>
+                        {formatLocations(user.country, user.city) || "—"}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.favoriteButton}
+                    onPress={() => toggleFavorite(user)}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                  >
+                    <Ionicons
+                      name={
+                        favoriteIds.includes(user.id)
+                          ? "bookmark"
+                          : "bookmark-outline"
+                      }
+                      size={20}
+                      color="#69B78D"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          }}
+        />
+      )}
 
       {showList && !isDemo && (
         <TouchableOpacity

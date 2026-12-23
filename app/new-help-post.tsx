@@ -56,18 +56,26 @@ function formatSize(bytes: number | null): string {
 }
 
 // Фото перед отправкой ужимаем до 1600 px — правило вложений (Веха 49).
+// 24.12.2026: ужимаем по ДЛИННОЙ стороне (раньше только по ширине —
+// вертикальные фото с телефона уходили почти целиком, до 5 МБ), сжатие
+// 0,75. Обычное фото — 200–400 КБ вместо мегабайтов, лента грузится
+// быстрее, качество на экране телефона то же.
 async function preparePhoto(asset: {
   uri: string;
   width?: number;
   height?: number;
 }): Promise<{ uri: string; name: string; mimeType: string }> {
-  const tooBig = (asset.width || 0) > 1600;
+  const w = asset.width || 0;
+  const h = asset.height || 0;
+  const resize =
+    Math.max(w, h) > 1600
+      ? [w >= h ? { resize: { width: 1600 } } : { resize: { height: 1600 } }]
+      : [];
 
-  const result = await ImageManipulator.manipulateAsync(
-    asset.uri,
-    tooBig ? [{ resize: { width: 1600 } }] : [],
-    { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
-  );
+  const result = await ImageManipulator.manipulateAsync(asset.uri, resize, {
+    compress: 0.75,
+    format: ImageManipulator.SaveFormat.JPEG,
+  });
 
   return {
     uri: result.uri,

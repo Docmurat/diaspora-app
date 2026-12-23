@@ -53,6 +53,8 @@ import {
 import { getAgeFromBirthDate } from "../store/user";
 
 import { t, useLanguage } from "../services/i18nService";
+import CachedImage from "../components/CachedImage";
+
 function formatCreatedAt(dateString?: string | null) {
   if (!dateString) return t("profile.unknownDate");
 
@@ -1176,7 +1178,7 @@ export default function UserProfileScreen() {
             onPress={() => setAvatarModalVisible(true)}
             style={styles.avatarWrap}
           >
-            <Image
+            <CachedImage
               source={
                 user.avatar_path
                   ? { uri: user.avatar_path }
@@ -1399,7 +1401,7 @@ export default function UserProfileScreen() {
             onPress={() => setAvatarModalVisible(false)}
           />
 
-          <Image
+          <CachedImage
             source={
               user.avatar_path
                 ? { uri: user.avatar_path }
