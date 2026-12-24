@@ -101,6 +101,10 @@ export function startSignOutWatcher(): void {
       import("./chatCache")
         .then((m) => m.clearChatCache())
         .catch(() => {});
+      // Черновики сообщений (25.12.2026) — тоже.
+      import("./chatDrafts")
+        .then((m) => m.clearChatDrafts())
+        .catch(() => {});
     }
   });
 }

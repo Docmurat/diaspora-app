@@ -12,6 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Image,
   Linking,
   Platform,
@@ -70,6 +71,7 @@ import { hasMutualBlock } from "../services/userBlockService";
 import { dateLocale, t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
 import CachedImage from "../components/CachedImage";
+import { readDraft, saveDraft } from "../lib/chatDrafts";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -166,6 +168,11 @@ export default function ChatScreen() {
 
   const [chatId, setChatId] = useState<string>("");
   const [input, setInput] = useState("");
+  // Черновик (25.12.2026): неотправленный текст хранится на телефоне и
+  // возвращается в поле при следующем открытии чата.
+  const inputRef = useRef("");
+  inputRef.current = input;
+  const draftLoadedRef = useRef(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -631,8 +638,9 @@ export default function ChatScreen() {
     if (!loading) {
       scrollToBottom(false);
       // Лента «прилипает» к низу ещё чуть-чуть (пока всё дорисуется)
-      // и показывается, когда уже встала на место.
-      settleUntilRef.current = Date.now() + 700;
+      // и показывается, когда уже встала на место. Секунда — с запасом
+      // для медленных телефонов и длинной переписки с фото.
+      settleUntilRef.current = Date.now() + 1000;
       const timer = setTimeout(() => setListReady(true), 120);
       return () => clearTimeout(timer);
     }
@@ -676,6 +684,41 @@ export default function ChatScreen() {
       setMenuOpen(false);
     }
   };
+
+  // Черновик: достаём при открытии чата…
+  useEffect(() => {
+    if (isDemoDialog || !otherUserId) return;
+    let alive = true;
+    readDraft(otherUserId).then((draft) => {
+      if (!alive) return;
+      // Пока доставали, человек уже начал печатать — его текст главнее.
+      if (draft && !inputRef.current) setInput(draft);
+      draftLoadedRef.current = true;
+    });
+    return () => {
+      alive = false;
+      // …и сохраняем при выходе из чата (без задержки).
+      if (draftLoadedRef.current) saveDraft(otherUserId, inputRef.current);
+    };
+  }, [otherUserId]);
+
+  // …сохраняем, пока печатают (через полсекунды тишины)…
+  useEffect(() => {
+    if (isDemoDialog || !otherUserId || !draftLoadedRef.current) return;
+    const timer = setTimeout(() => saveDraft(otherUserId, input), 500);
+    return () => clearTimeout(timer);
+  }, [input, otherUserId]);
+
+  // …и сразу, когда приложение сворачивают или закрывают.
+  useEffect(() => {
+    if (isDemoDialog || !otherUserId) return;
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next !== "active" && draftLoadedRef.current) {
+        saveDraft(otherUserId, inputRef.current);
+      }
+    });
+    return () => sub.remove();
+  }, [otherUserId]);
 
   const handleSend = async () => {
     if (isDemoDialog) {
@@ -1240,7 +1283,11 @@ export default function ChatScreen() {
                 nearBottomRef.current =
                   y + layoutMeasurement.height >= contentSize.height - 120;
                 // Доехали до верха — тихо просим более раннюю страницу.
-                if (y < 60) {
+                // 25.12.2026: только когда лента уже встала на место.
+                // Раньше событие прокрутки в самый момент открытия
+                // (лента ещё наверху) подгружало старую страницу, и
+                // «якорь» оставлял человека в начале переписки.
+                if (y < 60 && Date.now() >= settleUntilRef.current) {
                   loadOlderMessages();
                 }
               }}
