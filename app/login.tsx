@@ -3,6 +3,7 @@ import {
   Philosopher_700Bold,
   useFonts,
 } from "@expo-google-fonts/philosopher";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -41,6 +42,8 @@ export default function LoginScreen() {
   const [error, setError] = useState("");
   // Пока идёт вход — кнопка не жмётся второй раз (25.12.2026).
   const [busy, setBusy] = useState(false);
+  // Глазик: показать набранный пароль — сразу видно опечатку.
+  const [showPass, setShowPass] = useState(false);
 
   const handleLogin = async () => {
     if (busy) return;
@@ -139,22 +142,36 @@ export default function LoginScreen() {
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
-              placeholder={t("login.password")}
-              placeholderTextColor="#8FA79A"
-              style={styles.input}
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                setError("");
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="current-password"
-              textContentType="password"
-              onSubmitEditing={handleLogin}
-            />
+            <View style={styles.passRow}>
+              <TextInput
+                placeholder={t("login.password")}
+                placeholderTextColor="#8FA79A"
+                style={[styles.input, styles.passInput]}
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setError("");
+                }}
+                secureTextEntry={!showPass}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
+                onSubmitEditing={handleLogin}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPass((v) => !v)}
+                style={styles.eye}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t("login.showPassword")}
+              >
+                <Ionicons
+                  name={showPass ? "eye-off-outline" : "eye-outline"}
+                  size={21}
+                  color="#719686"
+                />
+              </TouchableOpacity>
+            </View>
           </Glass>
 
           {/* «Забыли пароль?» (25.12.2026): код на почту → новый пароль. */}
@@ -251,6 +268,21 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     color: "#2F4A3C",
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
+  },
+
+  passRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  passInput: {
+    flex: 1,
+  },
+
+  eye: {
+    paddingHorizontal: 14,
+    height: 52,
+    justifyContent: "center",
   },
 
   forgotWrap: {

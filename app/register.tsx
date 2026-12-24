@@ -130,6 +130,11 @@ export default function RegisterScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // 25.12.2026: пароль вводится дважды + глазик. Раньше одна опечатка в
+  // скрытом поле — и человек не знал своего пароля: после регистрации
+  // вход происходил сам, а при следующем входе — «неверный пароль».
+  const [password2, setPassword2] = useState("");
+  const [showPass, setShowPass] = useState(false);
   const [phone, setPhone] = useState("");
   const [phoneVisible, setPhoneVisible] = useState(true);
   const [hasWhatsapp, setHasWhatsapp] = useState(false);
@@ -184,6 +189,7 @@ export default function RegisterScreen() {
   const step1Valid =
     !!email.trim() &&
     !!password.trim() &&
+    !!password2.trim() &&
     !!phone.trim() &&
     !!firstName.trim() &&
     !!lastName.trim() &&
@@ -331,6 +337,15 @@ export default function RegisterScreen() {
       !locationsValid(locations)
     ) {
       setError(t("register.error.fillAll"));
+      return;
+    }
+
+    if (password.length < 6) {
+      setError(t("register.error.passShort"));
+      return;
+    }
+    if (password !== password2) {
+      setError(t("register.error.passMismatch"));
       return;
     }
 
@@ -507,21 +522,58 @@ export default function RegisterScreen() {
                   setError("");
                 }}
                 autoCapitalize="none"
+                autoCorrect={false}
                 keyboardType="email-address"
               />
             </Glass>
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
+              <View style={styles.passRow}>
+                <TextInput
+                  placeholder={t("register.ph.password")}
+                  placeholderTextColor="#8FA79A"
+                  style={[styles.input, styles.passInput]}
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    setError("");
+                  }}
+                  secureTextEntry={!showPass}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPass((v) => !v)}
+                  style={styles.eye}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityLabel={t("login.showPassword")}
+                >
+                  <Ionicons
+                    name={showPass ? "eye-off-outline" : "eye-outline"}
+                    size={21}
+                    color="#719686"
+                  />
+                </TouchableOpacity>
+              </View>
+            </Glass>
+
+            <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
-                placeholder={t("register.ph.password")}
+                placeholder={t("register.ph.password2")}
                 placeholderTextColor="#8FA79A"
                 style={styles.input}
-                value={password}
+                value={password2}
                 onChangeText={(text) => {
-                  setPassword(text);
+                  setPassword2(text);
                   setError("");
                 }}
-                secureTextEntry
+                secureTextEntry={!showPass}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="new-password"
+                textContentType="newPassword"
               />
             </Glass>
 
@@ -1153,6 +1205,21 @@ const styles = StyleSheet.create({
 
   inputWrap: {
     marginBottom: 12,
+  },
+
+  passRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  passInput: {
+    flex: 1,
+  },
+
+  eye: {
+    paddingHorizontal: 14,
+    alignSelf: "stretch",
+    justifyContent: "center",
   },
 
   input: {

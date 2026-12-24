@@ -1,37 +1,55 @@
 import { supabase } from "../lib/supabase";
 
 // Вход (25.12.2026 — «пишет, что пароль неверный, а он верный»).
+//
 // Почту чистим так же, как при регистрации: без пробелов по краям и
-// маленькими буквами. Клавиатура телефона при выборе подсказки дописывает
-// к почте пробел («ivan@mail.ru »), а при регистрации он срезался — и
-// вход с тем же адресом не находил человека.
-// Пароль сперва пробуем ровно как набран; если не подошёл и по краям
-// были пробелы (менеджер паролей, подсказка) — пробуем без них.
+// маленькими буквами (подсказка клавиатуры дописывает пробел).
+//
+// Пароль сперва пробуем РОВНО как набран. Если не подошёл — ещё два
+// безопасных варианта тех же букв:
+//   • без пробелов по краям (менеджер паролей, подсказка);
+//   • с другим регистром ПЕРВОЙ буквы. Клавиатура Android в приложении
+//     сама делала первую букву пароля заглавной (у поля не было запрета),
+//     а на сайте — нет. Кто зарегистрировался в приложении, а входит с
+//     сайта (или наоборот), набирал «тот же» пароль — и получал отказ.
+// Это не ослабляет защиту заметно: те же символы, одна буква — так же
+// поступают крупные сервисы с Caps Lock.
+function passwordVariants(password: string): string[] {
+  const list = [password];
+  const add = (v: string) => {
+    if (v && !list.includes(v)) list.push(v);
+  };
+  const trimmed = password.trim();
+  add(trimmed);
+  for (const base of [password, trimmed]) {
+    const first = base.charAt(0);
+    const flipped =
+      first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();
+    if (flipped !== first) add(flipped + base.slice(1));
+  }
+  return list.slice(0, 4);
+}
+
 export async function signInUser(email: string, password: string) {
   const cleanEmail = email.trim().toLowerCase();
 
-  let { data, error } = await supabase.auth.signInWithPassword({
-    email: cleanEmail,
-    password,
-  });
-
-  const trimmed = password.trim();
-  if (error && trimmed && trimmed !== password) {
-    const retry = await supabase.auth.signInWithPassword({
+  let firstError: Error | null = null;
+  for (const variant of passwordVariants(password)) {
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
-      password: trimmed,
+      password: variant,
     });
-    if (!retry.error) {
-      data = retry.data;
-      error = null;
+    if (!error) return data;
+    if (!firstError) firstError = new Error(error.message);
+    // Пробуем другие варианты ТОЛЬКО при «неверная почта или пароль»;
+    // при любой другой ошибке (нет сети, почта не подтверждена, слишком
+    // много попыток) — сразу говорим о ней.
+    if (!/invalid login credentials|invalid credentials/i.test(error.message)) {
+      throw new Error(error.message);
     }
   }
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data;
+  throw firstError || new Error("Invalid login credentials");
 }
 
 export async function signOutUser() {

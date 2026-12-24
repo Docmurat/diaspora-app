@@ -234,6 +234,27 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Электронная почта *",
   },
   "register.ph.password": { ru: "Пароль *", en: "Password *", kb: "Пароль *" },
+  // Подтверждение пароля при регистрации (25.12.2026).
+  "register.ph.password2": {
+    ru: "Повторите пароль *",
+    en: "Repeat password *",
+    kb: "Паролну джангыдан джазыгъыз *",
+  },
+  "register.error.passShort": {
+    ru: "Пароль должен содержать минимум 6 символов.",
+    en: "The password must contain at least 6 characters.",
+    kb: "Пароль эм азында 6 белгиден болургъа керекди.",
+  },
+  "register.error.passMismatch": {
+    ru: "Пароли не совпадают. Проверьте, нажав на глазик.",
+    en: "The passwords do not match. Tap the eye icon to check.",
+    kb: null,
+  },
+  "login.showPassword": {
+    ru: "Показать пароль",
+    en: "Show password",
+    kb: null,
+  },
   "register.ph.phone": {
     ru: "Номер телефона *",
     en: "Phone number *",
