@@ -60,6 +60,11 @@ import { useOnline } from "../../lib/offline";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
+// Открытые посты (25.12.2026): живут, пока открыто приложение. Раньше
+// список стирался при уходе с вкладки — а открыть пост и есть уход с
+// вкладки, поэтому после возврата метка «новое» загоралась снова.
+const openedPostIds = new Set<string>();
+
 export default function HelpScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const insets = useSafeAreaInsets(); // кнопка «+» — над островком вкладок
@@ -91,7 +96,13 @@ export default function HelpScreen() {
   const seenRef = useRef<string | null>(null);
   const seenLoadedRef = useRef(false);
   // Открытые на этой вкладке посты — у них метка «новое» гаснет сразу.
-  const [openedIds, setOpenedIds] = useState<string[]>([]);
+  const [openedIds, setOpenedIds] = useState<string[]>(() =>
+    Array.from(openedPostIds),
+  );
+  // Те же «показанные категории», но без задержки: состояние React
+  // обновляется не сразу, и проверка «всё показано» читала пустой
+  // список — точка на вкладке не гасла (25.12.2026).
+  const viewedCatsRef = useRef<string[]>([]);
 
   // Настройки уведомлений (Веха 54): важные категории и колокольчик.
   const [notifyOpen, setNotifyOpen] = useState(false);
@@ -171,19 +182,22 @@ export default function HelpScreen() {
           ? info.categories
           : info.categories.filter((c) => categories.includes(c));
 
-      let viewedNow: string[] = [];
-      setViewedCats((prev) => {
-        viewedNow = Array.from(new Set([...prev, ...shownNow]));
-        return viewedNow;
-      });
+      const viewedNow = Array.from(
+        new Set([...viewedCatsRef.current, ...shownNow]),
+      );
+      viewedCatsRef.current = viewedNow;
+      setViewedCats(viewedNow);
 
-      const shownAll =
-        info.categories.length > 0 &&
-        info.categories.every((c) => viewedNow.includes(c));
+      const shownAll = info.categories.every((c) => viewedNow.includes(c));
 
       if (shownAll) {
-        // Все категории с новым показаны за визит — точка на вкладке
-        // гаснет в базе; карточки остаются «новыми» (seenRef не трогаем).
+        // Все категории с новым показаны за визит (или новых в важных
+        // категориях нет вовсе) — отмечаем «просмотрено»: точка на
+        // вкладке гаснет, а при следующем заходе метки «новое» считаются
+        // от этого момента. Карточки этого визита остаются «новыми»
+        // (seenRef заморожен). 25.12.2026: раньше при пустом списке
+        // важных категорий отметка не ставилась никогда — и посты
+        // прочих категорий оставались «новыми» навсегда.
         markHelpSeen();
       }
     } catch (e) {
@@ -246,7 +260,7 @@ export default function HelpScreen() {
         alive = false;
         // Ушёл с вкладки — при следующем заходе «новизна» считается заново.
         seenLoadedRef.current = false;
-        setOpenedIds([]);
+        viewedCatsRef.current = [];
         setViewedCats([]);
       };
     }, [filterLoaded, loadFeed]),
@@ -637,6 +651,7 @@ export default function HelpScreen() {
               post={post}
               isNew={isNew}
               onPress={() => {
+                openedPostIds.add(post.id);
                 setOpenedIds((ids) =>
                   ids.includes(post.id) ? ids : [...ids, post.id],
                 );
