@@ -9,7 +9,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -22,12 +22,20 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import {
   KeyboardAvoidingView,
+  useKeyboardHandler,
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
-import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
+import Reanimated, {
+  runOnJS,
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
   Defs,
@@ -134,7 +142,70 @@ export default function ChatScreen() {
     height: insets.bottom * (1 - keyboardProgress.value),
   }));
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useAnimatedRef<any>();
+
+  // Плавная клавиатура (25.12.2026). Раньше, пока клавиатура ехала,
+  // на КАЖДОМ кадре лента сжималась, а приложение из JS докручивало её
+  // вниз (onLayout → scrollToEnd) — JS не успевал за кадрами, и экран
+  // подрагивал/подвисал. Теперь докрутка идёт прямо в потоке анимации
+  // (worklet), кадр в кадр с клавиатурой; JS в это время молчит.
+  const { width: winW, height: winH } = useWindowDimensions();
+  const offsetSV = useSharedValue(0); // где сейчас лента
+  const nearBottomSV = useSharedValue(true); // у низа ли
+  const kbHeightSV = useSharedValue(0); // высота клавиатуры сейчас
+  const kbStartOffsetSV = useSharedValue(0);
+  const kbStartHeightSV = useSharedValue(0);
+  const kbAnchorSV = useSharedValue(false);
+  const kbMovingRef = useRef(false);
+  const setKbMoving = (moving: boolean) => {
+    kbMovingRef.current = moving;
+    // Клавиатура встала — последний штрих: если были внизу, точно внизу
+    // (на случай, если окончательная высота ленты пришла кадром позже).
+    if (!moving && nearBottomRef.current) {
+      requestAnimationFrame(() =>
+        scrollViewRef.current?.scrollToEnd({ animated: false }),
+      );
+    }
+  };
+
+  useKeyboardHandler(
+    {
+      onStart: (e) => {
+        "worklet";
+        kbStartOffsetSV.value = offsetSV.value;
+        kbStartHeightSV.value = kbHeightSV.value;
+        // Держим низ ленты, только если человек и был внизу.
+        kbAnchorSV.value = nearBottomSV.value;
+        runOnJS(setKbMoving)(true);
+      },
+      onMove: (e) => {
+        "worklet";
+        kbHeightSV.value = e.height;
+        if (kbAnchorSV.value) {
+          scrollTo(
+            scrollViewRef,
+            0,
+            kbStartOffsetSV.value + (e.height - kbStartHeightSV.value),
+            false,
+          );
+        }
+      },
+      onEnd: (e) => {
+        "worklet";
+        kbHeightSV.value = e.height;
+        if (kbAnchorSV.value) {
+          scrollTo(
+            scrollViewRef,
+            0,
+            kbStartOffsetSV.value + (e.height - kbStartHeightSV.value),
+            false,
+          );
+        }
+        runOnJS(setKbMoving)(false);
+      },
+    },
+    [],
+  );
   const unsubscribeRef = useRef<null | (() => void)>(null);
   const myUserIdRef = useRef<string>("");
   const chatIdRef = useRef<string>("");
@@ -168,6 +239,9 @@ export default function ChatScreen() {
 
   const [chatId, setChatId] = useState<string>("");
   const [input, setInput] = useState("");
+  // «Прочитано» (25.12.2026): когда собеседник последний раз открывал
+  // этот чат (его last_read_at в chat_participants).
+  const [peerReadAt, setPeerReadAt] = useState<string | null>(null);
   // Черновик (25.12.2026): неотправленный текст хранится на телефоне и
   // возвращается в поле при следующем открытии чата.
   const inputRef = useRef("");
@@ -576,6 +650,7 @@ export default function ChatScreen() {
         markChatAsRead(directChatId)
           .then(() => muteThisChatNotifications())
           .catch(() => {});
+        refreshPeerRead();
 
         if (unsubscribeRef.current) {
           unsubscribeRef.current();
@@ -597,6 +672,7 @@ export default function ChatScreen() {
           () => {
             reloadMessages();
             refreshOtherPresence();
+            refreshPeerRead();
           },
         );
       } catch (e) {
@@ -685,6 +761,57 @@ export default function ChatScreen() {
     }
   };
 
+  // «Прочитано»: спрашиваем, когда собеседник последний раз открывал
+  // чат. Одна короткая строка — дёшево.
+  const refreshPeerRead = async () => {
+    const id = chatIdRef.current;
+    if (!id || isDemoDialog || !otherUserId) return;
+    try {
+      const { data } = await supabase
+        .from("chat_participants")
+        .select("last_read_at")
+        .eq("chat_id", id)
+        .eq("user_id", otherUserId)
+        .maybeSingle();
+      setPeerReadAt(((data as any)?.last_read_at as string | null) || null);
+    } catch {
+      // не вышло — покажем в следующий раз
+    }
+  };
+
+  // Под каким сообщением писать «Прочитано»: под ПОСЛЕДНИМ своим, если
+  // собеседник открывал чат после него (как в Инстаграме).
+  const seenMessageId = useMemo(() => {
+    if (!peerReadAt) return "";
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.sender_id !== myUserIdRef.current) continue;
+      if (m.is_deleted) return "";
+      return new Date(peerReadAt).getTime() >=
+        new Date(m.created_at).getTime()
+        ? m.id
+        : "";
+    }
+    return "";
+  }, [messages, peerReadAt]);
+
+  // Пока последнее своё ещё не прочитано — проверяем раз в 15 секунд,
+  // чтобы «Прочитано» появилось, не выходя из чата.
+  const lastIsMineUnread = useMemo(() => {
+    const last = messages[messages.length - 1];
+    return (
+      !!last && last.sender_id === myUserIdRef.current && !seenMessageId
+    );
+  }, [messages, seenMessageId]);
+
+  useEffect(() => {
+    if (!lastIsMineUnread || isDemoDialog) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") refreshPeerRead();
+    }, 15 * 1000);
+    return () => clearInterval(timer);
+  }, [lastIsMineUnread]);
+
   // Черновик: достаём при открытии чата…
   useEffect(() => {
     if (isDemoDialog || !otherUserId) return;
@@ -738,6 +865,7 @@ export default function ChatScreen() {
       await sendMessage(chatId, textToSend);
       await markChatAsRead(chatId);
       await reloadMessages();
+      refreshPeerRead();
     } catch {
       // Возвращаем текст в поле, чтобы не потерялся.
       setInput(textToSend);
@@ -890,8 +1018,8 @@ export default function ChatScreen() {
         </View>
       ) : (
         groupedMessages.map((message) => (
+          <Fragment key={message.id}>
           <View
-            key={message.id}
             style={[
               styles.messageWrapper,
               message.mine
@@ -1025,10 +1153,14 @@ export default function ChatScreen() {
               </Text>
             </View>
           </View>
+          {message.id === seenMessageId && (
+            <Text style={styles.seenLabel}>{t("chat.seen")}</Text>
+          )}
+          </Fragment>
         ))
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groupedMessages, fromCache, lang],
+    [groupedMessages, fromCache, lang, seenMessageId],
   );
 
   if (!fontsLoaded) {
@@ -1222,11 +1354,14 @@ export default function ChatScreen() {
             {/* Фоновая фактура ленты: двуглавый Эльбрус + текмет, тонкая
             линия фирменной зелени. Узор неподвижен — сообщения
             проезжают по нему, как по бумаге. */}
+            {/* 25.12.2026: узор постоянного размера (весь экран) —
+                раньше он перерисовывался на каждом кадре, пока
+                клавиатура меняла высоту ленты. Лишнее обрезает рамка. */}
             <Svg
               pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-              width="100%"
-              height="100%"
+              style={[styles.patternLayer, { width: winW, height: winH }]}
+              width={winW}
+              height={winH}
             >
               <Defs>
                 <Pattern
@@ -1262,7 +1397,7 @@ export default function ChatScreen() {
               />
             </Svg>
 
-            <ScrollView
+            <Reanimated.ScrollView
               ref={scrollViewRef}
               style={listReady ? undefined : styles.listHidden}
               contentContainerStyle={styles.messagesContainer}
@@ -1272,7 +1407,9 @@ export default function ChatScreen() {
               onLayout={() => {
                 // Окно ленты сжалось (выехала клавиатура) — если были внизу,
                 // остаёмся внизу: последние сообщения видны над капсулой.
-                if (nearBottomRef.current) {
+                // Пока клавиатура едет, низ держит поток анимации (см.
+                // useKeyboardHandler) — JS не вмешивается.
+                if (nearBottomRef.current && !kbMovingRef.current) {
                   scrollViewRef.current?.scrollToEnd({ animated: false });
                 }
               }}
@@ -1282,6 +1419,8 @@ export default function ChatScreen() {
                 const { layoutMeasurement, contentSize } = e.nativeEvent;
                 nearBottomRef.current =
                   y + layoutMeasurement.height >= contentSize.height - 120;
+                offsetSV.value = y;
+                nearBottomSV.value = nearBottomRef.current;
                 // Доехали до верха — тихо просим более раннюю страницу.
                 // 25.12.2026: только когда лента уже встала на место.
                 // Раньше событие прокрутки в самый момент открытия
@@ -1316,7 +1455,7 @@ export default function ChatScreen() {
               )}
 
               {messageList}
-            </ScrollView>
+            </Reanimated.ScrollView>
           </View>
 
           {canWrite && (
@@ -1695,6 +1834,14 @@ const styles = StyleSheet.create({
   messagesArea: {
     flex: 1,
     backgroundColor: "#F4FAF4",
+    // Узор постоянного размера — лишнее обрезаем.
+    overflow: "hidden",
+  },
+
+  patternLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
   },
 
   messagesContainer: {
@@ -1744,6 +1891,16 @@ const styles = StyleSheet.create({
 
   otherMessageWrapper: {
     justifyContent: "flex-start",
+  },
+
+  // «Прочитано» под последним своим сообщением.
+  seenLabel: {
+    alignSelf: "flex-end",
+    marginTop: -6,
+    marginBottom: 10,
+    marginRight: 6,
+    fontSize: 11.5,
+    color: "#7A8F84",
   },
 
   messageBubble: {

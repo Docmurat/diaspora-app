@@ -766,6 +766,8 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Джамагъатдан адам бла ушакъ башласагъыз, ол мында чыгъарыкъды.",
   },
   "chat.status.online": { ru: "в сети", en: "online", kb: "сетьдеди" },
+  // «Прочитано» под последним своим сообщением (25.12.2026).
+  "chat.seen": { ru: "Прочитано", en: "Seen", kb: "Окъулгъанды" },
   "chat.status.seenAt": {
     ru: "был(а) в {ЧЧ:ММ}",
     en: "last seen at {ЧЧ:ММ}",
