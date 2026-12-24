@@ -3,6 +3,7 @@ import {
   Philosopher_700Bold,
   useFonts,
 } from "@expo-google-fonts/philosopher";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -77,6 +78,8 @@ export default function ChangePasswordScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  // Глазик (25.12.2026): показать все три пароля — видно опечатку.
+  const [showPass, setShowPass] = useState(false);
 
   const formValid = !!newPassword.trim() && !!repeatPassword.trim();
 
@@ -123,6 +126,12 @@ export default function ChangePasswordScreen() {
       setCurrentPassword("");
       setNewPassword("");
       setRepeatPassword("");
+      // 25.12.2026: успех — показываем «Пароль изменён» полсекунды-секунду
+      // и сами закрываем экран (раньше окно оставалось открытым).
+      setTimeout(() => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/(tabs)/profile");
+      }, 1200);
     } catch (e: any) {
       console.log("Ошибка смены пароля:", e);
       setError(getPasswordErrorMessage(e?.message));
@@ -170,51 +179,96 @@ export default function ChangePasswordScreen() {
           <Text style={styles.description}>{t("pass.desc")}</Text>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
-              placeholder={t("pass.current")}
-              placeholderTextColor="#8FA79A"
-              style={styles.input}
-              value={currentPassword}
-              onChangeText={(text) => {
-                setCurrentPassword(text);
-                setError("");
-                setSuccessMessage("");
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-            />
+            <View style={styles.passRow}>
+              <TextInput
+                placeholder={t("pass.current")}
+                placeholderTextColor="#8FA79A"
+                style={[styles.input, styles.passInput]}
+                value={currentPassword}
+                onChangeText={(text) => {
+                  setCurrentPassword(text);
+                  setError("");
+                  setSuccessMessage("");
+                }}
+                secureTextEntry={!showPass}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPass((v) => !v)}
+                style={styles.eye}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t("login.showPassword")}
+              >
+                <Ionicons
+                  name={showPass ? "eye-off-outline" : "eye-outline"}
+                  size={21}
+                  color="#719686"
+                />
+              </TouchableOpacity>
+            </View>
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
-              placeholder={t("pass.new")}
-              placeholderTextColor="#8FA79A"
-              style={styles.input}
-              value={newPassword}
-              onChangeText={(text) => {
-                setNewPassword(text);
-                setError("");
-                setSuccessMessage("");
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-            />
+            <View style={styles.passRow}>
+              <TextInput
+                placeholder={t("pass.new")}
+                placeholderTextColor="#8FA79A"
+                style={[styles.input, styles.passInput]}
+                value={newPassword}
+                onChangeText={(text) => {
+                  setNewPassword(text);
+                  setError("");
+                  setSuccessMessage("");
+                }}
+                secureTextEntry={!showPass}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPass((v) => !v)}
+                style={styles.eye}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t("login.showPassword")}
+              >
+                <Ionicons
+                  name={showPass ? "eye-off-outline" : "eye-outline"}
+                  size={21}
+                  color="#719686"
+                />
+              </TouchableOpacity>
+            </View>
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
-              placeholder={t("pass.repeat")}
-              placeholderTextColor="#8FA79A"
-              style={styles.input}
-              value={repeatPassword}
-              onChangeText={(text) => {
-                setRepeatPassword(text);
-                setError("");
-                setSuccessMessage("");
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-            />
+            <View style={styles.passRow}>
+              <TextInput
+                placeholder={t("pass.repeat")}
+                placeholderTextColor="#8FA79A"
+                style={[styles.input, styles.passInput]}
+                value={repeatPassword}
+                onChangeText={(text) => {
+                  setRepeatPassword(text);
+                  setError("");
+                  setSuccessMessage("");
+                }}
+                secureTextEntry={!showPass}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPass((v) => !v)}
+                style={styles.eye}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t("login.showPassword")}
+              >
+                <Ionicons
+                  name={showPass ? "eye-off-outline" : "eye-outline"}
+                  size={21}
+                  color="#719686"
+                />
+              </TouchableOpacity>
+            </View>
           </Glass>
 
           {!!error && <Text style={styles.error}>{error}</Text>}
@@ -225,7 +279,7 @@ export default function ChangePasswordScreen() {
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleChangePassword}
-            disabled={loading || !formValid}
+            disabled={loading || !formValid || !!successMessage}
             style={[
               styles.primaryShadow,
               (loading || !formValid) && styles.disabled,
@@ -314,6 +368,21 @@ const styles = StyleSheet.create({
 
   inputWrap: {
     marginBottom: 12,
+  },
+
+  passRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  passInput: {
+    flex: 1,
+  },
+
+  eye: {
+    paddingHorizontal: 14,
+    alignSelf: "stretch",
+    justifyContent: "center",
   },
 
   input: {
