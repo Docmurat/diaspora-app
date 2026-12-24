@@ -74,6 +74,7 @@ import { subscribeToChanges } from "../services/liveService";
 
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
+import PhotoViewer from "../components/PhotoViewer";
 
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
@@ -147,133 +148,6 @@ function PhotoGrid({
           </TouchableOpacity>
         ))}
     </View>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────
-// ПРОСМОТРЩИК на весь экран: тёмный фон, листание свайпом (FlatList с
-// постраничной прокруткой), стрелки по бокам (для мыши), счётчик «2 / 7»
-// и крестик. На вебе слушаем клавиши ← → Esc.
-function PhotoViewer({
-  photos,
-  startIndex,
-  onClose,
-}: {
-  photos: HelpAttachmentItem[];
-  startIndex: number;
-  onClose: () => void;
-}) {
-  const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const listRef = useRef<FlatList<HelpAttachmentItem>>(null);
-  const [index, setIndex] = useState(startIndex);
-  const indexRef = useRef(startIndex);
-
-  const goTo = useCallback(
-    (next: number) => {
-      const clamped = Math.max(0, Math.min(photos.length - 1, next));
-      indexRef.current = clamped;
-      setIndex(clamped);
-      listRef.current?.scrollToOffset({
-        offset: clamped * width,
-        animated: true,
-      });
-    },
-    [photos.length, width],
-  );
-
-  // Клавиатура на компьютере.
-  useEffect(() => {
-    if (Platform.OS !== "web" || typeof document === "undefined") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") goTo(indexRef.current + 1);
-      else if (e.key === "ArrowLeft") goTo(indexRef.current - 1);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [goTo, onClose]);
-
-  return (
-    <Modal
-      visible
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <View style={styles.viewerBackdrop}>
-        <FlatList
-          ref={listRef}
-          data={photos}
-          horizontal
-          pagingEnabled
-          initialScrollIndex={startIndex}
-          getItemLayout={(_, i) => ({
-            length: width,
-            offset: width * i,
-            index: i,
-          })}
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.id}
-          onMomentumScrollEnd={(e) => {
-            const i = Math.round(e.nativeEvent.contentOffset.x / width);
-            indexRef.current = i;
-            setIndex(i);
-          }}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              activeOpacity={1}
-              onPress={onClose}
-              style={{ width, height, justifyContent: "center" }}
-            >
-              <CachedImage
-                source={{ uri: item.signedUrl! }}
-                style={{
-                  width,
-                  height: height - insets.top - insets.bottom - 80,
-                }}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          )}
-        />
-
-        {/* Верхняя полоса: счётчик и крестик */}
-        <View style={[styles.viewerTop, { paddingTop: insets.top + 10 }]}>
-          <Text style={styles.viewerCounter}>
-            {index + 1} / {photos.length}
-          </Text>
-          <TouchableOpacity
-            style={styles.viewerClose}
-            onPress={onClose}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          >
-            <Ionicons name="close" size={26} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Стрелки по бокам — удобно мышью; на телефоне не мешают */}
-        {photos.length > 1 && index > 0 && (
-          <TouchableOpacity
-            style={[styles.viewerArrow, styles.viewerArrowLeft]}
-            onPress={() => goTo(index - 1)}
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          >
-            <Ionicons name="chevron-back" size={30} color="#FFFFFF" />
-          </TouchableOpacity>
-        )}
-        {photos.length > 1 && index < photos.length - 1 && (
-          <TouchableOpacity
-            style={[styles.viewerArrow, styles.viewerArrowRight]}
-            onPress={() => goTo(index + 1)}
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          >
-            <Ionicons name="chevron-forward" size={30} color="#FFFFFF" />
-          </TouchableOpacity>
-        )}
-      </View>
-    </Modal>
   );
 }
 
@@ -1476,8 +1350,12 @@ export default function HelpPostScreen() {
       )}
 
       {viewer && (
+        // Общее окно просмотра (25.12.2026): увеличение, «Скачать»,
+        // долгое нажатие — «Сохранить», закрытие нажатием в пустое место.
         <PhotoViewer
-          photos={viewer.photos}
+          photos={viewer.photos
+            .filter((p) => !!p.signedUrl)
+            .map((p) => ({ uri: p.signedUrl, name: p.fileName }))}
           startIndex={viewer.index}
           onClose={() => setViewer(null)}
         />

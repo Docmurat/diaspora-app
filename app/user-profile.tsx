@@ -54,6 +54,7 @@ import { getAgeFromBirthDate } from "../store/user";
 
 import { t, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
+import PhotoViewer from "../components/PhotoViewer";
 
 function formatCreatedAt(dateString?: string | null) {
   if (!dateString) return t("profile.unknownDate");
@@ -1388,30 +1389,23 @@ export default function UserProfileScreen() {
         </ScrollView>
       </View>
 
-      <Modal
-        visible={avatarModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAvatarModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <TouchableOpacity
-            style={StyleSheet.absoluteFill}
-            activeOpacity={1}
-            onPress={() => setAvatarModalVisible(false)}
-          />
-
-          <CachedImage
-            source={
-              user.avatar_path
-                ? { uri: user.avatar_path }
-                : require("../assets/default-avatar.png")
-            }
-            style={styles.modalAvatar}
-            resizeMode="contain"
-          />
-        </View>
-      </Modal>
+      {/* Аватарка на весь экран — общее окно просмотра (25.12.2026):
+          тот же тёмный фон, закрыть — нажать в любое место / «Назад» /
+          Esc. Без увеличения и скачивания (так задумано). */}
+      <PhotoViewer
+        mode="avatar"
+        photos={
+          avatarModalVisible
+            ? [
+                {
+                  uri: user.avatar_path || null,
+                  source: require("../assets/default-avatar.png"),
+                },
+              ]
+            : null
+        }
+        onClose={() => setAvatarModalVisible(false)}
+      />
     </>
   );
 }

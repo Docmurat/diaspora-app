@@ -579,6 +579,26 @@ export const STRINGS: Record<string, Entry> = {
   "common.error": { ru: "Ошибка", en: "Error", kb: "Терслик" },
   "common.done2": { ru: "Готово", en: "Done", kb: "этилди" },
   "common.cancel": { ru: "Отмена", en: "Cancel", kb: "Тохтатыргъа" },
+  "common.close": { ru: "Закрыть", en: "Close", kb: null },
+  // Просмотр фото (25.12.2026).
+  "viewer.photo": { ru: "Фото", en: "Photo", kb: null },
+  "viewer.save": { ru: "Сохранить", en: "Save", kb: null },
+  "viewer.savedToGallery": {
+    ru: "Сохранено в галерею",
+    en: "Saved to gallery",
+    kb: null,
+  },
+  "viewer.downloaded": { ru: "Фото скачано", en: "Photo downloaded", kb: null },
+  "viewer.noPermission": {
+    ru: "Нет доступа к галерее — разрешите в настройках телефона",
+    en: "No access to the gallery — allow it in the phone settings",
+    kb: null,
+  },
+  "viewer.saveFailed": {
+    ru: "Не удалось сохранить фото",
+    en: "Could not save the photo",
+    kb: null,
+  },
   "common.backArrow": { ru: "← Назад", en: "← Back", kb: "← Артха" },
   "common.notFound.member": {
     ru: "Профиль не найден",

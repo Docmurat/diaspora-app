@@ -42,6 +42,7 @@ import { signOutUser } from "../../services/sessionService";
 import { getAgeFromBirthDate } from "../../store/user";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
+import PhotoViewer from "../../components/PhotoViewer";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -789,28 +790,21 @@ export default function ProfileScreen() {
         </ScrollView>
       </View>
 
-      <Modal
-        visible={avatarModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAvatarModalVisible(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => setAvatarModalVisible(false)}>
-          <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback>
-              <Image
-                source={
-                  user.avatar_path
-                    ? { uri: user.avatar_path }
-                    : require("../../assets/default-avatar.png")
-                }
-                style={styles.modalAvatar}
-                resizeMode="contain"
-              />
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+      {/* Аватарка на весь экран — общее окно просмотра (25.12.2026). */}
+      <PhotoViewer
+        mode="avatar"
+        photos={
+          avatarModalVisible
+            ? [
+                {
+                  uri: user.avatar_path || null,
+                  source: require("../../assets/default-avatar.png"),
+                },
+              ]
+            : null
+        }
+        onClose={() => setAvatarModalVisible(false)}
+      />
     </>
   );
 }
