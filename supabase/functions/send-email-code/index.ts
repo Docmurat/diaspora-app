@@ -29,10 +29,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
-// purpose: "register" (регистрация, по умолчанию) или "change_email"
+// purpose: "register" (регистрация, по умолчанию), "change_email"
 // (смена почты в профиле — с 22.12.2026 тоже нашим кодом: встроенная
-// почта службы auth на ВМ не настроена — ящик supabase-mail не существует).
+// почта службы auth на ВМ не настроена — ящик supabase-mail не существует)
+// или "reset_password" («Забыли пароль?» на экране входа, 25.12.2026).
 function purposeTexts(purpose: string) {
+  if (purpose === "reset_password") {
+    return {
+      lead: "Код для восстановления пароля",
+      ignore:
+        "Если вы не просили сменить пароль в «Минги-Тау», просто удалите это письмо — пароль останется прежним.",
+    };
+  }
   if (purpose === "change_email") {
     return {
       lead: "Код подтверждения для смены почты",
@@ -235,8 +243,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { action, email, code, purpose: rawPurpose } = await req.json();
-    const purpose = rawPurpose === "change_email" ? "change_email" : "register";
+    const {
+      action,
+      email,
+      code,
+      purpose: rawPurpose,
+      newPassword,
+    } = await req.json();
+    const purpose =
+      rawPurpose === "change_email" || rawPurpose === "reset_password"
+        ? rawPurpose
+        : "register";
     const normalizedEmail = String(email || "")
       .trim()
       .toLowerCase();
@@ -284,6 +301,22 @@ Deno.serve(async (req) => {
         .maybeSingle();
       if (taken) {
         return json({ error: "Эта почта уже занята другим участником" }, 409);
+      }
+    }
+
+    // Восстановление пароля (25.12.2026): чей это адрес. Удалённым — нет.
+    // Если адреса нет среди участников, отвечаем «отправлено» БЕЗ письма:
+    // по ответу нельзя узнать, зарегистрирован ли человек.
+    let resetUserId: string | null = null;
+    if (purpose === "reset_password" || action === "reset_password") {
+      const { data: owner } = await supabase
+        .from("users")
+        .select("id, is_deleted")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+      resetUserId = owner && !owner.is_deleted ? owner.id : null;
+      if (action === "send" && !resetUserId) {
+        return json({ sent: true });
       }
     }
 
@@ -359,11 +392,29 @@ Deno.serve(async (req) => {
       return json({ sent: true });
     }
 
-    if (action === "verify" || action === "change_email") {
+    if (
+      action === "verify" ||
+      action === "change_email" ||
+      action === "reset_password"
+    ) {
       const inputCode = String(code || "").trim();
 
       if (!inputCode) {
         return json({ error: "Введите код" }, 400);
+      }
+
+      // Новый пароль проверяем ДО кода, чтобы не тратить попытку.
+      if (action === "reset_password") {
+        const pass = String(newPassword || "");
+        if (pass.length < 6) {
+          return json(
+            { error: "Пароль должен содержать минимум 6 символов" },
+            400,
+          );
+        }
+        if (!resetUserId) {
+          return json({ error: "Код не найден. Запросите новый." }, 400);
+        }
       }
 
       const { data: row } = await supabase
@@ -405,6 +456,33 @@ Deno.serve(async (req) => {
 
       if (action === "verify") {
         return json({ verified: true });
+      }
+
+      // action === "reset_password": код верный — ставим новый пароль.
+      if (action === "reset_password") {
+        const { error: passError } = await supabase.auth.admin.updateUserById(
+          resetUserId!,
+          { password: String(newPassword) },
+        );
+        if (passError) {
+          console.error("сброс пароля: auth не принял:", passError.message);
+          const weak = /weak|short|least|characters/i.test(
+            passError.message || "",
+          );
+          return json(
+            {
+              error: weak
+                ? "Пароль слишком простой — придумайте другой"
+                : "Не удалось сменить пароль. Попробуйте ещё раз.",
+            },
+            weak ? 400 : 500,
+          );
+        }
+        await supabase
+          .from("email_verification_codes")
+          .delete()
+          .eq("email", normalizedEmail);
+        return json({ reset: true });
       }
 
       // action === "change_email": код верный — меняем почту входа и

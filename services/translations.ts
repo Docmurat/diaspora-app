@@ -91,6 +91,64 @@ export const STRINGS: Record<string, Entry> = {
     en: "Access to this account is restricted",
     kb: "Аккаунтха кириу тыйылыб турады",
   },
+  // «Забыли пароль?» (25.12.2026). Карачаевский — позже (пока по-русски).
+  "login.forgotLink": {
+    ru: "Забыли пароль?",
+    en: "Forgot your password?",
+    kb: null,
+  },
+  "forgot.title": {
+    ru: "Восстановление пароля",
+    en: "Reset password",
+    kb: null,
+  },
+  "forgot.step1": {
+    ru: "Введите почту, с которой вы регистрировались. Мы пришлём на неё код.",
+    en: "Enter the email you registered with. We will send a code to it.",
+    kb: null,
+  },
+  "forgot.sendCode": { ru: "Получить код", en: "Get code", kb: null },
+  "forgot.step2": {
+    ru: "Если эта почта есть в «Минги-Тау», на неё пришёл код из 6 цифр (проверьте и «Спам»). Введите его и придумайте новый пароль.",
+    en: "If this email is registered in Mingi-Tau, a 6-digit code has been sent to it (check Spam too). Enter it and choose a new password.",
+    kb: null,
+  },
+  "forgot.code": { ru: "Код из письма", en: "Code from the email", kb: null },
+  "forgot.save": {
+    ru: "Сменить пароль и войти",
+    en: "Change password and sign in",
+    kb: null,
+  },
+  "forgot.resend": {
+    ru: "Отправить код ещё раз",
+    en: "Send the code again",
+    kb: null,
+  },
+  "forgot.otherEmail": {
+    ru: "Указать другую почту",
+    en: "Use a different email",
+    kb: null,
+  },
+  "forgot.error.email": {
+    ru: "Введите почту",
+    en: "Enter your email",
+    kb: null,
+  },
+  "forgot.error.code": {
+    ru: "Введите код из письма",
+    en: "Enter the code from the email",
+    kb: null,
+  },
+  "forgot.done": {
+    ru: "Пароль изменён. Входим…",
+    en: "Password changed. Signing in…",
+    kb: null,
+  },
+  "forgot.doneManual": {
+    ru: "Пароль изменён. Войдите с новым паролем.",
+    en: "Password changed. Sign in with your new password.",
+    kb: null,
+  },
   "login.noAccountLink": {
     ru: "Нет аккаунта? Ввести инвайт-код",
     en: "No account? Enter an invite code",

@@ -39,13 +39,17 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  // Пока идёт вход — кнопка не жмётся второй раз (25.12.2026).
+  const [busy, setBusy] = useState(false);
 
   const handleLogin = async () => {
+    if (busy) return;
     if (!email.trim() || !password.trim()) {
       setError(t("login.error.empty"));
       return;
     }
 
+    setBusy(true);
     try {
       await signInUser(email, password);
       const profile = await getCurrentProfile();
@@ -85,6 +89,8 @@ export default function LoginScreen() {
       setError(t("login.error.restricted"));
     } catch (e) {
       setError(translateAuthError(e));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -125,7 +131,10 @@ export default function LoginScreen() {
                 setError("");
               }}
               autoCapitalize="none"
+              autoCorrect={false}
               keyboardType="email-address"
+              autoComplete="email"
+              textContentType="username"
             />
           </Glass>
 
@@ -140,8 +149,26 @@ export default function LoginScreen() {
                 setError("");
               }}
               secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              onSubmitEditing={handleLogin}
             />
           </Glass>
+
+          {/* «Забыли пароль?» (25.12.2026): код на почту → новый пароль. */}
+          <TouchableOpacity
+            onPress={() =>
+              router.push({
+                pathname: "/forgot-password",
+                params: { email: email.trim() },
+              })
+            }
+            style={styles.forgotWrap}
+          >
+            <Text style={styles.forgotLink}>{t("login.forgotLink")}</Text>
+          </TouchableOpacity>
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 
@@ -157,7 +184,7 @@ export default function LoginScreen() {
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>
-                  {t("common.continue")}
+                  {busy ? "…" : t("common.continue")}
                 </Text>
               </View>
             </Glass>
@@ -224,6 +251,19 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     color: "#2F4A3C",
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
+  },
+
+  forgotWrap: {
+    alignSelf: "flex-end",
+    marginTop: -2,
+    marginBottom: 12,
+    paddingVertical: 4,
+  },
+
+  forgotLink: {
+    color: "#4E7364",
+    fontSize: 13.5,
+    textDecorationLine: "underline",
   },
 
   error: {
