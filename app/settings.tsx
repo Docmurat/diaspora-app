@@ -34,6 +34,33 @@ import {
   syncNativePush,
 } from "../services/nativePushService";
 
+// Метка кода: видно, какая правка сейчас на экране. Менять вместе с
+// каждым обновлением по воздуху (eas update).
+const CODE_MARK = "25.12 — плавная клавиатура";
+
+// expo-updates берём осторожно: на сайте и в Expo Go он не работает.
+function getUpdates(): typeof import("expo-updates") | null {
+  if (Platform.OS === "web") return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const updates = require("expo-updates");
+    return updates?.isEnabled ? updates : null;
+  } catch {
+    return null;
+  }
+}
+
+function describeUpdate(): string {
+  const updates = getUpdates();
+  if (!updates) return `${CODE_MARK}. Режим проверки (Expo Go)`;
+  if (updates.isEmbeddedLaunch || !updates.createdAt) {
+    return `${CODE_MARK}. Из магазина, без обновлений`;
+  }
+  const d = updates.createdAt;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${CODE_MARK}. Выпущено ${two(d.getDate())}.${two(d.getMonth() + 1)} в ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -109,6 +136,36 @@ export default function SettingsScreen() {
       .then((p) => setIsOwner(p?.role === "owner"))
       .catch(() => {});
   }, []);
+  // Какое обновление стоит на телефоне; нажатие — проверить и поставить.
+  const [updateHint, setUpdateHint] = useState(describeUpdate);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const handleCheckUpdate = async () => {
+    if (updateBusy) return;
+    const updates = getUpdates();
+    if (!updates) {
+      setUpdateHint(describeUpdate());
+      return;
+    }
+    setUpdateBusy(true);
+    setUpdateHint("Проверяю…");
+    try {
+      const found = await updates.checkForUpdateAsync();
+      if (!found.isAvailable) {
+        setUpdateHint(`${describeUpdate()}. Новее нет`);
+        return;
+      }
+      setUpdateHint("Скачиваю новое…");
+      await updates.fetchUpdateAsync();
+      await updates.reloadAsync();
+    } catch {
+      setUpdateHint(
+        `${describeUpdate()}. Не удалось проверить — включите VPN и нажмите ещё раз`,
+      );
+    } finally {
+      setUpdateBusy(false);
+    }
+  };
+
   const handleNativePushRetry = async () => {
     if (nativePushBusy) return;
     setNativePushBusy(true);
@@ -242,6 +299,23 @@ export default function SettingsScreen() {
                 label={t("set.push.label")}
                 hint={t(pushHintKey[pushStatus])}
                 onPress={handlePushToggle}
+                last
+              />
+            </View>
+          </>
+        )}
+
+        {Platform.OS === "android" && isOwner && (
+          <>
+            <Text style={styles.blockLabel}>
+              ОБНОВЛЕНИЕ (ВИДНО ТОЛЬКО ВЛАДЕЛЬЦУ)
+            </Text>
+            <View style={styles.sectionCard}>
+              <SettingsRow
+                icon="cloud-download-outline"
+                label="Проверить обновление"
+                hint={updateHint}
+                onPress={handleCheckUpdate}
                 last
               />
             </View>

@@ -25,9 +25,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import {
-  KeyboardAvoidingView,
   useKeyboardHandler,
-  useReanimatedKeyboardAnimation,
+  useWindowDimensions as useKeyboardWindow,
 } from "react-native-keyboard-controller";
 import Reanimated, {
   runOnJS,
@@ -132,39 +131,67 @@ export default function ChatScreen() {
   });
   const insets = useSafeAreaInsets();
 
-  // Веха 69 «Клавиатура-2» (как в Telegram): капсула ввода едет вместе с
-  // клавиатурой и садится ровно на её верхний край. Пока клавиатура
-  // закрыта, под капсулой — запас под системную полоску; с открытой
-  // клавиатурой он плавно исчезает (иначе между капсулой и клавиатурой
-  // висела бы пустая щель).
-  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
-  const dockSpacerStyle = useAnimatedStyle(() => ({
-    height: insets.bottom * (1 - keyboardProgress.value),
-  }));
-
   const scrollViewRef = useAnimatedRef<any>();
-
-  // Плавная клавиатура (25.12.2026). Раньше, пока клавиатура ехала,
-  // на КАЖДОМ кадре лента сжималась, а приложение из JS докручивало её
-  // вниз (onLayout → scrollToEnd) — JS не успевал за кадрами, и экран
-  // подрагивал/подвисал. Теперь докрутка идёт прямо в потоке анимации
-  // (worklet), кадр в кадр с клавиатурой; JS в это время молчит.
   const { width: winW, height: winH } = useWindowDimensions();
+
+  // ПЛАВНАЯ КЛАВИАТУРА, ВТОРОЙ ЗАХОД (25.12.2026, вечер).
+  // Было: пока клавиатура ехала, лента СЖИМАЛАСЬ на каждом кадре, и тут же
+  // её докручивали вниз. Но Android выполняет команду «прокрутить» РАНЬШЕ
+  // нового размера: прокрутка упиралась в старый край, лента отставала на
+  // кадр-другой и догоняла рывком (в короткой переписке крутить нечего —
+  // поэтому там было гладко).
+  // Стало: размер ленты НЕ меняется вообще. Капсула едет сдвигом
+  // (translateY), а внутри ленты, под последним сообщением, ОДИН раз — до
+  // начала движения — появляется пустой запас высотой с клавиатуру, и лента
+  // просто прокручивается в него кадр в кадр с капсулой.
+  // ⚠️ KeyboardAvoidingView и любые отступы/высоты, меняющиеся на каждом
+  // кадре, сюда НЕ возвращать.
+  const { height: kbWindowH } = useKeyboardWindow();
+  const insetBottom = insets.bottom;
+  const bodyBottomSV = useSharedValue(0); // низ рамки под шапкой
+  const viewportSV = useSharedValue(0); // видимая высота ленты
+  const contentSV = useSharedValue(0); // высота переписки (без запаса)
   const offsetSV = useSharedValue(0); // где сейчас лента
   const nearBottomSV = useSharedValue(true); // у низа ли
-  const kbHeightSV = useSharedValue(0); // высота клавиатуры сейчас
-  const kbStartOffsetSV = useSharedValue(0);
-  const kbStartHeightSV = useSharedValue(0);
-  const kbAnchorSV = useSharedValue(false);
+  const openLiftSV = useSharedValue(0); // подъём при открытой клавиатуре
+  const liftSV = useSharedValue(0); // на сколько поднято сейчас
+  const spacerSV = useSharedValue(0); // запас под последним сообщением
+  const startOffsetSV = useSharedValue(0);
+  const startGapSV = useSharedValue(0); // сколько не хватало до низа
+  const anchorSV = useSharedValue(false);
   const kbMovingRef = useRef(false);
-  const setKbMoving = (moving: boolean) => {
+  const kbLiftRef = useRef(0); // то же для JS: подъём, когда всё встало
+  const setKbMoving = (moving: boolean, lift: number, target: number) => {
     kbMovingRef.current = moving;
-    // Клавиатура встала — последний штрих: если были внизу, точно внизу
-    // (на случай, если окончательная высота ленты пришла кадром позже).
-    if (!moving && nearBottomRef.current) {
-      requestAnimationFrame(() =>
-        scrollViewRef.current?.scrollToEnd({ animated: false }),
-      );
+    kbLiftRef.current = lift;
+    // Страховка для телефонов с выключенной анимацией: там клавиатура
+    // встаёт мгновенно, и прокрутка могла опередить появление запаса.
+    if (!moving && lift > 0) {
+      setTimeout(() => {
+        if (
+          !kbMovingRef.current &&
+          nearBottomRef.current &&
+          scrollOffsetRef.current < target - 1
+        ) {
+          scrollViewRef.current?.scrollTo({ y: target, animated: false });
+        }
+      }, 80);
+    }
+  };
+
+  // Кадр движения: поднять капсулу и прокрутить ленту на столько же.
+  const applyLift = (lift: number) => {
+    "worklet";
+    liftSV.value = lift;
+    const maxOffset = Math.max(0, contentSV.value + lift - viewportSV.value);
+    // Был у низа — остаётся у низа. Читал историю — лента стоит на месте
+    // (кроме случая, когда при закрытии под ней кончается запас).
+    const target = anchorSV.value
+      ? Math.max(0, maxOffset - startGapSV.value)
+      : Math.min(startOffsetSV.value, maxOffset);
+    if (Math.abs(target - offsetSV.value) > 0.1) {
+      offsetSV.value = target;
+      scrollTo(scrollViewRef, 0, target, false);
     }
   };
 
@@ -172,40 +199,48 @@ export default function ChatScreen() {
     {
       onStart: (e) => {
         "worklet";
-        kbStartOffsetSV.value = offsetSV.value;
-        kbStartHeightSV.value = kbHeightSV.value;
-        // Держим низ ленты, только если человек и был внизу.
-        kbAnchorSV.value = nearBottomSV.value;
-        runOnJS(setKbMoving)(true);
+        if (e.height > 0) {
+          // Запас под системную полоску уже есть под капсулой — его
+          // вычитаем, иначе над клавиатурой висела бы щель.
+          openLiftSV.value = Math.max(
+            0,
+            bodyBottomSV.value - (kbWindowH - e.height) - insetBottom,
+          );
+          spacerSV.value = Math.max(spacerSV.value, openLiftSV.value);
+        }
+        startOffsetSV.value = offsetSV.value;
+        startGapSV.value = Math.max(
+          0,
+          contentSV.value + liftSV.value - viewportSV.value - offsetSV.value,
+        );
+        anchorSV.value = nearBottomSV.value;
+        runOnJS(setKbMoving)(true, e.height > 0 ? openLiftSV.value : 0, 0);
       },
       onMove: (e) => {
         "worklet";
-        kbHeightSV.value = e.height;
-        if (kbAnchorSV.value) {
-          scrollTo(
-            scrollViewRef,
-            0,
-            kbStartOffsetSV.value + (e.height - kbStartHeightSV.value),
-            false,
-          );
-        }
+        applyLift(openLiftSV.value * e.progress);
       },
       onEnd: (e) => {
         "worklet";
-        kbHeightSV.value = e.height;
-        if (kbAnchorSV.value) {
-          scrollTo(
-            scrollViewRef,
-            0,
-            kbStartOffsetSV.value + (e.height - kbStartHeightSV.value),
-            false,
-          );
-        }
-        runOnJS(setKbMoving)(false);
+        const lift = e.height > 0 ? openLiftSV.value : 0;
+        applyLift(lift);
+        // Клавиатура закрылась — лента уже в прежнем положении, запас
+        // под ней больше не виден, убираем.
+        spacerSV.value = lift;
+        runOnJS(setKbMoving)(false, lift, offsetSV.value);
       },
     },
-    [],
+    [kbWindowH, insetBottom],
   );
+
+  const dockLiftStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -liftSV.value }],
+  }));
+  const spacerStyle = useAnimatedStyle(() => ({ height: spacerSV.value }));
+  // Пустой чат: приветствие стоит по центру свободного места.
+  const emptyLiftStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -liftSV.value / 2 }],
+  }));
   const unsubscribeRef = useRef<null | (() => void)>(null);
   const myUserIdRef = useRef<string>("");
   const chatIdRef = useRef<string>("");
@@ -222,6 +257,7 @@ export default function ChatScreen() {
   const loadingOlderRef = useRef(false);
   const scrollOffsetRef = useRef(0);
   const contentHeightRef = useRef(0);
+  const viewportRef = useRef(0);
   // Лента стоит у последнего сообщения? Тогда при открытии клавиатуры
   // держим низ переписки на виду (как в Telegram), иначе не трогаем —
   // человек читает историю.
@@ -452,7 +488,7 @@ export default function ChatScreen() {
 
       if (older.length > 0) {
         // Якорь: запоминаем высоту и положение, чтобы после вклейки
-        // вернуть ленту ровно на то же место (см. onContentSizeChange).
+        // вернуть ленту ровно на то же место (см. onLayout переписки).
         pendingRestoreRef.current = {
           prevHeight: contentHeightRef.current,
           prevOffset: scrollOffsetRef.current,
@@ -724,7 +760,7 @@ export default function ChatScreen() {
 
   // К низу прокручиваем ТОЛЬКО когда меняется ПОСЛЕДНЕЕ сообщение
   // (пришло/ушло новое). Вклейка старой истории сверху последнее не
-  // меняет — лента остаётся на месте (якорь в onContentSizeChange).
+  // меняет — лента остаётся на месте (якорь в onLayout переписки).
   const lastMessageId = messages.length ? messages[messages.length - 1].id : "";
 
   useEffect(() => {
@@ -1012,10 +1048,10 @@ export default function ChatScreen() {
   const messageList = useMemo(
     () =>
       groupedMessages.length === 0 ? (
-        <View style={styles.emptyWrap}>
+        <Reanimated.View style={[styles.emptyWrap, emptyLiftStyle]}>
           <Text style={styles.emptyTitle}>{t("chats.noMessagesPreview")}</Text>
           <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
-        </View>
+        </Reanimated.View>
       ) : (
         groupedMessages.map((message) => (
           <Fragment key={message.id}>
@@ -1343,12 +1379,15 @@ export default function ChatScreen() {
         </>
       )}
 
-      {/* Веха 69: всё под шапкой поджимается над клавиатурой — лента
-          становится короче, капсула встаёт на край клавиатуры, шапка
-          остаётся на месте. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.keyboardBody}>
-        {/* Внутренняя рамка: капсула прижата к ЕЁ низу, а рамка
-          кончается ровно над клавиатурой. */}
+      {/* Всё под шапкой. Размер не меняется: капсула поднимается сдвигом,
+          лента прокручивается (см. «Плавная клавиатура» выше). */}
+      <View
+        style={styles.keyboardBody}
+        onLayout={(e) => {
+          const { y, height } = e.nativeEvent.layout;
+          bodyBottomSV.value = y + height;
+        }}
+      >
         <View style={styles.keyboardBody}>
           <View style={styles.messagesArea}>
             {/* Фоновая фактура ленты: двуглавый Эльбрус + текмет, тонкая
@@ -1400,15 +1439,16 @@ export default function ChatScreen() {
             <Reanimated.ScrollView
               ref={scrollViewRef}
               style={listReady ? undefined : styles.listHidden}
-              contentContainerStyle={styles.messagesContainer}
+              contentContainerStyle={styles.messagesScroll}
               showsVerticalScrollIndicator={false}
               scrollEventThrottle={16}
               keyboardShouldPersistTaps="handled"
-              onLayout={() => {
-                // Окно ленты сжалось (выехала клавиатура) — если были внизу,
-                // остаёмся внизу: последние сообщения видны над капсулой.
-                // Пока клавиатура едет, низ держит поток анимации (см.
-                // useKeyboardHandler) — JS не вмешивается.
+              onLayout={(e) => {
+                viewportRef.current = e.nativeEvent.layout.height;
+                viewportSV.value = viewportRef.current;
+                // Окно ленты изменилось (поворот экрана, окно браузера) —
+                // если были внизу, остаёмся внизу. Клавиатура размер ленты
+                // не меняет.
                 if (nearBottomRef.current && !kbMovingRef.current) {
                   scrollViewRef.current?.scrollToEnd({ animated: false });
                 }
@@ -1416,9 +1456,12 @@ export default function ChatScreen() {
               onScroll={(e) => {
                 const y = e.nativeEvent.contentOffset.y;
                 scrollOffsetRef.current = y;
-                const { layoutMeasurement, contentSize } = e.nativeEvent;
+                // Пока клавиатура едет, положением ленты управляет поток
+                // анимации — запоздалые события его не сбивают.
+                if (kbMovingRef.current) return;
                 nearBottomRef.current =
-                  y + layoutMeasurement.height >= contentSize.height - 120;
+                  y + viewportRef.current >=
+                  contentHeightRef.current + kbLiftRef.current - 120;
                 offsetSV.value = y;
                 nearBottomSV.value = nearBottomRef.current;
                 // Доехали до верха — тихо просим более раннюю страницу.
@@ -1430,24 +1473,34 @@ export default function ChatScreen() {
                   loadOlderMessages();
                 }
               }}
-              onContentSizeChange={(_w, h) => {
-                const pending = pendingRestoreRef.current;
-                if (pending) {
-                  // Вклеили старую страницу сверху: возвращаем ленту на
-                  // прежнее место (насколько выросла высота — настолько
-                  // и сдвигаем), без анимации — глазу незаметно.
-                  pendingRestoreRef.current = null;
-                  scrollViewRef.current?.scrollTo({
-                    y: h - pending.prevHeight + pending.prevOffset,
-                    animated: false,
-                  });
-                } else if (Date.now() < settleUntilRef.current) {
-                  // Лента встаёт на место — держим её внизу без анимации.
-                  scrollViewRef.current?.scrollToEnd({ animated: false });
-                }
-                contentHeightRef.current = h;
-              }}
             >
+              {/* Сама переписка. Высоту меряем здесь, БЕЗ запаса под
+                  клавиатуру — иначе появление запаса сбивало бы «якорь». */}
+              <View
+                style={[
+                  styles.messagesContainer,
+                  messages.length === 0 && styles.messagesContainerEmpty,
+                ]}
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  contentSV.value = messages.length === 0 ? 0 : h;
+                  const pending = pendingRestoreRef.current;
+                  if (pending) {
+                    // Вклеили старую страницу сверху: возвращаем ленту на
+                    // прежнее место (насколько выросла высота — настолько
+                    // и сдвигаем), без анимации — глазу незаметно.
+                    pendingRestoreRef.current = null;
+                    scrollViewRef.current?.scrollTo({
+                      y: h - pending.prevHeight + pending.prevOffset,
+                      animated: false,
+                    });
+                  } else if (Date.now() < settleUntilRef.current) {
+                    // Лента встаёт на место — держим её внизу без анимации.
+                    scrollViewRef.current?.scrollToEnd({ animated: false });
+                  }
+                  contentHeightRef.current = h;
+                }}
+              >
               {loadingOlder && (
                 <View style={styles.olderLoader}>
                   <ActivityIndicator size="small" color="#69B78D" />
@@ -1455,11 +1508,23 @@ export default function ChatScreen() {
               )}
 
               {messageList}
+              </View>
+
+              {/* Запас под клавиатуру (в пустом чате не нужен). */}
+              {messages.length > 0 && <Reanimated.View style={spacerStyle} />}
             </Reanimated.ScrollView>
           </View>
 
           {canWrite && (
-            <View pointerEvents="box-none" style={styles.inputDock}>
+            <Reanimated.View
+              pointerEvents="box-none"
+              style={[styles.inputDock, dockLiftStyle]}
+            >
+              {/* Продолжение дымки вниз: когда клавиатура уходит быстрее
+                  капсулы, между ними не мелькают сообщения. */}
+              {Platform.OS !== "web" && (
+                <View pointerEvents="none" style={styles.dockUnderlay} />
+              )}
               {/* Дымка под капсулой: белый снизу → прозрачный сверху
               (образец MingiTabBar, Веха 36; свой id градиента).
               24.12.2026: дымка на ВСЮ ширину экрана — раньше она
@@ -1628,12 +1693,13 @@ export default function ChatScreen() {
                 </TouchableOpacity>
               </View>
 
-              {/* Запас под системную полоску — тает, когда выезжает клавиатура */}
-              <Reanimated.View style={dockSpacerStyle} />
-            </View>
+              {/* Запас под системную полоску; при открытой клавиатуре он
+                  прячется за ней. */}
+              <View style={{ height: insets.bottom }} />
+            </Reanimated.View>
           )}
         </View>
-      </KeyboardAvoidingView>
+      </View>
 
       <PhotoFullscreen uri={viewerUri} onClose={() => setViewerUri(null)} />
     </View>
@@ -1848,6 +1914,14 @@ const styles = StyleSheet.create({
     padding: 14,
     // Запас снизу под парящую капсулу ввода (образец Вехи 36).
     paddingBottom: 110,
+  },
+
+  // Пустой чат: приветствие по центру всей ленты.
+  messagesContainerEmpty: {
+    flexGrow: 1,
+  },
+
+  messagesScroll: {
     flexGrow: 1,
   },
 
@@ -2067,8 +2141,17 @@ const styles = StyleSheet.create({
     paddingTop: 26,
     paddingHorizontal: 16,
     // Отступ от края клавиатуры / низа экрана; запас под системную
-    // полоску добавляет тающая прокладка (Веха 69).
+    // полоску добавляет прокладка под капсулой.
     paddingBottom: 14,
+  },
+
+  dockUnderlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: "100%",
+    height: 600,
+    backgroundColor: "#F4FAF4",
   },
 
   // Дымка под капсулой: строго на всю ширину экрана (без отступов).
