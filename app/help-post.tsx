@@ -29,7 +29,6 @@ import {
   Linking,
   Modal,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -38,11 +37,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { openDocument } from "../lib/openDocument";
-import {
-  KeyboardAvoidingView,
-  useReanimatedKeyboardAnimation,
-} from "react-native-keyboard-controller";
-import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
+import Reanimated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { linkifyText } from "../components/HelpPostCard";
@@ -69,7 +64,7 @@ import {
   unblockHelpPost,
 } from "../services/helpService";
 import { getDemoComments, getDemoPost, isDemoId } from "../lib/demoData";
-import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import { useSmoothKeyboard } from "../lib/useSmoothKeyboard";
 import { subscribeToChanges } from "../services/liveService";
 
 import { t, tCategory, useLanguage } from "../services/i18nService";
@@ -175,20 +170,18 @@ function FileRow({ file }: { file: HelpAttachmentItem }) {
 
 export default function HelpPostScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
-  useSmartKeyboard(); // Веха 69: «умная клавиатура» включена на этом экране
   const insets = useSafeAreaInsets();
 
-  // Веха 69 «Клавиатура-2» (как в Telegram): поле комментария едет вместе
-  // с клавиатурой и садится на её верхний край. Запас под системную
-  // полоску плавно тает, когда клавиатура открыта (без пустой щели).
-  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
+  // Плавная клавиатура: поле комментария и обсуждение едут вместе с ней
+  // (устройство и правила — в lib/useSmoothKeyboard.ts, общее с чатом).
+  // Под полем — запас под системную полоску; при открытой клавиатуре от
+  // него на виду остаётся 10.
   const bottomGap = Math.max(insets.bottom, 10);
-  const dockSpacerStyle = useAnimatedStyle(() => ({
-    height: 10 + (bottomGap - 10) * (1 - keyboardProgress.value),
-  }));
-  // Обсуждение прокручено до конца? Тогда при открытии клавиатуры
-  // держим последние комментарии на виду.
-  const nearBottomRef = useRef(false);
+  const kb = useSmoothKeyboard({
+    hiddenGap: bottomGap - 10,
+    startsAtBottom: false,
+  });
+  const scrollViewRef = kb.scrollViewRef;
   // «Ответить» сразу ставит курсор в поле (как в Telegram).
   const inputRef = useRef<TextInput>(null);
   const params = useLocalSearchParams();
@@ -201,7 +194,6 @@ export default function HelpPostScreen() {
     Philosopher_700Bold,
   });
 
-  const scrollViewRef = useRef<ScrollView>(null);
   const unsubscribeRef = useRef<null | (() => void)>(null);
   // Таймеры «взведённых» кнопок: через 4 секунды без второго нажатия
   // кнопка возвращается в обычный вид.
@@ -450,12 +442,14 @@ export default function HelpPostScreen() {
     const text = input.trim();
     if (!text || sending || !post) return;
 
+    const replyTarget = replyTo;
     setSending(true);
     setActionError("");
+    // Поле очищаем сразу: пока комментарий летит, можно писать дальше.
+    setInput("");
+    setReplyTo(null);
     try {
-      await addHelpComment(post.id, text, replyTo ? replyTo.id : null);
-      setInput("");
-      setReplyTo(null);
+      await addHelpComment(post.id, text, replyTarget ? replyTarget.id : null);
       await reloadComments();
       setTimeout(
         () => scrollViewRef.current?.scrollToEnd({ animated: true }),
@@ -463,6 +457,9 @@ export default function HelpPostScreen() {
       );
     } catch (e: any) {
       console.log("Комментарий не отправился:", e);
+      // Возвращаем текст, чтобы не потерялся.
+      setInput((cur) => (cur ? `${text}\n${cur}` : text));
+      setReplyTo((cur) => cur || replyTarget);
       setActionError(t("post.error.sendComment"));
     } finally {
       setSending(false);
@@ -827,29 +824,31 @@ export default function HelpPostScreen() {
       {!loading && !!error && <Text style={styles.errorText}>{error}</Text>}
 
       {!loading && post && (
-        // Веха 69: пост с обсуждением поджимается над клавиатурой, поле
-        // комментария встаёт на её край, шапка остаётся на месте.
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-          <ScrollView
+        // Размер не меняется: поле комментария поднимается сдвигом,
+        // обсуждение прокручивается (см. lib/useSmoothKeyboard.ts).
+        <View style={{ flex: 1 }} onLayout={kb.onBodyLayout}>
+          <Reanimated.ScrollView
             ref={scrollViewRef}
             style={{ flex: 1 }}
-            contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={16}
             onScroll={(e) => {
-              const { contentOffset, layoutMeasurement, contentSize } =
-                e.nativeEvent;
-              nearBottomRef.current =
-                contentOffset.y + layoutMeasurement.height >=
-                contentSize.height - 80;
+              kb.onScrollTo(e.nativeEvent.contentOffset.y);
             }}
-            onLayout={() => {
-              if (nearBottomRef.current) {
+            onLayout={(e) => {
+              kb.setViewport(e.nativeEvent.layout.height);
+              // Поле выросло (многострочный текст, «Ответ для…») —
+              // последние комментарии остаются на виду.
+              if (kb.nearBottomRef.current && !kb.movingRef.current) {
                 scrollViewRef.current?.scrollToEnd({ animated: false });
               }
             }}
           >
+            <View
+              style={styles.container}
+              onLayout={(e) => kb.setContent(e.nativeEvent.layout.height)}
+            >
             <View style={styles.authorRow}>
               {/* Автор: нажатие ведёт в его профиль */}
               <TouchableOpacity
@@ -1171,7 +1170,8 @@ export default function HelpPostScreen() {
                             onPress={() => {
                               setReplyTo(comment);
                               setDeleteArmedId(null);
-                              inputRef.current?.focus();
+                              // Дать полоске «Ответ для…» встать на место.
+                              setTimeout(() => inputRef.current?.focus(), 60);
                             }}
                           >
                             <Text style={styles.commentActionText}>{t("post.reply")}</Text>
@@ -1274,11 +1274,20 @@ export default function HelpPostScreen() {
                 <Text style={styles.actionErrorText}>{actionError}</Text>
               </TouchableOpacity>
             )}
-          </ScrollView>
+            </View>
+
+            {/* Запас под клавиатуру. */}
+            <Reanimated.View style={kb.spacerStyle} />
+          </Reanimated.ScrollView>
 
           {/* Поле ввода — только если писать можно */}
           {canWrite && (
-            <View style={styles.inputDock}>
+            <Reanimated.View style={[styles.inputDock, kb.dockStyle]}>
+              {/* Белое продолжение вниз: когда клавиатура уходит быстрее
+                  поля, под ним не мелькают комментарии. */}
+              {Platform.OS !== "web" && (
+                <View pointerEvents="none" style={styles.dockUnderlay} />
+              )}
               {replyTo && (
                 <View style={styles.replyBar}>
                   <Ionicons
@@ -1307,7 +1316,9 @@ export default function HelpPostScreen() {
                   value={input}
                   onChangeText={setInput}
                   multiline
-                  editable={!sending}
+                  // Поле НЕ блокируем на время отправки: на Android оно
+                  // теряло фокус, и клавиатура пряталась после каждого
+                  // комментария. Повторную отправку не пускает handleSend.
                   onKeyPress={(e: any) => {
                     // На сайте Enter отправляет, Shift+Enter — перенос.
                     // На телефоне Enter — перенос, отправка — кнопкой
@@ -1342,11 +1353,12 @@ export default function HelpPostScreen() {
                 </TouchableOpacity>
               </View>
 
-              {/* Запас под системную полоску — тает с клавиатурой */}
-              <Reanimated.View style={dockSpacerStyle} />
-            </View>
+              {/* Запас под системную полоску; при открытой клавиатуре
+                  почти весь прячется за ней. */}
+              <View style={{ height: bottomGap }} />
+            </Reanimated.View>
           )}
-        </KeyboardAvoidingView>
+        </View>
       )}
 
       {viewer && (
@@ -2005,8 +2017,17 @@ const styles = StyleSheet.create({
   inputDock: {
     paddingTop: 8,
     paddingHorizontal: 16,
-    // Нижний отступ — «тающая» прокладка под капсулой (Веха 69).
+    // Ниже — прокладка под системную полоску.
     paddingBottom: 6,
+    backgroundColor: "#FFFFFF",
+  },
+
+  dockUnderlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: "100%",
+    height: 600,
     backgroundColor: "#FFFFFF",
   },
 

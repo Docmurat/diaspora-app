@@ -16,7 +16,7 @@ import {
   Image,
   Linking,
   Platform,
-  ScrollView,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -24,17 +24,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import {
-  useKeyboardHandler,
-  useWindowDimensions as useKeyboardWindow,
-} from "react-native-keyboard-controller";
-import Reanimated, {
-  runOnJS,
-  scrollTo,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
+import Reanimated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
   Defs,
@@ -61,12 +52,13 @@ import PhotoFullscreen from "../components/PhotoFullscreen";
 import { useOnline } from "../lib/offline";
 import { openDocument } from "../lib/openDocument";
 import { supabase } from "../lib/supabase";
-import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import { useSmoothKeyboard } from "../lib/useSmoothKeyboard";
 import { getOrCreateDirectChat } from "../services/chatService";
 import { subscribeToChanges } from "../services/liveService";
 import {
   ChatMessage,
   MESSAGES_PAGE,
+  ReplyPreview,
   getAttachmentUrl,
   getMessages,
   getOlderMessages,
@@ -115,7 +107,6 @@ function formatSize(bytes?: number | null) {
 
 export default function ChatScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
-  useSmartKeyboard(); // Веха 69: «умная клавиатура» включена на этом экране
   const params = useLocalSearchParams();
   const paramName = String(params.name || "");
   const otherUserId = String(params.userId || "");
@@ -133,116 +124,15 @@ export default function ChatScreen() {
   });
   const insets = useSafeAreaInsets();
 
-  const scrollViewRef = useAnimatedRef<any>();
   const { width: winW, height: winH } = useWindowDimensions();
 
-  // ПЛАВНАЯ КЛАВИАТУРА, ВТОРОЙ ЗАХОД (25.12.2026, вечер).
-  // Было: пока клавиатура ехала, лента СЖИМАЛАСЬ на каждом кадре, и тут же
-  // её докручивали вниз. Но Android выполняет команду «прокрутить» РАНЬШЕ
-  // нового размера: прокрутка упиралась в старый край, лента отставала на
-  // кадр-другой и догоняла рывком (в короткой переписке крутить нечего —
-  // поэтому там было гладко).
-  // Стало: размер ленты НЕ меняется вообще. Капсула едет сдвигом
-  // (translateY), а внутри ленты, под последним сообщением, ОДИН раз — до
-  // начала движения — появляется пустой запас высотой с клавиатуру, и лента
-  // просто прокручивается в него кадр в кадр с капсулой.
-  // ⚠️ KeyboardAvoidingView и любые отступы/высоты, меняющиеся на каждом
-  // кадре, сюда НЕ возвращать.
-  const { height: kbWindowH } = useKeyboardWindow();
-  const insetBottom = insets.bottom;
-  const bodyBottomSV = useSharedValue(0); // низ рамки под шапкой
-  const viewportSV = useSharedValue(0); // видимая высота ленты
-  const contentSV = useSharedValue(0); // высота переписки (без запаса)
-  const offsetSV = useSharedValue(0); // где сейчас лента
-  const nearBottomSV = useSharedValue(true); // у низа ли
-  const openLiftSV = useSharedValue(0); // подъём при открытой клавиатуре
-  const liftSV = useSharedValue(0); // на сколько поднято сейчас
-  const spacerSV = useSharedValue(0); // запас под последним сообщением
-  const startOffsetSV = useSharedValue(0);
-  const startGapSV = useSharedValue(0); // сколько не хватало до низа
-  const anchorSV = useSharedValue(false);
-  const kbMovingRef = useRef(false);
-  const kbLiftRef = useRef(0); // то же для JS: подъём, когда всё встало
-  const setKbMoving = (moving: boolean, lift: number, target: number) => {
-    kbMovingRef.current = moving;
-    kbLiftRef.current = lift;
-    // Страховка для телефонов с выключенной анимацией: там клавиатура
-    // встаёт мгновенно, и прокрутка могла опередить появление запаса.
-    if (!moving && lift > 0) {
-      setTimeout(() => {
-        if (
-          !kbMovingRef.current &&
-          nearBottomRef.current &&
-          scrollOffsetRef.current < target - 1
-        ) {
-          scrollViewRef.current?.scrollTo({ y: target, animated: false });
-        }
-      }, 80);
-    }
-  };
-
-  // Кадр движения: поднять капсулу и прокрутить ленту на столько же.
-  const applyLift = (lift: number) => {
-    "worklet";
-    liftSV.value = lift;
-    const maxOffset = Math.max(0, contentSV.value + lift - viewportSV.value);
-    // Был у низа — остаётся у низа. Читал историю — лента стоит на месте
-    // (кроме случая, когда при закрытии под ней кончается запас).
-    const target = anchorSV.value
-      ? Math.max(0, maxOffset - startGapSV.value)
-      : Math.min(startOffsetSV.value, maxOffset);
-    if (Math.abs(target - offsetSV.value) > 0.1) {
-      offsetSV.value = target;
-      scrollTo(scrollViewRef, 0, target, false);
-    }
-  };
-
-  useKeyboardHandler(
-    {
-      onStart: (e) => {
-        "worklet";
-        if (e.height > 0) {
-          // Запас под системную полоску уже есть под капсулой — его
-          // вычитаем, иначе над клавиатурой висела бы щель.
-          openLiftSV.value = Math.max(
-            0,
-            bodyBottomSV.value - (kbWindowH - e.height) - insetBottom,
-          );
-          spacerSV.value = Math.max(spacerSV.value, openLiftSV.value);
-        }
-        startOffsetSV.value = offsetSV.value;
-        startGapSV.value = Math.max(
-          0,
-          contentSV.value + liftSV.value - viewportSV.value - offsetSV.value,
-        );
-        anchorSV.value = nearBottomSV.value;
-        runOnJS(setKbMoving)(true, e.height > 0 ? openLiftSV.value : 0, 0);
-      },
-      onMove: (e) => {
-        "worklet";
-        applyLift(openLiftSV.value * e.progress);
-      },
-      onEnd: (e) => {
-        "worklet";
-        const lift = e.height > 0 ? openLiftSV.value : 0;
-        applyLift(lift);
-        // Клавиатура закрылась — лента уже в прежнем положении, запас
-        // под ней больше не виден, убираем.
-        spacerSV.value = lift;
-        runOnJS(setKbMoving)(false, lift, offsetSV.value);
-      },
-    },
-    [kbWindowH, insetBottom],
-  );
-
-  const dockLiftStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -liftSV.value }],
-  }));
-  const spacerStyle = useAnimatedStyle(() => ({ height: spacerSV.value }));
-  // Пустой чат: приветствие стоит по центру свободного места.
-  const emptyLiftStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -liftSV.value / 2 }],
-  }));
+  // Плавная клавиатура: поле ввода и лента едут вместе с ней (устройство
+  // и правила — в lib/useSmoothKeyboard.ts, общее с постом Стены).
+  const kb = useSmoothKeyboard({
+    hiddenGap: insets.bottom,
+    startsAtBottom: true,
+  });
+  const scrollViewRef = kb.scrollViewRef;
   const unsubscribeRef = useRef<null | (() => void)>(null);
   const myUserIdRef = useRef<string>("");
   const chatIdRef = useRef<string>("");
@@ -252,18 +142,17 @@ export default function ChatScreen() {
 
   // Подгрузка истории при прокрутке вверх (как в Телеграме):
   // hasMoreRef — есть ли на сервере что-то старше показанного;
-  // scrollOffsetRef / contentHeightRef — текущее положение ленты;
+  // scrollOffsetRef / contentHeightRef — текущее положение ленты (kb);
   // pendingRestoreRef — «якорь», чтобы после вклейки старых сообщений
   // лента осталась на том же месте, а не прыгнула.
   const hasMoreRef = useRef(true);
   const loadingOlderRef = useRef(false);
-  const scrollOffsetRef = useRef(0);
-  const contentHeightRef = useRef(0);
-  const viewportRef = useRef(0);
+  const scrollOffsetRef = kb.offsetRef;
+  const contentHeightRef = kb.contentRef;
   // Лента стоит у последнего сообщения? Тогда при открытии клавиатуры
   // держим низ переписки на виду (как в Telegram), иначе не трогаем —
   // человек читает историю.
-  const nearBottomRef = useRef(true);
+  const nearBottomRef = kb.nearBottomRef;
   // Плавность (24.12.2026): до какого момента лента «прилипает» к низу
   // без анимации (открытие чата, подмена памяти свежей перепиской) и
   // скрыта ли она, пока не встала на место — чтобы не было рывка
@@ -277,6 +166,19 @@ export default function ChatScreen() {
 
   const [chatId, setChatId] = useState<string>("");
   const [input, setInput] = useState("");
+  const textInputRef = useRef<TextInput>(null);
+  // «Ответить» (25.12.2026): долгое нажатие на сообщение → меню → цитата
+  // над полем ввода; в пузыре ответа цитата нажимается и ведёт к исходному.
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [messageMenu, setMessageMenu] = useState<{
+    message: ChatMessage;
+    mine: boolean;
+    pageY: number;
+  } | null>(null);
+  const [flashId, setFlashId] = useState("");
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Где в ленте стоит каждое сообщение — чтобы прокрутить к исходному.
+  const messageYRef = useRef(new Map<string, number>());
   // «Прочитано» (25.12.2026): когда собеседник последний раз открывал
   // этот чат (его last_read_at в chat_participants).
   const [peerReadAt, setPeerReadAt] = useState<string | null>(null);
@@ -922,22 +824,80 @@ export default function ChatScreen() {
     }
 
     const textToSend = input.trim();
+    const replyTarget = replyTo;
     setInput("");
+    setReplyTo(null);
     setSending(true);
     setAttachError("");
 
     try {
-      await sendMessage(chatId, textToSend);
+      await sendMessage(chatId, textToSend, replyTarget?.id);
       await markChatAsRead(chatId);
       await reloadMessages();
       refreshPeerRead();
     } catch {
       // Возвращаем текст в поле, чтобы не потерялся.
       setInput(textToSend);
+      setReplyTo(replyTarget);
     } finally {
       setSending(false);
     }
   };
+
+  const openMessageMenu = (
+    message: ChatMessage,
+    mine: boolean,
+    pageY: number,
+  ) => {
+    if (message.is_deleted) return;
+    if (Platform.OS !== "web") {
+      Haptics.selectionAsync().catch(() => {});
+    }
+    setAttachMenuOpen(false);
+    setMessageMenu({ message, mine, pageY });
+  };
+
+  const startReply = (message: ChatMessage) => {
+    setMessageMenu(null);
+    setReplyTo(message);
+    // Дать полоске с цитатой встать на место, потом — клавиатуру.
+    setTimeout(() => textInputRef.current?.focus(), 60);
+    // Клавиатура уже открыта (или её нет — сайт): сами держим низ на виду.
+    setTimeout(() => {
+      if (nearBottomRef.current && !kb.movingRef.current) {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }
+    }, 450);
+  };
+
+  // Имя автора в цитате и её текст одной строкой.
+  const replyAuthor = (senderId: string) =>
+    senderId === myUserIdRef.current ? t("feedback.you") : headerName;
+  const replySnippet = (m: ReplyPreview) => {
+    if (m.is_deleted) return t("chat.msg.deleted");
+    if (m.attachment_type === "image") return `📷 ${t("chat.attach.photo")}`;
+    if (m.attachment_type === "file") {
+      return `📎 ${m.attachment_name || t("chat.attach.file")}`;
+    }
+    return m.text.replace(/\s+/g, " ");
+  };
+
+  // Нажали на цитату — едем к исходному сообщению и на миг подсвечиваем.
+  // Если оно старше загруженной части переписки, остаёмся на месте.
+  const goToMessage = (id: string) => {
+    const y = messageYRef.current.get(id);
+    if (y === undefined) return;
+    scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 90), animated: true });
+    setFlashId(id);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setFlashId(""), 1600);
+  };
+  useEffect(
+    () => () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    },
+    [],
+  );
 
   // Общая отправка выбранного вложения: крутилка на скрепке,
   // ошибка — плашкой над капсулой (Alert на вебе не работает).
@@ -955,7 +915,8 @@ export default function ChatScreen() {
     setAttachError("");
 
     try {
-      await sendAttachmentMessage(chatId, attachment);
+      await sendAttachmentMessage(chatId, attachment, replyTo?.id);
+      setReplyTo(null);
       await markChatAsRead(chatId);
       await reloadMessages();
     } catch (e) {
@@ -1088,12 +1049,19 @@ export default function ChatScreen() {
   const offlineFileText =
     lang === "en" ? "Available when online" : "Доступно при подключении";
 
+  // Исходное сообщение до отметки «Очистить чат» в цитате не показываем.
+  const quoteVisible = (p?: ReplyPreview | null) =>
+    !!p &&
+    (!clearedAtRef.current ||
+      new Date(p.created_at).getTime() >
+        new Date(clearedAtRef.current).getTime());
+
   // Плавность (24.12.2026): пузыри переписки пересобираются ТОЛЬКО когда
   // меняются сами сообщения — а не на каждую букву в поле ввода.
   const messageList = useMemo(
     () =>
       groupedMessages.length === 0 ? (
-        <Reanimated.View style={[styles.emptyWrap, emptyLiftStyle]}>
+        <Reanimated.View style={[styles.emptyWrap, kb.centerStyle]}>
           <Text style={styles.emptyTitle}>{t("chats.noMessagesPreview")}</Text>
           <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
         </Reanimated.View>
@@ -1106,14 +1074,69 @@ export default function ChatScreen() {
               message.mine
                 ? styles.myMessageWrapper
                 : styles.otherMessageWrapper,
+              message.id === flashId && styles.messageFlash,
             ]}
+            onLayout={(e) =>
+              messageYRef.current.set(message.id, e.nativeEvent.layout.y)
+            }
           >
-            <View
+            <Pressable
               style={[
                 styles.messageBubble,
                 message.mine ? styles.myMessage : styles.otherMessage,
               ]}
+              delayLongPress={300}
+              onLongPress={(e) =>
+                openMessageMenu(message, message.mine, e.nativeEvent.pageY)
+              }
             >
+              {/* Цитата: на что отвечает это сообщение. */}
+              {!message.is_deleted && !!message.reply_to && (
+                <TouchableOpacity
+                  style={[styles.quote, message.mine && styles.quoteMine]}
+                  activeOpacity={0.7}
+                  delayLongPress={300}
+                  onPress={() => goToMessage(message.reply_to as string)}
+                  onLongPress={(e) =>
+                    openMessageMenu(message, message.mine, e.nativeEvent.pageY)
+                  }
+                >
+                  {quoteVisible(message.replyPreview) ? (
+                    <>
+                      <Text
+                        style={[
+                          styles.quoteName,
+                          message.mine && styles.myMessageText,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {replyAuthor(message.replyPreview!.sender_id)}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.quoteText,
+                          message.mine && styles.myMessageText,
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {replySnippet(message.replyPreview!)}
+                      </Text>
+                    </>
+                  ) : (
+                    <Text
+                      style={[
+                        styles.quoteText,
+                        message.mine && styles.myMessageText,
+                      ]}
+                    >
+                      {lang === "en"
+                        ? "Message unavailable"
+                        : "Сообщение недоступно"}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              )}
+
               {message.is_deleted ? (
                 <Text
                   style={[
@@ -1131,6 +1154,14 @@ export default function ChatScreen() {
                 message.attachmentUrl || message.attachment_path ? (
                   <TouchableOpacity
                     activeOpacity={0.85}
+                    delayLongPress={300}
+                    onLongPress={(e) =>
+                      openMessageMenu(
+                        message,
+                        message.mine,
+                        e.nativeEvent.pageY,
+                      )
+                    }
                     onPress={() =>
                       openPhoto(message.attachmentUrl, message.attachment_path)
                     }
@@ -1163,6 +1194,14 @@ export default function ChatScreen() {
                   style={styles.fileRow}
                   activeOpacity={0.8}
                   disabled={!message.attachmentUrl && !message.attachment_path}
+                  delayLongPress={300}
+                  onLongPress={(e) =>
+                    openMessageMenu(
+                      message,
+                      message.mine,
+                      e.nativeEvent.pageY,
+                    )
+                  }
                   onPress={() =>
                     openAttachment(
                       message.attachmentUrl,
@@ -1232,7 +1271,7 @@ export default function ChatScreen() {
               >
                 {formatTime(message.created_at)}
               </Text>
-            </View>
+            </Pressable>
           </View>
           {message.id === lastOwnMessageId && (
             <Text style={styles.seenLabel}>
@@ -1243,7 +1282,7 @@ export default function ChatScreen() {
         ))
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groupedMessages, lang, seenMessageId, lastOwnMessageId],
+    [groupedMessages, lang, seenMessageId, lastOwnMessageId, flashId, headerName],
   );
 
   if (!fontsLoaded) {
@@ -1427,13 +1466,10 @@ export default function ChatScreen() {
       )}
 
       {/* Всё под шапкой. Размер не меняется: капсула поднимается сдвигом,
-          лента прокручивается (см. «Плавная клавиатура» выше). */}
+          лента прокручивается (см. lib/useSmoothKeyboard.ts). */}
       <View
         style={styles.keyboardBody}
-        onLayout={(e) => {
-          const { y, height } = e.nativeEvent.layout;
-          bodyBottomSV.value = y + height;
-        }}
+        onLayout={kb.onBodyLayout}
       >
         <View style={styles.keyboardBody}>
           <View style={styles.messagesArea}>
@@ -1491,26 +1527,17 @@ export default function ChatScreen() {
               scrollEventThrottle={16}
               keyboardShouldPersistTaps="handled"
               onLayout={(e) => {
-                viewportRef.current = e.nativeEvent.layout.height;
-                viewportSV.value = viewportRef.current;
+                kb.setViewport(e.nativeEvent.layout.height);
                 // Окно ленты изменилось (поворот экрана, окно браузера) —
                 // если были внизу, остаёмся внизу. Клавиатура размер ленты
                 // не меняет.
-                if (nearBottomRef.current && !kbMovingRef.current) {
+                if (nearBottomRef.current && !kb.movingRef.current) {
                   scrollViewRef.current?.scrollToEnd({ animated: false });
                 }
               }}
               onScroll={(e) => {
                 const y = e.nativeEvent.contentOffset.y;
-                scrollOffsetRef.current = y;
-                // Пока клавиатура едет, положением ленты управляет поток
-                // анимации — запоздалые события его не сбивают.
-                if (kbMovingRef.current) return;
-                nearBottomRef.current =
-                  y + viewportRef.current >=
-                  contentHeightRef.current + kbLiftRef.current - 120;
-                offsetSV.value = y;
-                nearBottomSV.value = nearBottomRef.current;
+                if (!kb.onScrollTo(y)) return; // клавиатура ещё едет
                 // Доехали до верха — тихо просим более раннюю страницу.
                 // 25.12.2026: только когда лента уже встала на место.
                 // Раньше событие прокрутки в самый момент открытия
@@ -1527,10 +1554,11 @@ export default function ChatScreen() {
                 style={[
                   styles.messagesContainer,
                   messages.length === 0 && styles.messagesContainerEmpty,
+                  // Полоска с цитатой над полем не закрывает последнее.
+                  !!replyTo && styles.messagesContainerReply,
                 ]}
                 onLayout={(e) => {
                   const h = e.nativeEvent.layout.height;
-                  contentSV.value = messages.length === 0 ? 0 : h;
                   const pending = pendingRestoreRef.current;
                   if (pending) {
                     // Вклеили старую страницу сверху: возвращаем ленту на
@@ -1545,7 +1573,7 @@ export default function ChatScreen() {
                     // Лента встаёт на место — держим её внизу без анимации.
                     scrollViewRef.current?.scrollToEnd({ animated: false });
                   }
-                  contentHeightRef.current = h;
+                  kb.setContent(h, messages.length === 0);
                 }}
               >
               {loadingOlder && (
@@ -1558,14 +1586,14 @@ export default function ChatScreen() {
               </View>
 
               {/* Запас под клавиатуру (в пустом чате не нужен). */}
-              {messages.length > 0 && <Reanimated.View style={spacerStyle} />}
+              {messages.length > 0 && <Reanimated.View style={kb.spacerStyle} />}
             </Reanimated.ScrollView>
           </View>
 
           {canWrite && (
             <Reanimated.View
               pointerEvents="box-none"
-              style={[styles.inputDock, dockLiftStyle]}
+              style={[styles.inputDock, kb.dockStyle]}
             >
               {/* Продолжение дымки вниз: когда клавиатура уходит быстрее
                   капсулы, между ними не мелькают сообщения. */}
@@ -1680,6 +1708,31 @@ export default function ChatScreen() {
                 </View>
               )}
 
+              {/* На что отвечаем: цитата над полем, крестик — передумал. */}
+              {replyTo && (
+                <View style={styles.replyBar}>
+                  <Ionicons
+                    name="return-down-forward-outline"
+                    size={18}
+                    color="#69B78D"
+                  />
+                  <View style={styles.replyBarInfo}>
+                    <Text style={styles.quoteName} numberOfLines={1}>
+                      {replyAuthor(replyTo.sender_id)}
+                    </Text>
+                    <Text style={styles.quoteText} numberOfLines={1}>
+                      {replySnippet(replyTo)}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    onPress={() => setReplyTo(null)}
+                  >
+                    <Ionicons name="close" size={20} color="#96AC9E" />
+                  </TouchableOpacity>
+                </View>
+              )}
+
               <View style={styles.inputCapsule}>
                 {/* Скрепка. Пока файл летит на сервер — крутилка. */}
                 <TouchableOpacity
@@ -1700,6 +1753,7 @@ export default function ChatScreen() {
                 </TouchableOpacity>
 
                 <TextInput
+                  ref={textInputRef}
                   placeholder={t("chat.inputPh")}
                   placeholderTextColor="#8FA79A"
                   style={styles.input}
@@ -1747,6 +1801,38 @@ export default function ChatScreen() {
           )}
         </View>
       </View>
+
+      {/* Меню сообщения (долгое нажатие). */}
+      {canWrite && messageMenu && (
+        <>
+          <TouchableOpacity
+            style={styles.menuOverlay}
+            activeOpacity={1}
+            onPress={() => setMessageMenu(null)}
+          />
+          <View
+            style={[
+              styles.messageMenu,
+              messageMenu.mine ? { right: 14 } : { left: 14 },
+              {
+                top: Math.min(
+                  Math.max(messageMenu.pageY - 76, insets.top + 64),
+                  winH - 160,
+                ),
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={styles.messageMenuItem}
+              activeOpacity={0.7}
+              onPress={() => startReply(messageMenu.message)}
+            >
+              <Ionicons name="arrow-undo-outline" size={19} color="#3F6B5B" />
+              <Text style={styles.menuItemText}>{t("post.reply")}</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
 
       <PhotoFullscreen uri={viewerUri} onClose={() => setViewerUri(null)} />
     </View>
@@ -2012,6 +2098,87 @@ const styles = StyleSheet.create({
 
   otherMessageWrapper: {
     justifyContent: "flex-start",
+  },
+
+  // Нажали на цитату — исходное сообщение на миг подсвечено.
+  messageFlash: {
+    backgroundColor: "rgba(105,183,141,0.22)",
+    borderRadius: 16,
+  },
+
+  // Цитата внутри пузыря.
+  quote: {
+    borderLeftWidth: 3,
+    borderLeftColor: "#69B78D",
+    borderRadius: 8,
+    backgroundColor: "rgba(105,183,141,0.12)",
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    marginBottom: 6,
+  },
+
+  quoteMine: {
+    borderLeftColor: "#FFFFFF",
+    backgroundColor: "rgba(255,255,255,0.2)",
+  },
+
+  quoteName: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: "600",
+    color: "#3F6B5B",
+  },
+
+  quoteText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#4E7364",
+  },
+
+  // Цитата над полем ввода.
+  replyBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    height: 50,
+    marginBottom: 8,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 0.75,
+    borderColor: "rgba(93,140,120,0.35)",
+  },
+
+  replyBarInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  messagesContainerReply: {
+    paddingBottom: 110 + 58,
+  },
+
+  messageMenu: {
+    position: "absolute",
+    zIndex: 21,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    borderWidth: 0.75,
+    borderColor: "rgba(93,140,120,0.28)",
+    paddingVertical: 2,
+    shadowColor: "#3F6B5B",
+    shadowOpacity: 0.18,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
+  },
+
+  messageMenuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
 
   // «Прочитано» под последним своим сообщением.

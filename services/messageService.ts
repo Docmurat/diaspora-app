@@ -18,7 +18,22 @@ export type ChatMessage = {
   // Подписанная ссылка для показа/скачивания. Живёт 1 час, выдаётся
   // при каждой загрузке ленты — НЕ хранится в базе.
   attachmentUrl?: string | null;
+  // Ответ (Веха 80): на какое сообщение отвечает это, и его краткое
+  // содержание для цитаты (в базе не хранится, подставляем при загрузке).
+  reply_to?: string | null;
+  replyPreview?: ReplyPreview | null;
 };
+
+export type ReplyPreview = Pick<
+  ChatMessage,
+  | "id"
+  | "sender_id"
+  | "text"
+  | "created_at"
+  | "is_deleted"
+  | "attachment_type"
+  | "attachment_name"
+>;
 
 // Что экран передаёт службе при отправке вложения.
 export type OutgoingAttachment = {
@@ -63,7 +78,8 @@ const MESSAGE_FIELDS = `
   attachment_path,
   attachment_type,
   attachment_name,
-  attachment_size
+  attachment_size,
+  reply_to
 `;
 
 // Подписанные ссылки на вложения — одним запросом на пачку сообщений.
@@ -114,6 +130,50 @@ async function attachSignedUrls(messages: ChatMessage[]): Promise<void> {
   }
 }
 
+function toPreview(m: ReplyPreview): ReplyPreview {
+  return {
+    id: m.id,
+    sender_id: m.sender_id,
+    text: (m.text || "").slice(0, 200),
+    created_at: m.created_at,
+    is_deleted: m.is_deleted,
+    attachment_type: m.attachment_type,
+    attachment_name: m.attachment_name,
+  };
+}
+
+// Цитаты ответов: исходные сообщения берём из этой же пачки, а каких в
+// ней нет (отвечали на старое) — одним запросом. Не вышло — переписка
+// всё равно покажется, цитата будет «Сообщение недоступно».
+async function attachReplies(messages: ChatMessage[]): Promise<void> {
+  const replies = messages.filter((m) => m.reply_to);
+  if (replies.length === 0) return;
+
+  const known = new Map<string, ReplyPreview>(messages.map((m) => [m.id, m]));
+  const missing = Array.from(
+    new Set(replies.map((m) => m.reply_to as string)),
+  ).filter((id) => !known.has(id));
+
+  if (missing.length > 0) {
+    try {
+      const { data } = await supabase
+        .from("messages")
+        .select(
+          "id, sender_id, text, created_at, is_deleted, attachment_type, attachment_name",
+        )
+        .in("id", missing);
+      for (const row of (data || []) as ReplyPreview[]) known.set(row.id, row);
+    } catch {
+      // без цитат старых сообщений
+    }
+  }
+
+  for (const m of replies) {
+    const source = known.get(m.reply_to as string);
+    m.replyPreview = source ? toPreview(source) : null;
+  }
+}
+
 // Ссылка на один файл — когда нажали на документ в переписке из памяти
 // телефона, а свежая ещё не загрузилась. null — сети нет или файла нет.
 export async function getAttachmentUrl(path: string): Promise<string | null> {
@@ -161,7 +221,7 @@ export async function getMessages(
   }
 
   const messages = ((data || []) as ChatMessage[]).reverse();
-  await attachSignedUrls(messages);
+  await Promise.all([attachSignedUrls(messages), attachReplies(messages)]);
 
   return messages;
 }
@@ -196,7 +256,7 @@ export async function getOlderMessages(
   }
 
   const messages = ((data || []) as ChatMessage[]).reverse();
-  await attachSignedUrls(messages);
+  await Promise.all([attachSignedUrls(messages), attachReplies(messages)]);
 
   return messages;
 }
@@ -209,6 +269,7 @@ export async function getOlderMessages(
 export async function sendMessage(
   chatId: string,
   text: string,
+  replyToId?: string | null,
 ): Promise<ChatMessage> {
   const senderId = await getCurrentUserId();
 
@@ -228,6 +289,7 @@ export async function sendMessage(
       chat_id: chatId,
       sender_id: senderId,
       text: trimmedText,
+      ...(replyToId ? { reply_to: replyToId } : {}),
     })
     .select(MESSAGE_FIELDS)
     .single();
@@ -247,6 +309,7 @@ export async function sendMessage(
 export async function sendAttachmentMessage(
   chatId: string,
   attachment: OutgoingAttachment,
+  replyToId?: string | null,
 ): Promise<ChatMessage> {
   const senderId = await getCurrentUserId();
 
@@ -305,6 +368,7 @@ export async function sendAttachmentMessage(
       attachment_type: attachment.kind,
       attachment_name: attachment.name,
       attachment_size: attachment.size ?? bodySize ?? null,
+      ...(replyToId ? { reply_to: replyToId } : {}),
     })
     .select(MESSAGE_FIELDS)
     .single();
