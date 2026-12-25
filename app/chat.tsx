@@ -56,6 +56,7 @@ import {
   getDemoUser,
   isDemoId,
 } from "../lib/demoData";
+import ChatPhoto from "../components/ChatPhoto";
 import PhotoFullscreen from "../components/PhotoFullscreen";
 import { useOnline } from "../lib/offline";
 import { openDocument } from "../lib/openDocument";
@@ -306,7 +307,6 @@ export default function ChatScreen() {
   const [uploading, setUploading] = useState(false);
   const [attachError, setAttachError] = useState("");
   // Веха 70: переписка показана из памяти телефона (без сети).
-  const [fromCache, setFromCache] = useState(false);
   const fromCacheRef = useRef(false);
   // Счётчик повторной загрузки, когда вернулась сеть.
   const [reconnectTick, setReconnectTick] = useState(0);
@@ -558,7 +558,6 @@ export default function ChatScreen() {
         setMessages(cached.messages);
         hasMoreRef.current = false; // без сети глубже не листаем
         fromCacheRef.current = true;
-        setFromCache(true);
         setLoading(false);
       }
 
@@ -633,7 +632,6 @@ export default function ChatScreen() {
             removeDialogCache(otherUserId);
             setMessages([]);
             fromCacheRef.current = false;
-            setFromCache(false);
             setBlocked(true);
             setLoading(false);
             return;
@@ -691,7 +689,6 @@ export default function ChatScreen() {
           initialMessages.length === rawMessages.length;
         // Свежая переписка с сервера — запоминаем, память больше не нужна.
         fromCacheRef.current = false;
-        setFromCache(false);
         persistDialog(initialMessages);
         // Переписка готова — крутилку убираем сразу, остальное фоном.
         setLoading(false);
@@ -1059,6 +1056,19 @@ export default function ChatScreen() {
   // 23.12: фото — на весь экран внутри приложения, документ — во
   // встроенном браузере поверх приложения (lib/openDocument.ts).
   const [viewerUri, setViewerUri] = useState<string | null>(null);
+  const showOfflineNote = () => {
+    setAttachError(offlineFileText);
+    setTimeout(
+      () => setAttachError((cur) => (cur === offlineFileText ? "" : cur)),
+      3000,
+    );
+  };
+  const openPhoto = async (url?: string | null, path?: string | null) => {
+    // Ссылка ещё не пришла — берём по нажатию.
+    const ready = url || (path ? await getAttachmentUrl(path) : null);
+    if (ready) setViewerUri(ready);
+    else showOfflineNote();
+  };
   const openAttachment = async (
     url?: string | null,
     path?: string | null,
@@ -1069,15 +1079,11 @@ export default function ChatScreen() {
       openDocument(ready);
       return;
     }
-    setAttachError(offlineFileText);
-    setTimeout(
-      () => setAttachError((cur) => (cur === offlineFileText ? "" : cur)),
-      3000,
-    );
+    showOfflineNote();
   };
 
-  // Нажали на документ без сети — честно говорим, что он откроется при
-  // подключении (а не «удалён»).
+  // Нажали на вложение без сети — честно говорим, что оно откроется при
+  // подключении (а не «удалено»).
   // ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
   const offlineFileText =
     lang === "en" ? "Available when online" : "Доступно при подключении";
@@ -1120,30 +1126,26 @@ export default function ChatScreen() {
                 </Text>
               ) : message.attachment_type === "image" ? (
                 // Фото: предпросмотр в пузырьке, нажатие — полный размер.
-                message.attachmentUrl ? (
+                // Одна и та же картинка и с памятью телефона, и с сервером
+                // (см. components/ChatPhoto.tsx) — иначе фото мигало.
+                message.attachmentUrl || message.attachment_path ? (
                   <TouchableOpacity
                     activeOpacity={0.85}
-                    onPress={() => setViewerUri(message.attachmentUrl || null)}
+                    onPress={() =>
+                      openPhoto(message.attachmentUrl, message.attachment_path)
+                    }
                   >
-                    <CachedImage
-                      source={{ uri: message.attachmentUrl }}
+                    <ChatPhoto
+                      liveUri={message.attachmentUrl}
+                      memoryUri={
+                        message.attachment_path
+                          ? photoFallbackUri(message.attachment_path)
+                          : null
+                      }
                       cacheKey={photoKey(message.attachment_path)}
                       style={styles.imageAttachment}
-                      resizeMode="cover"
                     />
                   </TouchableOpacity>
-                ) : fromCache && message.attachment_path ? (
-                  // Переписка из памяти (24.12.2026): живой ссылки ещё
-                  // нет, но фото уже лежит в памяти телефона по своему
-                  // ключу — показываем его сразу в той же рамке. Раньше
-                  // здесь стояла надпись «доступно при подключении», а
-                  // через миг её сменяло фото — пузырь прыгал и мигал.
-                  <CachedImage
-                    source={{ uri: photoFallbackUri(message.attachment_path) }}
-                    cacheKey={photoKey(message.attachment_path)}
-                    style={styles.imageAttachment}
-                    resizeMode="cover"
-                  />
                 ) : (
                   <Text
                     style={[
@@ -1241,7 +1243,7 @@ export default function ChatScreen() {
         ))
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groupedMessages, fromCache, lang, seenMessageId, lastOwnMessageId],
+    [groupedMessages, lang, seenMessageId, lastOwnMessageId],
   );
 
   if (!fontsLoaded) {

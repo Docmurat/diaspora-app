@@ -36,7 +36,7 @@ import {
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "25.12 — чат открывается без скачков";
+const CODE_MARK = "25.12 — фото в чате не мигают";
 
 // expo-updates берём осторожно: на сайте и в Expo Go он не работает.
 function getUpdates(): typeof import("expo-updates") | null {

@@ -26,6 +26,9 @@ type Props = {
   // картинка находится в памяти телефона даже без живой ссылки —
   // чат из памяти показывает фото сразу, без мигания (24.12.2026).
   cacheKey?: string;
+  // Мягкое проявление, мс. 0 — показать сразу (фото в чате).
+  transition?: number;
+  onError?: () => void;
 };
 
 const FIT = {
@@ -47,6 +50,8 @@ export default function CachedImage({
   style,
   resizeMode = "cover",
   cacheKey: ownKey,
+  transition = 150,
+  onError,
 }: Props) {
   let src: any = source;
   if (source && typeof source === "object" && "uri" in (source as any)) {
@@ -61,7 +66,8 @@ export default function CachedImage({
       style={style as any}
       contentFit={FIT[resizeMode]}
       cachePolicy="memory-disk"
-      transition={150}
+      transition={transition}
+      onError={onError}
     />
   );
 }
