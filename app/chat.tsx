@@ -66,6 +66,7 @@ import { subscribeToChanges } from "../services/liveService";
 import {
   ChatMessage,
   MESSAGES_PAGE,
+  getAttachmentUrl,
   getMessages,
   getOlderMessages,
   markChatAsRead,
@@ -417,6 +418,11 @@ export default function ChatScreen() {
   // Веха 70: запомнить диалог на телефоне (последние 50 сообщений).
   const otherProfileRef = useRef<OtherProfile | null>(null);
   const otherUnavailableRef = useRef(false);
+  const peerReadAtRef = useRef<string | null>(null);
+  const applyPeerRead = (readAt: string | null) => {
+    peerReadAtRef.current = readAt;
+    setPeerReadAt(readAt);
+  };
   const persistDialog = (list: ChatMessage[]) => {
     if (!chatIdRef.current || !otherUserId) return;
     saveDialogCache(otherUserId, {
@@ -424,6 +430,7 @@ export default function ChatScreen() {
       otherProfile: otherProfileRef.current,
       otherUnavailable: otherUnavailableRef.current,
       clearedAt: clearedAtRef.current,
+      peerReadAt: peerReadAtRef.current,
       messages: list,
     });
   };
@@ -547,6 +554,7 @@ export default function ChatScreen() {
         otherUnavailableRef.current = cached.otherUnavailable;
         setOtherProfile(cached.otherProfile);
         setOtherUnavailable(cached.otherUnavailable);
+        applyPeerRead(cached.peerReadAt ?? null);
         setMessages(cached.messages);
         hasMoreRef.current = false; // без сети глубже не листаем
         fromCacheRef.current = true;
@@ -641,22 +649,27 @@ export default function ChatScreen() {
         // Скорость (24.12.2026): отметку «Очистить чат» и последние
         // сообщения берём ОДНОВРЕМЕННО; сообщения до отметки отсекаем
         // здесь, на телефоне (результат тот же, что фильтр на сервере).
-        const [clearedAt, rawMessages] = await Promise.all([
+        // 25.12.2026: тем же запросом узнаём, когда собеседник последний раз
+        // открывал чат, — «Прочитано» появляется сразу вместе с перепиской.
+        const [participants, rawMessages] = await Promise.all([
           (async () => {
             try {
-              const { data: myRow } = await supabase
+              const { data: rows } = await supabase
                 .from("chat_participants")
-                .select("cleared_at")
-                .eq("chat_id", directChatId)
-                .eq("user_id", user.id)
-                .maybeSingle();
-              return ((myRow as any)?.cleared_at as string | null) || null;
+                .select("user_id, cleared_at, last_read_at")
+                .eq("chat_id", directChatId);
+              return (rows as any[] | null) || [];
             } catch {
-              return null;
+              return [];
             }
           })(),
           getMessages(directChatId, null),
         ]);
+        const clearedAt: string | null =
+          participants.find((row) => row.user_id === user.id)?.cleared_at ||
+          null;
+        const peerRow = participants.find((row) => row.user_id === otherUserId);
+        if (peerRow) applyPeerRead(peerRow.last_read_at || null);
         clearedAtRef.current = clearedAt;
         const clearedMs = clearedAt ? new Date(clearedAt).getTime() : 0;
         const initialMessages = clearedMs
@@ -686,7 +699,8 @@ export default function ChatScreen() {
         markChatAsRead(directChatId)
           .then(() => muteThisChatNotifications())
           .catch(() => {});
-        refreshPeerRead();
+        // Отметку «прочитано» уже получили; не вышло — спросим ещё раз.
+        if (!peerRow) refreshPeerRead();
 
         if (unsubscribeRef.current) {
           unsubscribeRef.current();
@@ -809,7 +823,15 @@ export default function ChatScreen() {
         .eq("chat_id", id)
         .eq("user_id", otherUserId)
         .maybeSingle();
-      setPeerReadAt(((data as any)?.last_read_at as string | null) || null);
+      const readAt = ((data as any)?.last_read_at as string | null) || null;
+      if (readAt !== peerReadAtRef.current) {
+        applyPeerRead(readAt);
+        // Запоминаем на телефоне — при следующем открытии будет сразу.
+        setMessages((prev) => {
+          persistDialog(prev);
+          return prev;
+        });
+      }
     } catch {
       // не вышло — покажем в следующий раз
     }
@@ -830,6 +852,16 @@ export default function ChatScreen() {
     }
     return "";
   }, [messages, peerReadAt]);
+
+  // Место под «Прочитано» держим под последним своим сообщением ВСЕГДА:
+  // когда собеседник прочитает, слово появится, а лента не сдвинется.
+  const lastOwnMessageId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.sender_id === myUserIdRef.current) return m.is_deleted ? "" : m.id;
+    }
+    return "";
+  }, [messages]);
 
   // Пока последнее своё ещё не прочитано — проверяем раз в 15 секунд,
   // чтобы «Прочитано» появилось, не выходя из чата.
@@ -1027,21 +1059,28 @@ export default function ChatScreen() {
   // 23.12: фото — на весь экран внутри приложения, документ — во
   // встроенном браузере поверх приложения (lib/openDocument.ts).
   const [viewerUri, setViewerUri] = useState<string | null>(null);
-  const openAttachment = (url?: string | null) => {
-    openDocument(url);
+  const openAttachment = async (
+    url?: string | null,
+    path?: string | null,
+  ) => {
+    // Переписка из памяти телефона: ссылки ещё нет — получаем по нажатию.
+    const ready = url || (path ? await getAttachmentUrl(path) : null);
+    if (ready) {
+      openDocument(ready);
+      return;
+    }
+    setAttachError(offlineFileText);
+    setTimeout(
+      () => setAttachError((cur) => (cur === offlineFileText ? "" : cur)),
+      3000,
+    );
   };
 
-  // Вложение в переписке из памяти (без сети): ссылки нет — честно
-  // говорим, что оно откроется при подключении (а не «удалено»).
+  // Нажали на документ без сети — честно говорим, что он откроется при
+  // подключении (а не «удалён»).
   // ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
-  const offlineAttachText = (kind: "photo" | "file") =>
-    lang === "en"
-      ? kind === "photo"
-        ? "📷 Photo — available when online"
-        : "Available when online"
-      : kind === "photo"
-        ? "📷 Фото — доступно при подключении"
-        : "Доступно при подключении";
+  const offlineFileText =
+    lang === "en" ? "Available when online" : "Доступно при подключении";
 
   // Плавность (24.12.2026): пузыри переписки пересобираются ТОЛЬКО когда
   // меняются сами сообщения — а не на каждую букву в поле ввода.
@@ -1113,9 +1152,7 @@ export default function ChatScreen() {
                       styles.deletedText,
                     ]}
                   >
-                    {fromCache
-                      ? offlineAttachText("photo")
-                      : t("chat.attach.photoGone")}
+                    {t("chat.attach.photoGone")}
                   </Text>
                 )
               ) : message.attachment_type === "file" ? (
@@ -1123,8 +1160,13 @@ export default function ChatScreen() {
                 <TouchableOpacity
                   style={styles.fileRow}
                   activeOpacity={0.8}
-                  disabled={!message.attachmentUrl}
-                  onPress={() => openAttachment(message.attachmentUrl)}
+                  disabled={!message.attachmentUrl && !message.attachment_path}
+                  onPress={() =>
+                    openAttachment(
+                      message.attachmentUrl,
+                      message.attachment_path,
+                    )
+                  }
                 >
                   <View
                     style={[
@@ -1155,16 +1197,17 @@ export default function ChatScreen() {
                         message.mine && styles.fileMetaMine,
                       ]}
                     >
-                      {message.attachmentUrl
+                      {/* Файл есть — вес и «скачать» сразу, даже пока
+                          ссылка ещё не пришла (иначе строка менялась на
+                          глазах и пузырь прыгал). */}
+                      {message.attachmentUrl || message.attachment_path
                         ? [
                             formatSize(message.attachment_size),
                             t("chat.attach.download"),
                           ]
                             .filter(Boolean)
                             .join(" · ")
-                        : fromCache
-                          ? offlineAttachText("file")
-                          : t("chat.attach.fileGone")}
+                        : t("chat.attach.fileGone")}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -1189,14 +1232,16 @@ export default function ChatScreen() {
               </Text>
             </View>
           </View>
-          {message.id === seenMessageId && (
-            <Text style={styles.seenLabel}>{t("chat.seen")}</Text>
+          {message.id === lastOwnMessageId && (
+            <Text style={styles.seenLabel}>
+              {message.id === seenMessageId ? t("chat.seen") : " "}
+            </Text>
           )}
           </Fragment>
         ))
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groupedMessages, fromCache, lang, seenMessageId],
+    [groupedMessages, fromCache, lang, seenMessageId, lastOwnMessageId],
   );
 
   if (!fontsLoaded) {

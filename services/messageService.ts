@@ -114,6 +114,23 @@ async function attachSignedUrls(messages: ChatMessage[]): Promise<void> {
   }
 }
 
+// Ссылка на один файл — когда нажали на документ в переписке из памяти
+// телефона, а свежая ещё не загрузилась. null — сети нет или файла нет.
+export async function getAttachmentUrl(path: string): Promise<string | null> {
+  const cached = signedUrlCache.get(path);
+  if (cached && Date.now() - cached.at <= SIGNED_REUSE_MS) return cached.url;
+  try {
+    const { data } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(path, SIGNED_TTL_SEC);
+    if (!data?.signedUrl) return null;
+    signedUrlCache.set(path, { url: data.signedUrl, at: Date.now() });
+    return data.signedUrl;
+  } catch {
+    return null;
+  }
+}
+
 export async function getMessages(
   chatId: string,
   // «Очистить чат»: сообщения не позднее этой отметки не показываем
