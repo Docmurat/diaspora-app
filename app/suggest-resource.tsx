@@ -42,6 +42,8 @@ import {
   suggestResource,
 } from "../services/resourcesService";
 import PrimaryButton from "../components/PrimaryButton";
+import { FilesPicker } from "../components/ModerationFiles";
+import type { PickedFile } from "../services/moderationFiles";
 
 const glassInputProps = {
   radius: 16,
@@ -61,6 +63,7 @@ export default function SuggestResourceScreen() {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [comment, setComment] = useState("");
+  const [files, setFiles] = useState<PickedFile[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -106,7 +109,7 @@ export default function SuggestResourceScreen() {
       setSending(true);
       setError("");
 
-      await suggestResource({ title, url, comment });
+      await suggestResource({ title, url, comment, files });
 
       setSuccess(true);
     } catch (e) {
@@ -256,6 +259,9 @@ export default function SuggestResourceScreen() {
             maxLength={1000}
           />
         </Glass>
+
+        {/* Логотип, афиша, документ — по желанию (Веха 83). */}
+        <FilesPicker files={files} onChange={setFiles} disabled={sending} />
 
         <Text style={styles.requiredHint}>{t("register.requiredHint")}</Text>
 

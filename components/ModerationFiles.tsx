@@ -1,0 +1,279 @@
+// Вложения обращений (Веха 83): выбор файлов перед отправкой
+// (FilesPicker) и показ в переписке (FilesList) — фото квадратами с
+// просмотром и «Скачать», документы строкой.
+
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+import { openDocument } from "../lib/openDocument";
+import { t, useLanguage } from "../services/i18nService";
+import {
+  MAX_FILES,
+  ModerationFile,
+  pickDocuments,
+  PickedFile,
+  pickImages,
+  signModerationFile,
+} from "../services/moderationFiles";
+import CachedImage from "./CachedImage";
+import PhotoViewer from "./PhotoViewer";
+
+export function FilesPicker({
+  files,
+  onChange,
+  disabled,
+}: {
+  files: PickedFile[];
+  onChange: (files: PickedFile[]) => void;
+  disabled?: boolean;
+}) {
+  useLanguage();
+  const [failed, setFailed] = useState(false);
+  const left = MAX_FILES - files.length;
+
+  const add = async (pick: (limit: number) => Promise<PickedFile[]>) => {
+    setFailed(false);
+    try {
+      const picked = await pick(left);
+      if (picked.length > 0) onChange([...files, ...picked].slice(0, MAX_FILES));
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <View style={styles.picker}>
+      {files.length > 0 && (
+        <View style={styles.grid}>
+          {files.map((file) => (
+            <View key={file.key} style={styles.picked}>
+              {file.type === "image" ? (
+                <Image source={{ uri: file.uri }} style={styles.photo} />
+              ) : (
+                <View style={[styles.photo, styles.pickedDoc]}>
+                  <Ionicons
+                    name="document-text-outline"
+                    size={22}
+                    color="#3F6B5B"
+                  />
+                  <Text style={styles.pickedName} numberOfLines={2}>
+                    {file.name}
+                  </Text>
+                </View>
+              )}
+              <TouchableOpacity
+                hitSlop={8}
+                disabled={disabled}
+                onPress={() =>
+                  onChange(files.filter((item) => item.key !== file.key))
+                }
+                style={styles.remove}
+              >
+                <Ionicons name="close" size={14} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {left > 0 && (
+        <View style={styles.buttons}>
+          <TouchableOpacity
+            style={styles.button}
+            activeOpacity={0.75}
+            disabled={disabled}
+            onPress={() => add(pickImages)}
+          >
+            <Ionicons name="image-outline" size={17} color="#3F6B5B" />
+            <Text style={styles.buttonText}>{t("chat.attach.photo")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
+            activeOpacity={0.75}
+            disabled={disabled}
+            onPress={() => add(pickDocuments)}
+          >
+            <Ionicons name="attach-outline" size={18} color="#3F6B5B" />
+            <Text style={styles.buttonText}>{t("chat.attach.doc")}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {failed && <Text style={styles.error}>{t("chat.error.pickFile")}</Text>}
+    </View>
+  );
+}
+
+function formatSize(bytes?: number | null): string {
+  if (!bytes) return "";
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} ${t("chat.unit.kb")}`
+    : `${(bytes / 1024 / 1024).toFixed(1)} ${t("chat.unit.mb")}`;
+}
+
+export function FilesList({ files }: { files?: ModerationFile[] | null }) {
+  useLanguage();
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [viewerAt, setViewerAt] = useState<number | null>(null);
+  const list = Array.isArray(files) ? files : [];
+  const photos = list.filter((file) => file.type === "image");
+  const paths = photos.map((file) => file.path).join("|");
+
+  useEffect(() => {
+    let alive = true;
+    if (!paths) return;
+    Promise.all(
+      paths.split("|").map(async (path) => [path, await signModerationFile(path)]),
+    ).then((pairs) => {
+      if (alive) {
+        setUrls(Object.fromEntries(pairs.filter(([, url]) => !!url)) as any);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [paths]);
+
+  if (list.length === 0) return null;
+  const ready = photos.filter((file) => urls[file.path]);
+
+  return (
+    <View style={styles.list}>
+      {photos.length > 0 && (
+        <View style={styles.grid}>
+          {photos.map((file) => (
+            <TouchableOpacity
+              key={file.path}
+              activeOpacity={0.85}
+              disabled={!urls[file.path]}
+              onPress={() => setViewerAt(ready.indexOf(file))}
+            >
+              {urls[file.path] ? (
+                <CachedImage
+                  source={{ uri: urls[file.path] }}
+                  style={styles.photo}
+                />
+              ) : (
+                <View style={styles.photo} />
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {list
+        .filter((file) => file.type !== "image")
+        .map((file) => (
+          <TouchableOpacity
+            key={file.path}
+            style={styles.doc}
+            activeOpacity={0.75}
+            onPress={async () => openDocument(await signModerationFile(file.path))}
+          >
+            <Ionicons name="document-text-outline" size={18} color="#3F6B5B" />
+            <Text style={styles.docName} numberOfLines={1}>
+              {file.name}
+            </Text>
+            <Text style={styles.docSize}>{formatSize(file.size)}</Text>
+            <Ionicons name="download-outline" size={16} color="#69B78D" />
+          </TouchableOpacity>
+        ))}
+
+      {viewerAt !== null && (
+        <PhotoViewer
+          photos={ready.map((file) => ({
+            uri: urls[file.path],
+            name: file.name,
+          }))}
+          startIndex={viewerAt}
+          onClose={() => setViewerAt(null)}
+        />
+      )}
+    </View>
+  );
+}
+
+const pointer =
+  Platform.OS === "web" ? ({ cursor: "pointer" } as any) : ({} as any);
+
+const styles = StyleSheet.create({
+  picker: { marginTop: 8, marginBottom: 12 },
+  list: { marginTop: 8, gap: 8 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+
+  photo: {
+    width: 84,
+    height: 84,
+    borderRadius: 12,
+    backgroundColor: "#EAF4EE",
+  },
+
+  picked: { marginBottom: 4 },
+
+  pickedDoc: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 6,
+  },
+
+  pickedName: {
+    fontSize: 10.5,
+    lineHeight: 13,
+    color: "#4E7364",
+    textAlign: "center",
+    marginTop: 4,
+  },
+
+  remove: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(47,74,60,0.7)",
+    ...pointer,
+  },
+
+  buttons: { flexDirection: "row", gap: 8, marginTop: 6 },
+
+  button: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 13,
+    borderRadius: 12,
+    backgroundColor: "rgba(105,183,141,0.13)",
+    ...pointer,
+  },
+
+  buttonText: { fontSize: 13.5, fontWeight: "600", color: "#3F6B5B" },
+  error: { fontSize: 12.5, color: "#C05B4D", marginTop: 8 },
+
+  doc: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 11,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 0.75,
+    borderColor: "rgba(93,140,120,0.28)",
+    ...pointer,
+  },
+
+  docName: { flex: 1, minWidth: 0, fontSize: 13.5, color: "#2F4A3C" },
+  docSize: { fontSize: 11.5, color: "#8FA79A" },
+});

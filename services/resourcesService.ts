@@ -20,6 +20,7 @@ import { supabase } from "../lib/supabase";
 import { sendAppealMessage } from "./moderationService";
 import { getMyProfile } from "./profileService";
 import { getSessionUser } from "../lib/authFast";
+import type { PickedFile } from "./moderationFiles";
 
 export type ResourceItem = {
   id: string;
@@ -322,6 +323,7 @@ export async function suggestResource(input: {
   title: string;
   url: string;
   comment: string;
+  files?: PickedFile[];
 }): Promise<void> {
   const title = input.title.trim();
   const comment = input.comment.trim();
@@ -340,5 +342,5 @@ export async function suggestResource(input: {
   if (url) lines.push(`Ссылка: ${url}`);
   if (comment) lines.push("", comment);
 
-  await sendAppealMessage(me.id, lines.join("\n"));
+  await sendAppealMessage(me.id, lines.join("\n"), input.files);
 }

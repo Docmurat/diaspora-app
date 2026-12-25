@@ -41,6 +41,8 @@ import {
 import { formatBirthDateInput } from "../store/user";
 import { normalizeUrl } from "../services/resourcesService";
 import PrimaryButton from "../components/PrimaryButton";
+import { FilesPicker } from "../components/ModerationFiles";
+import type { PickedFile } from "../services/moderationFiles";
 
 const glassInputProps = {
   radius: 16,
@@ -64,6 +66,7 @@ export default function SuggestEventScreen() {
   const [place, setPlace] = useState("");
   const [url, setUrl] = useState("");
   const [comment, setComment] = useState("");
+  const [files, setFiles] = useState<PickedFile[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -127,6 +130,7 @@ export default function SuggestEventScreen() {
         place,
         url,
         comment,
+        files,
       });
 
       setSuccess(true);
@@ -335,6 +339,9 @@ export default function SuggestEventScreen() {
             maxLength={1000}
           />
         </Glass>
+
+        {/* Логотип, афиша, документ — по желанию (Веха 83). */}
+        <FilesPicker files={files} onChange={setFiles} disabled={sending} />
 
         <Text style={styles.requiredHint}>{t("register.requiredHint")}</Text>
 

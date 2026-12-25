@@ -4,6 +4,7 @@
 
 import { Alert, Linking, StyleProp, StyleSheet, Text, TextStyle } from "react-native";
 
+import { copyText } from "../lib/copyText";
 import { splitLinks } from "../lib/links";
 import { t } from "../services/i18nService";
 
@@ -32,6 +33,8 @@ export default function LinkedText({ text, style, linkStyle }: Props) {
             key={i}
             style={[styles.link, linkStyle]}
             onPress={() => openLink(part.url as string)}
+            // Долгое нажатие на ссылку копирует только её.
+            onLongPress={() => copyText(part.text)}
           >
             {part.text}
           </Text>

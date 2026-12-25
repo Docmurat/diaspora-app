@@ -21,6 +21,7 @@ import { sendAppealMessage } from "./moderationService";
 import { getMyProfile } from "./profileService";
 import { normalizeUrl } from "./resourcesService";
 import { getSessionUser } from "../lib/authFast";
+import type { PickedFile } from "./moderationFiles";
 
 export type EventItem = {
   id: string;
@@ -344,6 +345,7 @@ export async function suggestEvent(input: {
   place: string;
   url: string;
   comment: string;
+  files?: PickedFile[];
 }): Promise<void> {
   const title = input.title.trim();
   const city = input.city.trim();
@@ -369,5 +371,5 @@ export async function suggestEvent(input: {
   if (url) lines.push(`Ссылка: ${url}`);
   lines.push("", comment);
 
-  await sendAppealMessage(me.id, lines.join("\n"));
+  await sendAppealMessage(me.id, lines.join("\n"), input.files);
 }

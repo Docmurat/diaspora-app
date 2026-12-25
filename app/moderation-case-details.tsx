@@ -18,12 +18,17 @@ import {
   StyleSheet,
   Text,
   Platform,
+  Pressable,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "../lib/supabase";
 import { formatPhone } from "../services/contactsService";
+import LinkedText from "../components/LinkedText";
+import { FilesList } from "../components/ModerationFiles";
+import { copyText } from "../lib/copyText";
+import type { ModerationFile } from "../services/moderationFiles";
 
 type CaseKind =
   | "registration"
@@ -34,6 +39,7 @@ type CaseKind =
   | "blocked";
 
 type MessageItem = {
+  attachments?: ModerationFile[] | null;
   id: string;
   author_role: "user" | "moderator" | "system";
   message: string;
@@ -679,7 +685,12 @@ export default function ModerationCaseDetailsScreen() {
             <Text style={styles.sectionTitle}>ИСТОРИЯ ПЕРЕПИСКИ</Text>
 
             {messages.map((msg) => (
-              <View key={msg.id} style={styles.messageItem}>
+              <Pressable
+                key={msg.id}
+                style={styles.messageItem}
+                delayLongPress={300}
+                onLongPress={() => copyText(msg.message)}
+              >
                 <Text style={styles.messageMeta}>
                   {msg.author_role === "user"
                     ? "Участник"
@@ -688,8 +699,9 @@ export default function ModerationCaseDetailsScreen() {
                       : "Система"}
                   {msg.created_at ? ` • ${formatDateTime(msg.created_at)}` : ""}
                 </Text>
-                <Text style={styles.messageText}>{msg.message}</Text>
-              </View>
+                <LinkedText text={msg.message} style={styles.messageText} />
+                <FilesList files={msg.attachments} />
+              </Pressable>
             ))}
           </View>
         )}

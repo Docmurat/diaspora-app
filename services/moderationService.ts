@@ -1,6 +1,11 @@
 import { supabase } from "../lib/supabase";
 import { createNotification } from "./notificationService";
 import { getMyProfile } from "./profileService";
+import {
+  filesCaption,
+  PickedFile,
+  uploadModerationFiles,
+} from "./moderationFiles";
 
 async function checkAccess() {
   const me = await getMyProfile();
@@ -898,11 +903,16 @@ export async function closeAppeal(appealId: string, comment?: string) {
   }
 }
 
-export async function replyToAppeal(appealId: string, message: string) {
+export async function replyToAppeal(
+  appealId: string,
+  message: string,
+  files: PickedFile[] = [],
+) {
   const me = await checkAccess();
-  const text = message.trim();
+  const text = message.trim() || (files.length > 0 ? filesCaption(files) : "");
 
   if (!text) throw new Error("Введите текст ответа");
+  const attachments = await uploadModerationFiles(files);
 
   const { error } = await supabase.from("moderation_messages").insert({
     request_type: "appeal",
@@ -910,6 +920,7 @@ export async function replyToAppeal(appealId: string, message: string) {
     author_user_id: me.id,
     author_role: "moderator",
     message: text,
+    ...(attachments ? { attachments } : {}),
     read_by_user: false,
     read_by_moderator: true,
   });
@@ -948,10 +959,16 @@ export async function getAppealMessages(
 // Доступ модератора НЕ требуется: пишет обычный человек.
 // Если у него уже есть открытое обращение — сообщение добавляется
 // в него, чтобы переписка не рассыпалась на несколько карточек.
-export async function sendAppealMessage(userId: string, message: string) {
-  const text = message.trim();
+export async function sendAppealMessage(
+  userId: string,
+  message: string,
+  files: PickedFile[] = [],
+) {
+  const text = message.trim() || (files.length > 0 ? filesCaption(files) : "");
 
   if (!text) throw new Error("Введите текст сообщения");
+  // Файлы — до создания обращения: не загрузились — пустой карточки не будет.
+  const attachments = await uploadModerationFiles(files);
 
   const { data: existing, error: findError } = await supabase
     .from("appeals")
@@ -985,6 +1002,7 @@ export async function sendAppealMessage(userId: string, message: string) {
       author_user_id: userId,
       author_role: "user",
       message: text,
+      ...(attachments ? { attachments } : {}),
       read_by_user: true,
       read_by_moderator: false,
     });

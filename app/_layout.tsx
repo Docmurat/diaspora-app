@@ -6,6 +6,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import "react-native-reanimated";
 
 import AccountGuard from "../components/AccountGuard";
+import CopyToast from "../components/CopyToast";
 import OfflineBanner from "../components/OfflineBanner";
 import PushBridge from "../components/PushBridge";
 
@@ -104,6 +105,7 @@ export default function RootLayout() {
         </AppFrame>
         {/* Веха 70: плашка «Нет соединения» поверх всех экранов */}
         <OfflineBanner />
+        <CopyToast />
         <StatusBar style="dark" />
       </ThemeProvider>
     </KeyboardProvider>

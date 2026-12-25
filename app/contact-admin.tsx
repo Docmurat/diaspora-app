@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -28,6 +29,10 @@ import { getMyProfile } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
+import LinkedText from "../components/LinkedText";
+import { FilesList, FilesPicker } from "../components/ModerationFiles";
+import { copyText } from "../lib/copyText";
+import type { PickedFile } from "../services/moderationFiles";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -47,6 +52,7 @@ export default function ContactAdminScreen() {
   const [profile, setProfile] = useState<any>(null);
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [files, setFiles] = useState<PickedFile[]>([]);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -192,9 +198,8 @@ export default function ContactAdminScreen() {
 
   // В режиме переписки телефон уже был отправлен с первым сообщением —
   // второй раз его не требуем.
-  const formValid = hasOpenThread
-    ? !!message.trim()
-    : !!phone.trim() && !!message.trim();
+  const hasContent = !!message.trim() || files.length > 0;
+  const formValid = hasOpenThread ? hasContent : !!phone.trim() && hasContent;
 
   const handleSend = async () => {
     if (!formValid) {
@@ -255,8 +260,9 @@ export default function ContactAdminScreen() {
       if (hasOpenThread) {
         // Продолжение открытой переписки: телефон не дублируем,
         // сообщение доклеится в ту же карточку.
-        await sendAppealMessage(profile.id, message.trim());
+        await sendAppealMessage(profile.id, message.trim(), files);
         setMessage("");
+        setFiles([]);
         await loadThread();
         return;
       }
@@ -265,9 +271,12 @@ export default function ContactAdminScreen() {
         `Телефон для связи: ${phone.trim()}`,
         "",
         message.trim(),
-      ].join("\n");
+      ]
+        .join("\n")
+        .trim();
 
-      await sendAppealMessage(profile.id, finalMessage);
+      await sendAppealMessage(profile.id, finalMessage, files);
+      setFiles([]);
 
       setSuccess(true);
       setMessage("");
@@ -406,7 +415,9 @@ export default function ContactAdminScreen() {
                       isMine ? styles.bubbleRowMine : styles.bubbleRowTheirs,
                     ]}
                   >
-                    <View
+                    <Pressable
+                      delayLongPress={300}
+                      onLongPress={() => copyText(msg.message)}
                       style={[
                         styles.bubble,
                         isMine ? styles.bubbleMine : styles.bubbleTheirs,
@@ -417,8 +428,9 @@ export default function ContactAdminScreen() {
                         {"  ·  "}
                         {formatMessageDate(msg.created_at)}
                       </Text>
-                      <Text style={styles.bubbleText}>{msg.message}</Text>
-                    </View>
+                      <LinkedText text={msg.message} style={styles.bubbleText} />
+                      <FilesList files={msg.attachments} />
+                    </Pressable>
                   </View>
                 );
               })}
@@ -463,6 +475,12 @@ export default function ContactAdminScreen() {
               textAlignVertical="top"
             />
           </Glass>
+
+          {/* Вложения идут в обращения; у новичка в очереди сообщение
+              уходит в заявку — там их пока нет. */}
+          {!isPendingApplicant && (
+            <FilesPicker files={files} onChange={setFiles} disabled={sending} />
+          )}
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 

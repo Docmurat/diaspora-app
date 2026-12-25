@@ -12,6 +12,7 @@ import {
   Image,
   Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -51,6 +52,10 @@ import {
 } from "../services/moderationService";
 import { SENSITIVE_CATEGORIES } from "../services/helpService";
 import { getCurrentProfile } from "../services/sessionService";
+import LinkedText from "../components/LinkedText";
+import { FilesList, FilesPicker } from "../components/ModerationFiles";
+import { copyText } from "../lib/copyText";
+import type { PickedFile } from "../services/moderationFiles";
 
 type QueueTab = "new" | "in_progress" | "needs_revision" | "done";
 type OwnershipFilter = "all" | "mine";
@@ -135,6 +140,27 @@ const KIND_CHIP: Record<string, { box: object; text: object }> = {
   },
 };
 
+// О чём обращение — по первому сообщению: предложения и запросы
+// отправляются готовым текстом, их видно сразу на ярлыке.
+function appealTopic(messages?: any[]): string {
+  const first = String(messages?.[0]?.message || "");
+  if (first.startsWith("Предложение ресурса")) return "Предложение ресурса";
+  if (first.startsWith("Предложение мероприятия")) return "Предложение в Афишу";
+  return "Обращение";
+}
+
+// Строка-суть для свёрнутой карточки: «Название: …» у предложений,
+// иначе — начало сообщения без служебной строки с телефоном.
+function appealPreview(messages?: any[]): string {
+  const lines = String(messages?.[0]?.message || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const named = lines.find((line) => line.startsWith("Название:"));
+  if (named) return named.replace("Название:", "").trim();
+  return lines.find((line) => !line.startsWith("Телефон для связи")) || "";
+}
+
 // Виды заявок для фильтра во вкладке «Новое»
 const NEW_KINDS = [
   { key: "all", label: "Все" },
@@ -190,6 +216,9 @@ export default function ModerationScreen() {
     {},
   );
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replyFiles, setReplyFiles] = useState<Record<string, PickedFile[]>>(
+    {},
+  );
   const [sendingReplyId, setSendingReplyId] = useState<string | null>(null);
   const [closingAppealId, setClosingAppealId] = useState<string | null>(null);
 
@@ -713,6 +742,17 @@ export default function ModerationScreen() {
     });
   };
 
+  // «26.12.2026, 01:40»
+  const formatDateTime = (dateString?: string | null) => {
+    const date = dateString ? new Date(dateString) : null;
+    if (!date || Number.isNaN(date.getTime())) return "—";
+    const time = date.toLocaleTimeString("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `${formatShortDate(dateString)}, ${time}`;
+  };
+
   const formatDuration = (dateString?: string | null) => {
     if (!dateString) return null;
 
@@ -992,11 +1032,14 @@ export default function ModerationScreen() {
   const handleSendAppealReply = async (appealId: string) => {
     const text = (replyDrafts[appealId] || "").trim();
 
-    if (!text || sendingReplyId) return;
+    const files = replyFiles[appealId] || [];
+
+    if ((!text && files.length === 0) || sendingReplyId) return;
 
     try {
       setSendingReplyId(appealId);
-      await replyToAppeal(appealId, text);
+      await replyToAppeal(appealId, text, files);
+      setReplyFiles((prev) => ({ ...prev, [appealId]: [] }));
       setReplyDrafts((prev) => ({ ...prev, [appealId]: "" }));
       await loadData(true);
     } catch (e) {
@@ -1263,7 +1306,12 @@ export default function ModerationScreen() {
         <Text style={styles.messageLabel}>Диалог</Text>
 
         {latestMessages.map((msg) => (
-          <View key={msg.id} style={styles.messageItem}>
+          <Pressable
+            key={msg.id}
+            style={styles.messageItem}
+            delayLongPress={300}
+            onLongPress={() => copyText(msg.message)}
+          >
             <Text style={styles.messageMeta}>
               {msg.author_role === "user"
                 ? "Пользователь"
@@ -1274,7 +1322,7 @@ export default function ModerationScreen() {
             <Text style={styles.messageText} numberOfLines={4}>
               {msg.message}
             </Text>
-          </View>
+          </Pressable>
         ))}
       </View>
     );
@@ -1289,14 +1337,22 @@ export default function ModerationScreen() {
         <Text style={styles.messageLabel}>Переписка</Text>
 
         {messages.map((msg) => (
-          <View key={msg.id} style={styles.messageItem}>
+          // Долгое нажатие копирует сообщение целиком, на ссылке —
+          // только ссылку (26.12.2026).
+          <Pressable
+            key={msg.id}
+            style={styles.messageItem}
+            delayLongPress={300}
+            onLongPress={() => copyText(msg.message)}
+          >
             <Text style={styles.messageMeta}>
               {msg.author_role === "user" ? "Участник" : "Модератор"}
               {"  •  "}
               {formatShortDate(msg.created_at)}
             </Text>
-            <Text style={styles.messageText}>{msg.message}</Text>
-          </View>
+            <LinkedText text={msg.message} style={styles.messageText} />
+            <FilesList files={msg.attachments} />
+          </Pressable>
         ))}
       </View>
     );
@@ -1335,7 +1391,7 @@ export default function ModerationScreen() {
         assignedTo: request.assigned_to,
         assignedName: request.assigned_name,
         takenAt: request.taken_at,
-        badge: "Заявка",
+        badge: "Запрос инвайта",
         title: request.full_name || "Без имени",
         subtitle: request.phone || request.telegram || undefined,
         raw: request,
@@ -1389,7 +1445,7 @@ export default function ModerationScreen() {
         assignedTo: appeal.assigned_to,
         assignedName: appeal.assigned_name,
         takenAt: appeal.taken_at,
-        badge: "Обращение",
+        badge: appealTopic(appealMessages[String(appeal.id)]),
         title: authorName,
         subtitle: appeal.author?.email || undefined,
         raw: appeal,
@@ -1446,7 +1502,7 @@ export default function ModerationScreen() {
         kind: "invite_request",
         queue: "done",
         createdAt: request.created_at,
-        badge: "Заявка",
+        badge: "Запрос инвайта",
         title: request.full_name || "Без имени",
         subtitle: request.review_note || undefined,
         raw: {
@@ -1539,7 +1595,7 @@ export default function ModerationScreen() {
         kind: "appeal",
         queue: "done",
         createdAt: appeal.created_at,
-        badge: "Обращение",
+        badge: appealTopic(appealMessages[String(appeal.id)]),
         title: authorName,
         subtitle: appeal.review_note || undefined,
         raw: {
@@ -1573,6 +1629,7 @@ export default function ModerationScreen() {
     completedInviteRequests,
     completedNameRequests,
     completedComplaints,
+    appealMessages,
   ]);
 
   // Кому что видно: основатель видит все заявки и может переключаться
@@ -1722,6 +1779,10 @@ export default function ModerationScreen() {
         archiveItem.completedAt,
       );
       const isExpanded = !!expandedCards[item.id];
+      const preview =
+        item.kind === "appeal"
+          ? appealPreview(appealMessages[String(archiveItem.entityId)])
+          : archiveItem.subtitle || "";
 
       return (
         <View
@@ -1736,17 +1797,37 @@ export default function ModerationScreen() {
             <View style={styles.cardHeader}>
               <View style={styles.cardHeaderMain}>
                 <Text style={styles.name}>{archiveItem.title}</Text>
-                <Text style={styles.cardCollapsedHint}>
-                  {formatShortDate(archiveItem.completedAt)}
+                {!!preview && (
+                  <Text style={styles.donePreview} numberOfLines={1}>
+                    {preview}
+                  </Text>
+                )}
+              </View>
+              <Ionicons
+                name={isExpanded ? "chevron-up" : "chevron-down"}
+                size={18}
+                color="#A8BDB1"
+              />
+            </View>
+
+            {/* Вид заявки, итог и дата — видны без раскрытия. */}
+            <View style={styles.doneChips}>
+              <View style={[styles.statusChip, KIND_CHIP[item.kind]?.box]}>
+                <Text
+                  style={[styles.statusChipText, KIND_CHIP[item.kind]?.text]}
+                >
+                  {item.badge}
                 </Text>
               </View>
-
-              <View style={[styles.archiveChip, statusStyle.container]}>
+              <View style={[styles.doneChip, statusStyle.container]}>
                 <Text style={[styles.archiveChipText, statusStyle.text]}>
                   {archiveItem.statusLabel}
                 </Text>
               </View>
             </View>
+            <Text style={styles.doneDate}>
+              Завершено {formatDateTime(archiveItem.completedAt)}
+            </Text>
           </TouchableOpacity>
 
           {isExpanded && (
@@ -1755,7 +1836,9 @@ export default function ModerationScreen() {
                 <Text style={styles.mutedText}>{archiveItem.subtitle}</Text>
               )}
 
-              <Text style={styles.text}>Тип: {item.badge}</Text>
+              <Text style={styles.text}>
+                Поступило: {formatDateTime(archiveItem.createdAt)}
+              </Text>
 
               {!!archiveItem.moderatorName && (
                 <Text style={styles.text}>
@@ -1860,8 +1943,16 @@ export default function ModerationScreen() {
               ) : (
                 <Text style={styles.name}>{item.title}</Text>
               )}
-              <Text style={styles.cardCollapsedHint}>
-                Нажмите, чтобы раскрыть
+              <Text style={styles.cardCollapsedHint} numberOfLines={2}>
+                {[
+                  item.kind === "appeal"
+                    ? appealPreview(appealMessages[String(item.raw.id)])
+                    : "",
+                  formatDateTime(item.createdAt),
+                ]
+                  .filter(Boolean)
+                  .reverse()
+                  .join(" · ")}
               </Text>
             </View>
             <View style={[styles.statusChip, KIND_CHIP[item.kind]?.box]}>
@@ -1985,7 +2076,12 @@ export default function ModerationScreen() {
                     {!!request.about && (
                       <>
                         <Text style={styles.reasonLabel}>О себе</Text>
-                        <Text style={styles.text}>{request.about}</Text>
+                        <Text
+                      style={styles.text}
+                      onLongPress={() => copyText(request.about)}
+                    >
+                      {request.about}
+                    </Text>
                       </>
                     )}
 
@@ -2043,7 +2139,12 @@ export default function ModerationScreen() {
                     </Text>
 
                     <Text style={styles.reasonLabel}>Причина</Text>
-                    <Text style={styles.text}>{request.reason}</Text>
+                    <Text
+                      style={styles.text}
+                      onLongPress={() => copyText(request.reason)}
+                    >
+                      {request.reason}
+                    </Text>
 
                     <View style={styles.assignmentBlock}>
                       {!request.assigned_to ? (
@@ -2146,7 +2247,12 @@ export default function ModerationScreen() {
                     )}
 
                     <Text style={styles.reasonLabel}>Причина</Text>
-                    <Text style={styles.text}>{complaint.reason}</Text>
+                    <Text
+                      style={styles.text}
+                      onLongPress={() => copyText(complaint.reason)}
+                    >
+                      {complaint.reason}
+                    </Text>
 
                     <View style={styles.assignmentBlock}>
                       {!complaint.assigned_to ? (
@@ -2191,7 +2297,8 @@ export default function ModerationScreen() {
                 const appeal = item.raw;
                 const draft = replyDrafts[appeal.id] || "";
                 const replyDisabled =
-                  !draft.trim() || sendingReplyId === appeal.id;
+                  (!draft.trim() && !(replyFiles[appeal.id] || []).length) ||
+                  sendingReplyId === appeal.id;
 
                 return (
                   <>
@@ -2274,6 +2381,17 @@ export default function ModerationScreen() {
                               placeholderTextColor="#8FA79A"
                               multiline
                               textAlignVertical="top"
+                            />
+
+                            <FilesPicker
+                              files={replyFiles[appeal.id] || []}
+                              disabled={sendingReplyId === appeal.id}
+                              onChange={(next) =>
+                                setReplyFiles((prev) => ({
+                                  ...prev,
+                                  [appeal.id]: next,
+                                }))
+                              }
                             />
 
                             <View style={styles.actionRow}>
@@ -2880,6 +2998,32 @@ const styles = StyleSheet.create({
   cardHeaderMain: {
     flex: 1,
     paddingRight: 10,
+  },
+
+  donePreview: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: "#4E7364",
+  },
+
+  doneChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 8,
+  },
+
+  doneChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+
+  doneDate: {
+    fontSize: 12.5,
+    color: "#7E988B",
+    marginTop: 8,
   },
 
   cardCollapsedHint: {

@@ -74,6 +74,7 @@ import { dateLocale, t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
 import CachedImage from "../components/CachedImage";
 import { readDraft, saveDraft } from "../lib/chatDrafts";
+import { copyText } from "../lib/copyText";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -1843,7 +1844,10 @@ export default function ChatScreen() {
       </View>
 
       {/* Меню сообщения (долгое нажатие). */}
-      {messageMenu && (canWrite || messageMenu.mine) && (
+      {messageMenu &&
+        (canWrite ||
+          messageMenu.mine ||
+          !messageMenu.message.attachment_type) && (
         <>
           <TouchableOpacity
             style={styles.menuOverlay}
@@ -1857,10 +1861,10 @@ export default function ChatScreen() {
               {
                 top: Math.min(
                   Math.max(
-                    messageMenu.pageY - (messageMenu.mine ? 122 : 76),
+                    messageMenu.pageY - (messageMenu.mine ? 168 : 122),
                     insets.top + 64,
                   ),
-                  winH - 200,
+                  winH - 240,
                 ),
               },
             ]}
@@ -1875,9 +1879,26 @@ export default function ChatScreen() {
                 <Text style={styles.menuItemText}>{t("post.reply")}</Text>
               </TouchableOpacity>
             )}
-            {canWrite && messageMenu.mine && (
-              <View style={styles.menuDivider} />
+            {!messageMenu.message.attachment_type && (
+              <>
+                {canWrite && <View style={styles.menuDivider} />}
+                <TouchableOpacity
+                  style={styles.messageMenuItem}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    copyText(messageMenu.message.text);
+                    setMessageMenu(null);
+                  }}
+                >
+                  <Ionicons name="copy-outline" size={19} color="#3F6B5B" />
+                  <Text style={styles.menuItemText}>{t("inv.copy")}</Text>
+                </TouchableOpacity>
+              </>
             )}
+            {messageMenu.mine &&
+              (canWrite || !messageMenu.message.attachment_type) && (
+                <View style={styles.menuDivider} />
+              )}
             {messageMenu.mine && (
               <TouchableOpacity
                 style={styles.messageMenuItem}
