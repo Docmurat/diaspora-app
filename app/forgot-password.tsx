@@ -15,6 +15,7 @@ import {
   Philosopher_700Bold,
   useFonts,
 } from "@expo-google-fonts/philosopher";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -72,6 +73,7 @@ export default function ForgotPasswordScreen() {
   const [code, setCode] = useState("");
   const [pass1, setPass1] = useState("");
   const [pass2, setPass2] = useState("");
+  const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -218,21 +220,36 @@ export default function ForgotPasswordScreen() {
               </Glass>
 
               <Glass {...glassInputProps} style={styles.inputWrap}>
+                <View style={styles.passRow}>
                 <TextInput
                   placeholder={t("pass.new")}
                   placeholderTextColor="#8FA79A"
-                  style={styles.input}
+                  style={[styles.input, styles.passInput]}
                   value={pass1}
                   onChangeText={(text) => {
                     setPass1(text);
                     setError("");
                   }}
-                  secureTextEntry
+                  secureTextEntry={!showPass}
                   autoCapitalize="none"
                   autoCorrect={false}
                   autoComplete="new-password"
                   textContentType="newPassword"
                 />
+                {/* Глазик: показать оба пароля (как в регистрации). */}
+                <TouchableOpacity
+                  onPress={() => setShowPass((v) => !v)}
+                  style={styles.eye}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityLabel={t("login.showPassword")}
+                >
+                  <Ionicons
+                    name={showPass ? "eye-off-outline" : "eye-outline"}
+                    size={21}
+                    color="#719686"
+                  />
+                </TouchableOpacity>
+                </View>
               </Glass>
 
               <Glass {...glassInputProps} style={styles.inputWrap}>
@@ -245,7 +262,7 @@ export default function ForgotPasswordScreen() {
                     setPass2(text);
                     setError("");
                   }}
-                  secureTextEntry
+                  secureTextEntry={!showPass}
                   autoCapitalize="none"
                   autoCorrect={false}
                   autoComplete="new-password"
@@ -364,6 +381,21 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: -6,
     marginBottom: 16,
+  },
+
+  passRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  passInput: {
+    flex: 1,
+  },
+
+  eye: {
+    paddingHorizontal: 14,
+    alignSelf: "stretch",
+    justifyContent: "center",
   },
 
   inputWrap: {

@@ -15,9 +15,11 @@ import {
 import { MingiBackground, Tekmet } from "../components/mingi";
 
 import { t } from "../services/i18nService";
+import { useStackRoot } from "../lib/useStackRoot";
 const SPLASH_DURATION_MS = 3000;
 
 export default function SplashScreen() {
+  useStackRoot("all"); // «Назад» телефона — на рабочий стол
   const { width } = useWindowDimensions();
 
   const [fontsLoaded] = useFonts({

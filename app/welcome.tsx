@@ -30,6 +30,7 @@ import Svg, {
 
 import { supabase } from "../lib/supabase";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
+import { useStackRoot } from "../lib/useStackRoot";
 
 function useDrift(duration: number, delay = 0) {
   const v = useRef(new Animated.Value(0)).current;
@@ -149,6 +150,7 @@ function Glass({
 }
 
 export default function WelcomeScreen() {
+  useStackRoot("all"); // «Назад» телефона — на рабочий стол
   const { width, height } = useWindowDimensions();
 
   // Обратная связь для гостей (Веха 67, решение владельца 10.09):

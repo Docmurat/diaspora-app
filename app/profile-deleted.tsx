@@ -13,7 +13,9 @@ import { getMyProfile } from "../services/profileService";
 import { signOutUser } from "../services/sessionService";
 
 import { t, useLanguage } from "../services/i18nService";
+import { useStackRoot } from "../lib/useStackRoot";
 export default function ProfileDeletedScreen() {
+  useStackRoot("all"); // «Назад» телефона — на рабочий стол
   const lang = useLanguage(); // перерисовка при смене языка
   const [fontsLoaded] = useFonts({
     Philosopher_400Regular,

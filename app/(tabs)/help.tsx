@@ -56,7 +56,7 @@ import {
 import { subscribeToChanges } from "../../services/liveService";
 import { readFeedCache, saveFeedCache } from "../../lib/chatCache";
 import { amIDemo, getDemoFeed } from "../../lib/demoData";
-import { useOnline } from "../../lib/offline";
+import { useOfflineNote, useOnline } from "../../lib/offline";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
@@ -126,6 +126,7 @@ export default function HelpScreen() {
 
   // Веха 70: лента показана из памяти телефона (последние 20 постов).
   const [fromCache, setFromCache] = useState(false);
+  const offlineNote = useOfflineNote(fromCache);
   const shownRef = useRef(false);
   const isOnline = useOnline();
 
@@ -619,7 +620,7 @@ export default function HelpScreen() {
               </TouchableOpacity>
             )}
 
-            {fromCache && !loading && (
+            {offlineNote && !loading && (
               <Text style={styles.offlineNote}>
                 {lang === "en"
                   ? "Offline — showing the latest saved posts"

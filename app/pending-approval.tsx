@@ -22,6 +22,7 @@ import { signOutUser } from "../services/sessionService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { getSessionUser } from "../lib/authFast";
+import { useStackRoot } from "../lib/useStackRoot";
 const glassCardProps = {
   radius: 18,
   tintColor: "rgba(255,255,255,0.55)",
@@ -37,6 +38,7 @@ const glassInputProps = {
 } as const;
 
 export default function PendingApprovalScreen() {
+  useStackRoot("all"); // «Назад» телефона — на рабочий стол
   const lang = useLanguage(); // перерисовка при смене языка
   useSmartKeyboard(); // Веха 69: «умная клавиатура» включена на этом экране
   const [fontsLoaded] = useFonts({

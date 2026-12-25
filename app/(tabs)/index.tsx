@@ -47,7 +47,7 @@ import { getAgeFromBirthDate } from "../../store/user";
 
 import { readPeopleCache, savePeopleCache } from "../../lib/chatCache";
 import { DEMO_USERS, amIDemo } from "../../lib/demoData";
-import { useOnline } from "../../lib/offline";
+import { useOfflineNote, useOnline } from "../../lib/offline";
 import { useSmartKeyboard } from "../../lib/useSmartKeyboard";
 import { t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
@@ -94,6 +94,7 @@ export default function HomeScreen() {
   // памяти телефона (без сети — первые 50 + закладки).
   const [total, setTotal] = useState(0);
   const [fromCache, setFromCache] = useState(false);
+  const offlineNote = useOfflineNote(fromCache);
   const shownRef = useRef(false);
   const isOnline = useOnline();
 
@@ -523,7 +524,7 @@ export default function HomeScreen() {
           maxToRenderPerBatch={10}
           windowSize={9}
           ListHeaderComponent={
-            fromCache ? (
+            offlineNote ? (
               <Text style={styles.offlineNote}>
                 {lang === "en"
                   ? "Offline — showing saved members"

@@ -13,7 +13,7 @@
 //    приложение на экране. Своя библиотека не нужна — новый APK не нужен.
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
 import { supabase } from "./supabase";
@@ -199,4 +199,27 @@ export function useOnline(): boolean {
     () => online,
     () => online,
   );
+}
+
+// Подпись «Без сети — показано сохранённое» (25.12.2026). Сохранённое с
+// телефона показываем ВСЕГДА, пока идёт свежее, — это ещё не «без сети».
+// Раньше подпись мелькала при каждом открытии и дёргала список. Теперь
+// она появляется, только если связи точно нет или свежее не пришло
+// за 8 секунд.
+const NOTE_AFTER_MS = 8000;
+
+export function useOfflineNote(showingSaved: boolean): boolean {
+  const isOnline = useOnline();
+  const [waitedLong, setWaitedLong] = useState(false);
+
+  useEffect(() => {
+    if (!showingSaved) return;
+    const timer = setTimeout(() => setWaitedLong(true), NOTE_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setWaitedLong(false);
+    };
+  }, [showingSaved]);
+
+  return showingSaved && (!isOnline || waitedLong);
 }
