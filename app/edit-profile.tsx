@@ -55,6 +55,8 @@ import {
   normalizeBirthDate,
 } from "../store/user";
 import { missingFieldsText } from "../lib/missingFields";
+import BioHint from "../components/BioHint";
+import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
 
 const categories = [
@@ -182,15 +184,20 @@ export default function EditProfileScreen() {
     [category],
   );
 
+  // Имя проверяем, только когда его можно править прямо здесь.
+  const ruleFields = {
+    phone,
+    locations,
+    profession,
+    bio,
+    ...(canEditNameDirectly ? { firstName, lastName } : {}),
+  };
   const formValid =
     !!email.trim() &&
-    !!phone.trim() &&
     !!normalizeBirthDate(birthDateInput) &&
     locationsValid(locations) &&
     categoryValid &&
-    !!profession.trim() &&
-    !!bio.trim() &&
-    (!canEditNameDirectly || (!!firstName.trim() && !!lastName.trim()));
+    !profileProblem(ruleFields);
 
   const handlePickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -245,6 +252,12 @@ export default function EditProfileScreen() {
 
     if (canEditNameDirectly && (!firstName.trim() || !lastName.trim())) {
       setError(t("edit.error.emptyName"));
+      return;
+    }
+
+    const problem = profileProblem(ruleFields);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -683,6 +696,7 @@ export default function EditProfileScreen() {
               multiline
             />
           </Glass>
+          <BioHint value={bio} />
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput

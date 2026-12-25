@@ -43,6 +43,8 @@ import { formatBirthDateInput, normalizeBirthDate } from "../store/user";
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import { tidyHandle } from "../services/contactsService";
 import { missingFieldsText } from "../lib/missingFields";
+import BioHint from "../components/BioHint";
+import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
 const categories = [
   "Медицина",
@@ -196,13 +198,11 @@ export default function RegisterScreen() {
     !!email.trim() &&
     password.length >= 6 &&
     password === password2 &&
-    !!phone.trim() &&
-    !!firstName.trim() &&
-    !!lastName.trim() &&
     !!normalizeBirthDate(birthDateInput) &&
-    locationsValid(locations);
+    locationsValid(locations) &&
+    !profileProblem({ phone, firstName, lastName, locations });
 
-  const step2Valid = categoryValid && !!profession.trim() && !!bio.trim();
+  const step2Valid = categoryValid && !profileProblem({ profession, bio });
   const step3Valid = step2Valid && consentPdn && consentTerms && consentMemo;
 
   const filteredProfessions = useMemo(() => {
@@ -353,6 +353,12 @@ export default function RegisterScreen() {
       return;
     }
 
+    const problem = profileProblem({ phone, firstName, lastName, locations });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
     if (password.length < 6) {
       setError(t("register.error.passShort"));
       return;
@@ -404,6 +410,12 @@ export default function RegisterScreen() {
     ];
     if (required.some((field) => !field.ok)) {
       setError(missingFieldsText(required));
+      return;
+    }
+
+    const problem = profileProblem({ profession, bio });
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -859,6 +871,7 @@ export default function RegisterScreen() {
                 multiline
               />
             </Glass>
+            <BioHint value={bio} />
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
