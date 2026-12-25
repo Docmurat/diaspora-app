@@ -126,6 +126,7 @@ export async function getMyChats(): Promise<ChatListItem[]> {
       .select("chat_id, sender_id, created_at")
       .in("chat_id", chatIds)
       .neq("sender_id", myUserId)
+      .not("is_deleted", "is", true) // удалённые непрочитанными не считаем
       .gt("created_at", monthAgo);
 
     for (const m of freshMessages || []) {
@@ -259,6 +260,7 @@ export async function getTotalUnread(): Promise<number> {
       .select("chat_id, sender_id, created_at")
       .in("chat_id", chatIds)
       .neq("sender_id", myUserId)
+      .not("is_deleted", "is", true) // удалённые непрочитанными не считаем
       .gt("created_at", monthAgo);
 
     if (messagesError) {

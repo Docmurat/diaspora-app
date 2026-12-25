@@ -59,6 +59,7 @@ import {
   ChatMessage,
   MESSAGES_PAGE,
   ReplyPreview,
+  deleteMyMessage,
   getAttachmentUrl,
   getMessages,
   getOlderMessages,
@@ -175,6 +176,8 @@ export default function ChatScreen() {
     mine: boolean;
     pageY: number;
   } | null>(null);
+  // «Удалить» — вторым нажатием, чтобы не удалить случайно.
+  const [deleteArmed, setDeleteArmed] = useState(false);
   const [flashId, setFlashId] = useState("");
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Где в ленте стоит каждое сообщение — чтобы прокрутить к исходному.
@@ -854,6 +857,7 @@ export default function ChatScreen() {
       Haptics.selectionAsync().catch(() => {});
     }
     setAttachMenuOpen(false);
+    setDeleteArmed(false);
     setMessageMenu({ message, mine, pageY });
   };
 
@@ -868,6 +872,36 @@ export default function ChatScreen() {
         scrollViewRef.current?.scrollToEnd({ animated: true });
       }
     }, 450);
+  };
+
+  // Удалить своё сообщение — у обоих. На его месте останется
+  // «Сообщение удалено», цитаты этого сообщения тоже гаснут.
+  const handleDeleteMessage = async (message: ChatMessage) => {
+    setMessageMenu(null);
+    if (isDemoDialog) {
+      setAttachError(demoOffText);
+      return;
+    }
+    try {
+      await deleteMyMessage(message);
+      if (replyTo?.id === message.id) setReplyTo(null);
+      setMessages((prev) => {
+        const next = prev.map((m) => {
+          if (m.id === message.id) return { ...m, is_deleted: true, text: "" };
+          if (m.reply_to === message.id && m.replyPreview) {
+            return {
+              ...m,
+              replyPreview: { ...m.replyPreview, is_deleted: true, text: "" },
+            };
+          }
+          return m;
+        });
+        persistDialog(next);
+        return next;
+      });
+    } catch {
+      setAttachError(t("post.error.action"));
+    }
   };
 
   // Имя автора в цитате и её текст одной строкой.
@@ -1606,7 +1640,13 @@ export default function ChatScreen() {
               считала ширину без боковых отступов капсулы и справа
               оставалась полоса, где пузыри «обрывались»; и тает плавно,
               по многим ступеням. */}
-              <View pointerEvents="none" style={styles.inputFade}>
+              {/* 25.12.2026: высота дымки ПОСТОЯННАЯ. Раньше она тянулась
+              на всё поле и, когда над ним открывалось меню скрепки,
+              поднималась белёсым пятном поверх сообщений. */}
+              <View
+                pointerEvents="none"
+                style={[styles.inputFade, { height: 100 + insets.bottom }]}
+              >
                 <Svg width="100%" height="100%" preserveAspectRatio="none">
                   <Defs>
                     <LinearGradient
@@ -1803,7 +1843,7 @@ export default function ChatScreen() {
       </View>
 
       {/* Меню сообщения (долгое нажатие). */}
-      {canWrite && messageMenu && (
+      {messageMenu && (canWrite || messageMenu.mine) && (
         <>
           <TouchableOpacity
             style={styles.menuOverlay}
@@ -1816,20 +1856,46 @@ export default function ChatScreen() {
               messageMenu.mine ? { right: 14 } : { left: 14 },
               {
                 top: Math.min(
-                  Math.max(messageMenu.pageY - 76, insets.top + 64),
-                  winH - 160,
+                  Math.max(
+                    messageMenu.pageY - (messageMenu.mine ? 122 : 76),
+                    insets.top + 64,
+                  ),
+                  winH - 200,
                 ),
               },
             ]}
           >
-            <TouchableOpacity
-              style={styles.messageMenuItem}
-              activeOpacity={0.7}
-              onPress={() => startReply(messageMenu.message)}
-            >
-              <Ionicons name="arrow-undo-outline" size={19} color="#3F6B5B" />
-              <Text style={styles.menuItemText}>{t("post.reply")}</Text>
-            </TouchableOpacity>
+            {canWrite && (
+              <TouchableOpacity
+                style={styles.messageMenuItem}
+                activeOpacity={0.7}
+                onPress={() => startReply(messageMenu.message)}
+              >
+                <Ionicons name="arrow-undo-outline" size={19} color="#3F6B5B" />
+                <Text style={styles.menuItemText}>{t("post.reply")}</Text>
+              </TouchableOpacity>
+            )}
+            {canWrite && messageMenu.mine && (
+              <View style={styles.menuDivider} />
+            )}
+            {messageMenu.mine && (
+              <TouchableOpacity
+                style={styles.messageMenuItem}
+                activeOpacity={0.7}
+                onPress={() =>
+                  deleteArmed
+                    ? handleDeleteMessage(messageMenu.message)
+                    : setDeleteArmed(true)
+                }
+              >
+                <Ionicons name="trash-outline" size={19} color="#C05B4D" />
+                <Text style={[styles.menuItemText, styles.menuItemDanger]}>
+                  {deleteArmed
+                    ? t("post.deleteCommentConfirm")
+                    : t("post.deleteComment")}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </>
       )}
@@ -2160,6 +2226,7 @@ const styles = StyleSheet.create({
 
   messageMenu: {
     position: "absolute",
+    minWidth: 190,
     zIndex: 21,
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
@@ -2374,7 +2441,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    top: 0,
   },
 
   // Всё под шапкой: лента + капсула (Веха 69).

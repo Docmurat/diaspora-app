@@ -197,7 +197,11 @@ export default function ChatsScreen() {
           chat.lastMessageAt || chat.updatedAt || chat.createdAt,
         ),
         previewText:
-          chat.lastMessageText?.trim() || t("chats.noMessagesPreview"),
+          // «Сообщение удалено» пишет база по-русски — показываем на
+          // языке приложения.
+          chat.lastMessageText?.trim() === "Сообщение удалено"
+            ? t("chat.msg.deleted")
+            : chat.lastMessageText?.trim() || t("chats.noMessagesPreview"),
       };
     });
   }, [chats, lang]);

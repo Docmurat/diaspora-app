@@ -380,6 +380,27 @@ export async function sendAttachmentMessage(
   return data as ChatMessage;
 }
 
+// Удалить СВОЁ сообщение у обоих (Веха 81). Всё делает функция базы:
+// проверяет автора, стирает текст, правит превью чата и убирает
+// уведомление у собеседника. Файл вложения снимаем с полки следом; не
+// вышло — его уберёт 90-дневный чистильщик.
+export async function deleteMyMessage(message: ChatMessage): Promise<void> {
+  const { data, error } = await supabase.rpc("delete_my_message", {
+    p_message_id: message.id,
+  });
+  if (error || !data) {
+    throw new Error(error?.message || "Не удалось удалить сообщение");
+  }
+  if (message.attachment_path) {
+    try {
+      await supabase.storage.from(BUCKET).remove([message.attachment_path]);
+      signedUrlCache.delete(message.attachment_path);
+    } catch {
+      // уберёт чистильщик
+    }
+  }
+}
+
 export async function markChatAsRead(chatId: string): Promise<void> {
   const userId = await getCurrentUserId();
 
