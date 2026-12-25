@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Tekmet } from "../components/mingi";
 import { getMyProfile, softDeleteMyAccount } from "../services/profileService";
+import { withTimeout } from "../lib/offline";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
 import {
   disablePush,
@@ -36,7 +37,12 @@ import {
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "25.12 — метка «новое» на Стене";
+const CODE_MARK = "25.12 — обновление для всех";
+
+// Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
+// тестировщиками (решение владельца 25.12.2026). false — видна только
+// владельцу. ⚠️ Перед открытым выпуском в магазинах решить, оставлять ли.
+const UPDATE_BUTTON_FOR_ALL = true;
 
 // expo-updates берём осторожно: на сайте и в Expo Go он не работает.
 function getUpdates(): typeof import("expo-updates") | null {
@@ -50,15 +56,52 @@ function getUpdates(): typeof import("expo-updates") | null {
   }
 }
 
-function describeUpdate(): string {
-  const updates = getUpdates();
-  if (!updates) return `${CODE_MARK}. Режим проверки (Expo Go)`;
-  if (updates.isEmbeddedLaunch || !updates.createdAt) {
-    return `${CODE_MARK}. Из магазина, без обновлений`;
+type UpdateState = "idle" | "checking" | "loading" | "latest" | "failed";
+
+// Подпись под кнопкой. Владелец видит ещё и метку кода; участник — дату,
+// чтобы мог назвать её в отзыве.
+// ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
+function describeUpdate(
+  state: UpdateState,
+  isOwner: boolean,
+  lang: string,
+): string {
+  const L = (ru: string, en: string) => (lang === "en" ? en : ru);
+  if (state === "checking") return L("Проверяем…", "Checking…");
+  if (state === "loading") {
+    return L(
+      "Скачиваем. Приложение само перезапустится",
+      "Downloading. The app will restart by itself",
+    );
   }
-  const d = updates.createdAt;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${CODE_MARK}. Выпущено ${two(d.getDate())}.${two(d.getMonth() + 1)} в ${two(d.getHours())}:${two(d.getMinutes())}`;
+
+  const updates = getUpdates();
+  let version: string;
+  if (!updates) {
+    version = L("Режим проверки (Expo Go)", "Test mode (Expo Go)");
+  } else if (updates.isEmbeddedLaunch || !updates.createdAt) {
+    version = L("Версия из магазина", "Store version");
+  } else {
+    const d = updates.createdAt;
+    const two = (n: number) => String(n).padStart(2, "0");
+    const when = `${two(d.getDate())}.${two(d.getMonth() + 1)}, ${two(d.getHours())}:${two(d.getMinutes())}`;
+    version = `${L("Обновление от", "Updated")} ${when}`;
+  }
+  if (isOwner) version = `${CODE_MARK}. ${version}`;
+
+  if (state === "latest") {
+    return `${L("У вас последняя версия", "You have the latest version")}. ${version}`;
+  }
+  if (state === "failed") {
+    const why = isOwner
+      ? "Не удалось проверить — включите VPN и нажмите ещё раз"
+      : L(
+          "Не удалось проверить. Попробуйте позже или через другую сеть",
+          "Couldn't check. Try again later or on another network",
+        );
+    return `${why}. ${version}`;
+  }
+  return version;
 }
 
 type RowProps = {
@@ -137,32 +180,24 @@ export default function SettingsScreen() {
       .catch(() => {});
   }, []);
   // Какое обновление стоит на телефоне; нажатие — проверить и поставить.
-  const [updateHint, setUpdateHint] = useState(describeUpdate);
-  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateState, setUpdateState] = useState<UpdateState>("idle");
   const handleCheckUpdate = async () => {
-    if (updateBusy) return;
+    if (updateState === "checking" || updateState === "loading") return;
     const updates = getUpdates();
-    if (!updates) {
-      setUpdateHint(describeUpdate());
-      return;
-    }
-    setUpdateBusy(true);
-    setUpdateHint("Проверяю…");
+    if (!updates) return;
+    setUpdateState("checking");
     try {
-      const found = await updates.checkForUpdateAsync();
+      // Сервер обновлений может не отвечать — ждём не дольше 20 секунд.
+      const found = await withTimeout(updates.checkForUpdateAsync(), 20000);
       if (!found.isAvailable) {
-        setUpdateHint(`${describeUpdate()}. Новее нет`);
+        setUpdateState("latest");
         return;
       }
-      setUpdateHint("Скачиваю новое…");
-      await updates.fetchUpdateAsync();
+      setUpdateState("loading");
+      await withTimeout(updates.fetchUpdateAsync(), 120000);
       await updates.reloadAsync();
     } catch {
-      setUpdateHint(
-        `${describeUpdate()}. Не удалось проверить — включите VPN и нажмите ещё раз`,
-      );
-    } finally {
-      setUpdateBusy(false);
+      setUpdateState("failed");
     }
   };
 
@@ -305,16 +340,16 @@ export default function SettingsScreen() {
           </>
         )}
 
-        {Platform.OS === "android" && isOwner && (
+        {Platform.OS === "android" && (UPDATE_BUTTON_FOR_ALL || isOwner) && (
           <>
             <Text style={styles.blockLabel}>
-              ОБНОВЛЕНИЕ (ВИДНО ТОЛЬКО ВЛАДЕЛЬЦУ)
+              {lang === "en" ? "APP" : "ПРИЛОЖЕНИЕ"}
             </Text>
             <View style={styles.sectionCard}>
               <SettingsRow
                 icon="cloud-download-outline"
-                label="Проверить обновление"
-                hint={updateHint}
+                label={lang === "en" ? "Update the app" : "Обновить приложение"}
+                hint={describeUpdate(updateState, isOwner, lang)}
                 onPress={handleCheckUpdate}
                 last
               />
