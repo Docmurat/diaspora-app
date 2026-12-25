@@ -93,7 +93,18 @@ export default function HelpScreen() {
   // Категории с новым, которые лента УЖЕ показала за этот визит:
   // их точки погашены по одной (Веха 60).
   const [viewedCats, setViewedCats] = useState<string[]>([]);
-  const seenRef = useRef<string | null>(null);
+  // undefined — ещё не знаем (сервер не ответил): меток «новое» пока нет.
+  // null — человек на Стене впервые: новым считается всё. 25.12.2026:
+  // раньше «не знаем» и «впервые» не различались, и при запуске ВСЕ посты
+  // на секунду загорались как новые.
+  const seenRef = useRef<string | null | undefined>(undefined);
+  const [seenAt, setSeenAt] = useState<string | null | undefined>(undefined);
+  const freezeSeen = (value: string | null | undefined) => {
+    seenRef.current = value;
+    setSeenAt(value);
+  };
+  // Когда за этот визит отметили «просмотрено» (см. уход с вкладки).
+  const markedAtRef = useRef<string | null>(null);
   const seenLoadedRef = useRef(false);
   // Открытые на этой вкладке посты — у них метка «новое» гаснет сразу.
   const [openedIds, setOpenedIds] = useState<string[]>(() =>
@@ -122,7 +133,7 @@ export default function HelpScreen() {
     // Демо-аккаунт: придуманная витрина вместо настоящей ленты
     // (lib/demoData). Метки «новое» не ставим.
     if (await amIDemo()) {
-      seenRef.current = new Date().toISOString();
+      freezeSeen(new Date().toISOString());
       seenLoadedRef.current = true;
       setUnseenCats([]);
       setPosts(getDemoFeed(categories));
@@ -134,6 +145,13 @@ export default function HelpScreen() {
 
     // 1) Сама лента. Не пришла — остаёмся на том, что уже видно, или
     //    показываем сохранённые на телефоне посты.
+    //    Момент прошлого захода спрашиваем ОДНОВРЕМЕННО с лентой, чтобы
+    //    свежие посты появились сразу с верными метками «новое».
+    //    Точки считаем от ЗАМОРОЖЕННОГО момента визита, а не от базы:
+    //    база после markHelpSeen уже «всё прочитано» (Веха 60).
+    const infoPromise = getUnseenHelpInfo(
+      seenLoadedRef.current ? seenRef.current : undefined,
+    );
     let feed: HelpFeedItem[];
     try {
       feed = await getHelpFeed(categories);
@@ -153,6 +171,8 @@ export default function HelpScreen() {
       return;
     }
 
+    const info = await infoPromise; // ошибок не бросает
+
     setPosts(feed);
     setFromCache(false);
     shownRef.current = true;
@@ -161,16 +181,12 @@ export default function HelpScreen() {
     try {
       // Где новое (по важным категориям), затем — умное гашение точки:
       // гасим только если текущий фильтр показывает ВСЕ категории с новым.
-      // Точки считаем от ЗАМОРОЖЕННОГО момента визита, а не от базы:
-      // база после markHelpSeen уже «всё прочитано» (Веха 60).
-      const info = await getUnseenHelpInfo(
-        seenLoadedRef.current ? seenRef.current : undefined,
-      );
+      if (info.seenAt === undefined) return; // не узнали — меток не ставим
       if (!seenLoadedRef.current) {
         // Момент прошлого захода запоминаем ОДИН раз за визит; при живых
         // обновлениях (и после markHelpSeen) не трогаем — иначе метка
         // «новое» слетала бы с непрочитанных постов при каждом новом.
-        seenRef.current = info.seenAt;
+        freezeSeen(info.seenAt);
         seenLoadedRef.current = true;
       }
       setUnseenCats(info.categories);
@@ -198,6 +214,7 @@ export default function HelpScreen() {
         // (seenRef заморожен). 25.12.2026: раньше при пустом списке
         // важных категорий отметка не ставилась никогда — и посты
         // прочих категорий оставались «новыми» навсегда.
+        markedAtRef.current = new Date().toISOString();
         markHelpSeen();
       }
     } catch (e) {
@@ -260,6 +277,12 @@ export default function HelpScreen() {
         alive = false;
         // Ушёл с вкладки — при следующем заходе «новизна» считается заново.
         seenLoadedRef.current = false;
+        // Метки показанных постов гасим сейчас, пока экран не виден, —
+        // иначе при возврате они горели бы ещё секунду и пропадали.
+        if (markedAtRef.current) {
+          freezeSeen(markedAtRef.current);
+          markedAtRef.current = null;
+        }
         viewedCatsRef.current = [];
         setViewedCats([]);
       };
@@ -368,7 +391,7 @@ export default function HelpScreen() {
         maxToRenderPerBatch={6}
         windowSize={7}
         // Пометка «новое» зависит от открытых постов; подписи — от языка.
-        extraData={`${openedIds.join(",")}|${lang}`}
+        extraData={`${openedIds.join(",")}|${lang}|${seenAt}`}
         ListHeaderComponent={
           <>
             {/* Заголовок «Стена помощи» убран по решению владельца — больше
@@ -640,9 +663,9 @@ export default function HelpScreen() {
             !isClosed &&
             !post.isMine &&
             !openedIds.includes(post.id) &&
-            (!seenRef.current ||
-              new Date(post.createdAt).getTime() >
-                new Date(seenRef.current).getTime());
+            seenAt !== undefined &&
+            (seenAt === null ||
+              new Date(post.createdAt).getTime() > new Date(seenAt).getTime());
 
           // Карточка целиком открывает пост (решение владельца);
           // в профиль автора ведут аватарка и имя уже внутри поста.

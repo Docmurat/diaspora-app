@@ -549,7 +549,7 @@ export async function hasUnseenHelpPosts(): Promise<boolean> {
 // подсвечивает карточки, кнопку фильтра и чипы, а точку на вкладке гасит
 // ТОЛЬКО когда лента с текущим фильтром показала эти категории.
 export type UnseenHelpInfo = {
-  seenAt: string | null; // мой прошлый заход (посты новее — «новые»)
+  seenAt: string | null | undefined; // undefined — не удалось узнать // мой прошлый заход (посты новее — «новые»)
   categories: string[]; // где есть новое (пусто = нового нет)
 };
 
@@ -568,7 +568,7 @@ export async function getUnseenHelpInfo(
       .eq("id", myUserId)
       .single();
 
-    if (meError) return { seenAt: null, categories: [] };
+    if (meError) return { seenAt: undefined, categories: [] };
 
     const my = me as any;
     const seenAt: string | null =
@@ -605,7 +605,7 @@ export async function getUnseenHelpInfo(
 
     return { seenAt, categories };
   } catch {
-    return { seenAt: null, categories: [] };
+    return { seenAt: undefined, categories: [] };
   }
 }
 

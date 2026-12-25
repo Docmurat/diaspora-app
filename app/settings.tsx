@@ -36,7 +36,7 @@ import {
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "25.12 — удаление сообщений, дымка у поля";
+const CODE_MARK = "25.12 — метка «новое» на Стене";
 
 // expo-updates берём осторожно: на сайте и в Expo Go он не работает.
 function getUpdates(): typeof import("expo-updates") | null {
