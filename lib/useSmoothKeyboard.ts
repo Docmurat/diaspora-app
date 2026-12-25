@@ -65,6 +65,8 @@ export function useSmoothKeyboard({ hiddenGap, startsAtBottom }: Options) {
   const startGapSV = useSharedValue(0); // сколько не хватало до низа
   const closeGapSV = useSharedValue(false); // добрать недостачу по дороге
   const anchorSV = useSharedValue(false);
+  // Движение началось как положено (был onStart).
+  const activeSV = useSharedValue(false);
   // Курсор в поле ВНУТРИ ленты: на сколько прокрутить, чтобы его видеть.
   const focusShiftSV = useSharedValue(0);
 
@@ -118,57 +120,80 @@ export function useSmoothKeyboard({ hiddenGap, startsAtBottom }: Options) {
     }
   };
 
+  // Начало движения: запомнить, где лента, и куда едем.
+  const begin = (height: number) => {
+    "worklet";
+    activeSV.value = true;
+    const opening = height > 0;
+    const wasClosed = liftSV.value < 1;
+    if (opening) {
+      openLiftSV.value = Math.max(
+        0,
+        bodyBottomSV.value - (windowH - height) - hiddenGap,
+      );
+      spacerSV.value = Math.max(spacerSV.value, openLiftSV.value);
+    }
+    startOffsetSV.value = offsetSV.value;
+    startGapSV.value = Math.max(
+      0,
+      contentSV.value + liftSV.value - viewportSV.value - offsetSV.value,
+    );
+    anchorSV.value = startGapSV.value <= NEAR_BOTTOM;
+    closeGapSV.value = opening && wasClosed;
+
+    const field = focusedInput.value;
+    focusShiftSV.value =
+      opening && field && field.parentScrollViewTarget !== -1
+        ? Math.max(
+            0,
+            field.layout.absoluteY +
+              field.layout.height +
+              FOCUS_GAP -
+              (bodyTopSV.value + viewportSV.value - openLiftSV.value),
+          )
+        : 0;
+    // Поле внутри ленты уже на виду — ленту не трогаем.
+    if (
+      opening &&
+      field &&
+      field.parentScrollViewTarget !== -1 &&
+      focusShiftSV.value === 0
+    ) {
+      anchorSV.value = false;
+    }
+    runOnJS(setMoving)(true, opening ? openLiftSV.value : 0, 0);
+  };
+
+  // ⚠️ 26.12.2026: когда поверх экрана открывается или закрывается окно
+  // (просмотр фото — Modal), библиотека шлёт onMove и onEnd БЕЗ onStart,
+  // просто «клавиатура закрыта». Положение ленты при этом не запомнено
+  // (ноль или старое), и чат отскакивал в начало переписки. Поэтому:
+  // клавиатура и так закрыта — ничего не делаем; иначе сначала begin().
+  const ready = (height: number): boolean => {
+    "worklet";
+    if (activeSV.value) return true;
+    if (height <= 0 && liftSV.value < 1) return false;
+    begin(height);
+    return true;
+  };
+
   useKeyboardHandler(
     {
       onStart: (e) => {
         "worklet";
-        const opening = e.height > 0;
-        const wasClosed = liftSV.value < 1;
-        if (opening) {
-          openLiftSV.value = Math.max(
-            0,
-            bodyBottomSV.value - (windowH - e.height) - hiddenGap,
-          );
-          spacerSV.value = Math.max(spacerSV.value, openLiftSV.value);
-        }
-        startOffsetSV.value = offsetSV.value;
-        startGapSV.value = Math.max(
-          0,
-          contentSV.value + liftSV.value - viewportSV.value - offsetSV.value,
-        );
-        anchorSV.value = startGapSV.value <= NEAR_BOTTOM;
-        closeGapSV.value = opening && wasClosed;
-
-        const field = focusedInput.value;
-        focusShiftSV.value =
-          opening && field && field.parentScrollViewTarget !== -1
-            ? Math.max(
-                0,
-                field.layout.absoluteY +
-                  field.layout.height +
-                  FOCUS_GAP -
-                  (bodyTopSV.value + viewportSV.value - openLiftSV.value),
-              )
-            : 0;
-        // Поле внутри ленты уже на виду — ленту не трогаем.
-        if (
-          opening &&
-          field &&
-          field.parentScrollViewTarget !== -1 &&
-          focusShiftSV.value === 0
-        ) {
-          anchorSV.value = false;
-        }
-        runOnJS(setMoving)(true, opening ? openLiftSV.value : 0, 0);
+        begin(e.height);
       },
       onMove: (e) => {
         "worklet";
+        if (!ready(e.height)) return;
         applyLift(openLiftSV.value * e.progress, e.progress);
       },
       onEnd: (e) => {
         "worklet";
+        if (!ready(e.height)) return;
         const lift = e.height > 0 ? openLiftSV.value : 0;
         applyLift(lift, e.height > 0 ? 1 : 0);
+        activeSV.value = false;
         focusShiftSV.value = 0;
         // Клавиатура закрылась — лента уже в прежнем положении, запас
         // под ней больше не виден, убираем.

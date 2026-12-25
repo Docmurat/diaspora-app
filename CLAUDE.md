@@ -42,6 +42,9 @@
 >   Лента НЕ сжимается, поле едет translateY, внизу один запас. ⚠️
 >   KeyboardAvoidingView на app/chat.tsx и app/help-post.tsx НЕ
 >   возвращать (рывок: RN выполняет scrollTo раньше раскладки).
+>   ⚠️ Окно Modal поверх экрана (просмотр фото) даёт onMove/onEnd БЕЗ
+>   onStart — чат отскакивал в начало; исправлено 26.12 (ready() в
+>   хуке). Проверку activeSV не убирать.
 > • КАРТИНКИ не мигают: CachedImage (transition 0), ChatPhoto.
 > • Стена: «новое» больше не вспыхивает у всех постов при входе.
 > • Кнопка «Обновить приложение» у всех (UPDATE_BUTTON_FOR_ALL в
