@@ -24,6 +24,7 @@ import {
 
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import PrimaryButton from "../components/PrimaryButton";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -143,24 +144,14 @@ export default function RequestInviteScreen() {
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <PrimaryButton
             onPress={handleSubmit}
-            disabled={submitting}
-            style={[styles.primaryShadow, submitting && styles.disabled]}
+            ready={!!fullName.trim() && !!contact.trim()}
+            busy={submitting}
+            style={styles.primaryShadow}
           >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
-            >
-              <View style={styles.buttonInner}>
-                <Text style={styles.primaryButtonText}>
-                  {submitting ? t("common.sending") : t("request.submit")}
-                </Text>
-              </View>
-            </Glass>
-          </TouchableOpacity>
+            {submitting ? t("common.sending") : t("request.submit")}
+          </PrimaryButton>
 
           {Platform.OS === "web" && (
             <TouchableOpacity

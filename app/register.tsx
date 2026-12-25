@@ -42,6 +42,8 @@ import { formatBirthDateInput, normalizeBirthDate } from "../store/user";
 
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import { tidyHandle } from "../services/contactsService";
+import { missingFieldsText } from "../lib/missingFields";
+import PrimaryButton from "../components/PrimaryButton";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -87,6 +89,8 @@ const professions = [
   "Исследователь",
   "Госслужащий",
 ];
+
+const LOCATION_LABELS = ["Страна", "Город"];
 
 const glassInputProps = {
   radius: 16,
@@ -187,17 +191,19 @@ export default function RegisterScreen() {
     [category],
   );
 
+  // Кнопка «Далее» зеленеет, только когда шаг действительно можно пройти.
   const step1Valid =
     !!email.trim() &&
-    !!password.trim() &&
-    !!password2.trim() &&
+    password.length >= 6 &&
+    password === password2 &&
     !!phone.trim() &&
     !!firstName.trim() &&
     !!lastName.trim() &&
-    !!birthDateInput.trim() &&
+    !!normalizeBirthDate(birthDateInput) &&
     locationsValid(locations);
 
   const step2Valid = categoryValid && !!profession.trim() && !!bio.trim();
+  const step3Valid = step2Valid && consentPdn && consentTerms && consentMemo;
 
   const filteredProfessions = useMemo(() => {
     const search = profession.trim().toLowerCase();
@@ -263,6 +269,10 @@ export default function RegisterScreen() {
 
   const handleVerifyCode = async () => {
     if (verifyingCode) return;
+    if (codeInput.length !== 6) {
+      setError(t("forgot.error.code"));
+      return;
+    }
 
     try {
       setVerifyingCode(true);
@@ -328,16 +338,18 @@ export default function RegisterScreen() {
   const goToStepTwo = async () => {
     if (checkingEmail) return;
 
-    if (
-      !email.trim() ||
-      !password.trim() ||
-      !phone.trim() ||
-      !firstName.trim() ||
-      !lastName.trim() ||
-      !birthDateInput.trim() ||
-      !locationsValid(locations)
-    ) {
-      setError(t("register.error.fillAll"));
+    const required = [
+      { ok: !!email.trim(), labels: ["register.ph.email"] },
+      { ok: !!password.trim(), labels: ["register.ph.password"] },
+      { ok: !!password2.trim(), labels: ["register.ph.password2"] },
+      { ok: !!phone.trim(), labels: ["register.ph.phone"] },
+      { ok: !!firstName.trim(), labels: ["register.ph.firstName"] },
+      { ok: !!lastName.trim(), labels: ["register.ph.lastName"] },
+      { ok: !!birthDateInput.trim(), labels: ["register.ph.birthDate"] },
+      { ok: locationsValid(locations), labels: LOCATION_LABELS },
+    ];
+    if (required.some((field) => !field.ok)) {
+      setError(missingFieldsText(required));
       return;
     }
 
@@ -385,8 +397,13 @@ export default function RegisterScreen() {
       return;
     }
 
-    if (!category.trim() || !profession.trim() || !bio.trim()) {
-      setError(t("register.error.fillAll"));
+    const required = [
+      { ok: !!category.trim(), labels: ["register.ph.category"] },
+      { ok: !!profession.trim(), labels: ["register.ph.profession"] },
+      { ok: !!bio.trim(), labels: ["register.ph.bio"] },
+    ];
+    if (required.some((field) => !field.ok)) {
+      setError(missingFieldsText(required));
       return;
     }
 
@@ -680,29 +697,14 @@ export default function RegisterScreen() {
 
             {!!error && <Text style={styles.error}>{error}</Text>}
 
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <PrimaryButton
               onPress={goToStepTwo}
-              disabled={checkingEmail || !step1Valid}
-              style={[
-                styles.primaryShadow,
-                (checkingEmail || !step1Valid) && styles.disabled,
-              ]}
+              ready={step1Valid}
+              busy={checkingEmail}
+              style={styles.primaryShadow}
             >
-              <Glass
-                radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
-              >
-                <View style={styles.buttonInner}>
-                  <Text style={styles.primaryButtonText}>
-                    {checkingEmail
-                      ? t("register.code.sending")
-                      : t("common.next")}
-                  </Text>
-                </View>
-              </Glass>
-            </TouchableOpacity>
+              {checkingEmail ? t("register.code.sending") : t("common.next")}
+            </PrimaryButton>
           </>
         )}
 
@@ -733,29 +735,14 @@ export default function RegisterScreen() {
 
             {!!error && <Text style={styles.error}>{error}</Text>}
 
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <PrimaryButton
               onPress={handleVerifyCode}
-              disabled={verifyingCode || codeInput.length !== 6}
-              style={[
-                styles.primaryShadow,
-                (verifyingCode || codeInput.length !== 6) && styles.disabled,
-              ]}
+              ready={codeInput.length === 6}
+              busy={verifyingCode}
+              style={styles.primaryShadow}
             >
-              <Glass
-                radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
-              >
-                <View style={styles.buttonInner}>
-                  <Text style={styles.primaryButtonText}>
-                    {verifyingCode
-                      ? t("common.checking")
-                      : t("register.code.confirm")}
-                  </Text>
-                </View>
-              </Glass>
-            </TouchableOpacity>
+              {verifyingCode ? t("common.checking") : t("register.code.confirm")}
+            </PrimaryButton>
 
             <TouchableOpacity
               onPress={handleResendCode}
@@ -1044,39 +1031,14 @@ export default function RegisterScreen() {
                 </Glass>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                activeOpacity={0.85}
+              <PrimaryButton
                 onPress={handleRegister}
-                disabled={
-                  submitting ||
-                  !step2Valid ||
-                  !consentPdn ||
-                  !consentTerms ||
-                  !consentMemo
-                }
-                style={[
-                  styles.primaryShadow,
-                  styles.primaryHalf,
-                  (submitting ||
-                    !step2Valid ||
-                    !consentPdn ||
-                    !consentTerms ||
-                    !consentMemo) &&
-                    styles.disabled,
-                ]}
+                ready={step3Valid}
+                busy={submitting}
+                style={[styles.primaryShadow, styles.primaryHalf]}
               >
-                <Glass
-                  radius={18}
-                  tintColor="rgba(105,183,141,0.92)"
-                  borderColor="rgba(255,255,255,0.85)"
-                >
-                  <View style={styles.buttonInner}>
-                    <Text style={styles.primaryButtonText}>
-                      {submitting ? t("common.sending") : t("common.done")}
-                    </Text>
-                  </View>
-                </Glass>
-              </TouchableOpacity>
+                {submitting ? t("common.sending") : t("common.done")}
+              </PrimaryButton>
             </View>
           </>
         )}

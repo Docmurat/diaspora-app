@@ -22,6 +22,7 @@ import { translateAuthError } from "../services/errorService";
 import { getCurrentProfile, signInUser } from "../services/sessionService";
 
 import { t, useLanguage } from "../services/i18nService";
+import PrimaryButton from "../components/PrimaryButton";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -189,23 +190,14 @@ export default function LoginScreen() {
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <PrimaryButton
             onPress={handleLogin}
+            ready={!!email.trim() && !!password.trim()}
+            busy={busy}
             style={styles.primaryShadow}
           >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
-            >
-              <View style={styles.buttonInner}>
-                <Text style={styles.primaryButtonText}>
-                  {busy ? "…" : t("common.continue")}
-                </Text>
-              </View>
-            </Glass>
-          </TouchableOpacity>
+            {busy ? "…" : t("common.continue")}
+          </PrimaryButton>
 
           <TouchableOpacity onPress={() => router.push("/invite")}>
             <Text style={styles.link}>{t("login.noAccountLink")}</Text>

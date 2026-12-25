@@ -47,6 +47,7 @@ import {
   RESOURCE_TITLE_MAX,
   updateResource,
 } from "../services/resourcesService";
+import PrimaryButton from "../components/PrimaryButton";
 
 const glassInputProps = {
   radius: 16,
@@ -391,27 +392,14 @@ export default function ResourceEditScreen() {
 
         {!!error && <Text style={styles.error}>{error}</Text>}
 
-        <TouchableOpacity
-          activeOpacity={0.85}
+        <PrimaryButton
           onPress={handleSave}
-          disabled={saving || !formValid}
-          style={[
-            styles.primaryShadow,
-            (saving || !formValid) && styles.disabled,
-          ]}
+          ready={formValid}
+          busy={saving}
+          style={styles.primaryShadow}
         >
-          <Glass
-            radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
-          >
-            <View style={styles.buttonInner}>
-              <Text style={styles.primaryButtonText}>
-                {saving ? "Сохранение..." : isEdit ? "Сохранить" : "Добавить"}
-              </Text>
-            </View>
-          </Glass>
-        </TouchableOpacity>
+          {saving ? "Сохранение..." : isEdit ? "Сохранить" : "Добавить"}
+        </PrimaryButton>
 
         {isEdit && (
           <TouchableOpacity

@@ -21,6 +21,7 @@ import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import PrimaryButton from "../components/PrimaryButton";
 
 function getPasswordErrorMessage(message?: string) {
   if (!message) {
@@ -81,7 +82,7 @@ export default function ChangePasswordScreen() {
   // Глазик (25.12.2026): показать все три пароля — видно опечатку.
   const [showPass, setShowPass] = useState(false);
 
-  const formValid = !!newPassword.trim() && !!repeatPassword.trim();
+  const formValid = newPassword.length >= 6 && newPassword === repeatPassword;
 
   const handleChangePassword = async () => {
     if (!newPassword.trim()) {
@@ -276,27 +277,14 @@ export default function ChangePasswordScreen() {
             <Text style={styles.success}>{successMessage}</Text>
           )}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <PrimaryButton
             onPress={handleChangePassword}
-            disabled={loading || !formValid || !!successMessage}
-            style={[
-              styles.primaryShadow,
-              (loading || !formValid) && styles.disabled,
-            ]}
+            ready={formValid}
+            busy={loading || !!successMessage}
+            style={styles.primaryShadow}
           >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
-            >
-              <View style={styles.buttonInner}>
-                <Text style={styles.primaryButtonText}>
-                  {loading ? t("edit.saving") : t("edit.changePassword")}
-                </Text>
-              </View>
-            </Glass>
-          </TouchableOpacity>
+            {loading ? t("edit.saving") : t("edit.changePassword")}
+          </PrimaryButton>
 
         </View>
       </KeyboardAwareScrollView>

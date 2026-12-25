@@ -23,6 +23,7 @@ import { createNameChangeRequest } from "../services/nameChangeService";
 import { DbUserProfile, getMyProfile } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import PrimaryButton from "../components/PrimaryButton";
 
 const glassInputProps = {
   radius: 16,
@@ -69,14 +70,15 @@ export default function RequestNameChangeScreen() {
     }, []),
   );
 
+  const formValid =
+    !!requestedFirstName.trim() &&
+    !!requestedLastName.trim() &&
+    !!reason.trim();
+
   const handleSubmit = async () => {
     if (sending) return;
 
-    if (
-      !requestedFirstName.trim() ||
-      !requestedLastName.trim() ||
-      !reason.trim()
-    ) {
+    if (!formValid) {
       setError(t("feedback.error.fill"));
       return;
     }
@@ -272,28 +274,14 @@ export default function RequestNameChangeScreen() {
               </Glass>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <PrimaryButton
               onPress={handleSubmit}
-              disabled={sending}
-              style={[
-                styles.primaryHalf,
-                styles.primaryShadowFlat,
-                sending && styles.disabled,
-              ]}
+              ready={formValid}
+              busy={sending}
+              style={[styles.primaryHalf, styles.primaryShadowFlat]}
             >
-              <Glass
-                radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
-              >
-                <View style={styles.buttonInner}>
-                  <Text style={styles.primaryButtonText}>
-                    {sending ? t("common.sending") : t("feedback.submit")}
-                  </Text>
-                </View>
-              </Glass>
-            </TouchableOpacity>
+              {sending ? t("common.sending") : t("feedback.submit")}
+            </PrimaryButton>
           </View>
       </KeyboardAwareScrollView>
     </View>

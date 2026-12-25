@@ -20,6 +20,7 @@ import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import PrimaryButton from "../components/PrimaryButton";
 
 const glassInputProps = {
   radius: 16,
@@ -96,7 +97,10 @@ export default function ChangeEmailScreen() {
 
   const handleConfirm = async () => {
     const email = newEmail.trim().toLowerCase();
-    if (!code.trim()) return;
+    if (code.trim().length < 6) {
+      setError(t("forgot.error.code"));
+      return;
+    }
 
     try {
       setLoading(true);
@@ -198,35 +202,14 @@ export default function ChangeEmailScreen() {
           )}
 
           {!successMessage && (
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <PrimaryButton
               onPress={step === 1 ? handleSendCode : handleConfirm}
-              disabled={
-                loading || (step === 1 ? !newEmail.trim() : code.trim().length < 6)
-              }
-              style={[
-                styles.primaryShadow,
-                (loading ||
-                  (step === 1 ? !newEmail.trim() : code.trim().length < 6)) &&
-                  styles.disabled,
-              ]}
+              ready={step === 1 ? !!newEmail.trim() : code.trim().length >= 6}
+              busy={loading}
+              style={styles.primaryShadow}
             >
-              <Glass
-                radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
-              >
-                <View style={styles.buttonInner}>
-                  <Text style={styles.primaryButtonText}>
-                    {loading
-                      ? t("common.sending")
-                      : step === 1
-                        ? t("mail.getCode")
-                        : t("mail.confirm")}
-                  </Text>
-                </View>
-              </Glass>
-            </TouchableOpacity>
+              {loading ? t("common.sending") : step === 1 ? t("mail.getCode") : t("mail.confirm")}
+            </PrimaryButton>
           )}
 
           {step === 2 && !successMessage && (

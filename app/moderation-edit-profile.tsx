@@ -555,14 +555,20 @@ export default function ModerationEditProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleSave}
-            disabled={saving || !formValid}
+            disabled={saving}
             style={[
               styles.primaryButton,
               styles.primaryShadow,
-              (saving || !formValid) && styles.disabled,
+              saving && styles.disabled,
+              !saving && !formValid && styles.primaryIdle,
             ]}
           >
-            <Text style={styles.primaryButtonText}>
+            <Text
+              style={[
+                styles.primaryButtonText,
+                !saving && !formValid && styles.primaryIdleText,
+              ]}
+            >
               {saving ? "Сохранение..." : "Сохранить"}
             </Text>
           </TouchableOpacity>
@@ -869,6 +875,17 @@ const styles = StyleSheet.create({
     color: "#3F6B5B",
     fontSize: 16,
     fontWeight: "600",
+  },
+
+  // Не всё заполнено: серая и плоская (как components/PrimaryButton).
+  primaryIdle: {
+    backgroundColor: "#E1E8E4",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+
+  primaryIdleText: {
+    color: "#7E988B",
   },
 
   disabled: {

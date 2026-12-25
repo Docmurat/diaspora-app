@@ -33,6 +33,7 @@ import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { signInUser } from "../services/sessionService";
+import PrimaryButton from "../components/PrimaryButton";
 
 const glassInputProps = {
   radius: 16,
@@ -276,27 +277,16 @@ export default function ForgotPasswordScreen() {
           {!!error && <Text style={styles.error}>{error}</Text>}
           {!!info && <Text style={styles.info}>{info}</Text>}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <PrimaryButton
             onPress={step === 1 ? sendCode : saveNewPassword}
+            ready={step === 1
+                ? !!cleanEmail
+                : !!code.trim() && pass1.length >= 6 && pass1 === pass2}
+            busy={busy}
             style={styles.primaryShadow}
           >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
-            >
-              <View style={styles.buttonInner}>
-                <Text style={styles.primaryButtonText}>
-                  {busy
-                    ? "…"
-                    : step === 1
-                      ? t("forgot.sendCode")
-                      : t("forgot.save")}
-                </Text>
-              </View>
-            </Glass>
-          </TouchableOpacity>
+            {busy ? "…" : step === 1 ? t("forgot.sendCode") : t("forgot.save")}
+          </PrimaryButton>
 
           {step === 2 && (
             <>

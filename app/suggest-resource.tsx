@@ -41,6 +41,7 @@ import {
   RESOURCE_TITLE_MAX,
   suggestResource,
 } from "../services/resourcesService";
+import PrimaryButton from "../components/PrimaryButton";
 
 const glassInputProps = {
   radius: 16,
@@ -260,27 +261,14 @@ export default function SuggestResourceScreen() {
 
         {!!error && <Text style={styles.error}>{error}</Text>}
 
-        <TouchableOpacity
-          activeOpacity={0.85}
+        <PrimaryButton
           onPress={handleSend}
-          disabled={sending || !formValid}
-          style={[
-            styles.primaryShadow,
-            (sending || !formValid) && styles.disabled,
-          ]}
+          ready={formValid}
+          busy={sending}
+          style={styles.primaryShadow}
         >
-          <Glass
-            radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
-          >
-            <View style={styles.buttonInner}>
-              <Text style={styles.primaryButtonText}>
-                {sending ? t("common.sending") : t("feedback.submit")}
-              </Text>
-            </View>
-          </Glass>
-        </TouchableOpacity>
+          {sending ? t("common.sending") : t("feedback.submit")}
+        </PrimaryButton>
       </KeyboardAwareScrollView>
     </View>
   );

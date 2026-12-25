@@ -7,7 +7,6 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Platform,
   StyleSheet,
   Text,
@@ -22,6 +21,7 @@ import { validateInviteCode } from "../services/inviteService";
 
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import PrimaryButton from "../components/PrimaryButton";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -110,26 +110,14 @@ export default function InviteScreen() {
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <PrimaryButton
             onPress={handleCheck}
-            disabled={checking}
-            style={[styles.primaryShadow, checking && styles.disabled]}
+            ready={!!code.trim()}
+            busy={checking}
+            style={styles.primaryShadow}
           >
-            <Glass
-              radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
-            >
-              <View style={styles.buttonInner}>
-                {checking ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.primaryButtonText}>{t("common.continue")}</Text>
-                )}
-              </View>
-            </Glass>
-          </TouchableOpacity>
+            {checking ? t("common.checking") : t("common.continue")}
+          </PrimaryButton>
 
           <Text style={styles.hint}>{t("invite.noInvite")}</Text>
 

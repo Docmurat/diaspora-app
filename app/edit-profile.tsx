@@ -54,6 +54,8 @@ import {
   formatBirthDateInput,
   normalizeBirthDate,
 } from "../store/user";
+import { missingFieldsText } from "../lib/missingFields";
+import PrimaryButton from "../components/PrimaryButton";
 
 const categories = [
   "Медицина",
@@ -72,6 +74,8 @@ const categories = [
   "Дом и быт",
   "Другое",
 ];
+
+const LOCATION_LABELS = ["Страна", "Город"];
 
 const glassInputProps = {
   radius: 16,
@@ -179,8 +183,9 @@ export default function EditProfileScreen() {
   );
 
   const formValid =
+    !!email.trim() &&
     !!phone.trim() &&
-    !!birthDateInput.trim() &&
+    !!normalizeBirthDate(birthDateInput) &&
     locationsValid(locations) &&
     categoryValid &&
     !!profession.trim() &&
@@ -224,16 +229,17 @@ export default function EditProfileScreen() {
   const handleSave = async () => {
     if (saving) return;
 
-    if (
-      !email.trim() ||
-      !phone.trim() ||
-      !birthDateInput.trim() ||
-      !locationsValid(locations) ||
-      !category.trim() ||
-      !profession.trim() ||
-      !bio.trim()
-    ) {
-      setError(t("register.error.fillAll"));
+    const required = [
+      { ok: !!email.trim(), labels: ["register.ph.email"] },
+      { ok: !!phone.trim(), labels: ["register.ph.phone"] },
+      { ok: !!birthDateInput.trim(), labels: ["register.ph.birthDate"] },
+      { ok: locationsValid(locations), labels: LOCATION_LABELS },
+      { ok: !!category.trim(), labels: ["register.ph.category"] },
+      { ok: !!profession.trim(), labels: ["register.ph.profession"] },
+      { ok: !!bio.trim(), labels: ["register.ph.bio"] },
+    ];
+    if (required.some((field) => !field.ok)) {
+      setError(missingFieldsText(required));
       return;
     }
 
@@ -746,28 +752,14 @@ export default function EditProfileScreen() {
               </Glass>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <PrimaryButton
               onPress={handleSave}
-              disabled={saving || !formValid}
-              style={[
-                styles.primaryShadow,
-                styles.primaryHalf,
-                (saving || !formValid) && styles.disabled,
-              ]}
+              ready={formValid}
+              busy={saving}
+              style={[styles.primaryShadow, styles.primaryHalf]}
             >
-              <Glass
-                radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
-              >
-                <View style={styles.buttonInner}>
-                  <Text style={styles.primaryButtonText}>
-                    {saving ? t("edit.saving") : t("edit.save")}
-                  </Text>
-                </View>
-              </Glass>
-            </TouchableOpacity>
+              {saving ? t("edit.saving") : t("edit.save")}
+            </PrimaryButton>
           </View>
       </KeyboardAwareScrollView>
 

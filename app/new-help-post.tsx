@@ -304,7 +304,13 @@ export default function NewHelpPostScreen() {
   };
 
   const submit = async () => {
-    if (!canSubmit || !postType) return;
+    if (submitting) return;
+    if (!canSubmit || !postType) {
+      // Серая кнопка: говорим, чего не хватает (про пустой скрытый блок
+      // подсказка уже висит на экране).
+      if (!hiddenBlockEmpty) setError(t("register.error.fillAll"));
+      return;
+    }
 
     const limitError = checkHelpFileLimits(
       files.map(({ isImage, ...file }) => file),
@@ -759,15 +765,23 @@ export default function NewHelpPostScreen() {
         )}
 
         <TouchableOpacity
-          style={[styles.submitButton, !canSubmit && styles.submitDisabled]}
+          style={[
+            styles.submitButton,
+            submitting && styles.submitBusy,
+            !submitting && !canSubmit && styles.submitIdle,
+          ]}
           activeOpacity={0.85}
-          disabled={!canSubmit}
+          disabled={submitting}
           onPress={submit}
         >
           {submitting ? (
             <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
-            <Text style={styles.submitText}>{t("newPost.publish")}</Text>
+            <Text
+              style={[styles.submitText, !canSubmit && styles.submitIdleText]}
+            >
+              {t("newPost.publish")}
+            </Text>
           )}
         </TouchableOpacity>
 
@@ -1180,7 +1194,18 @@ const styles = StyleSheet.create({
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
-  submitDisabled: {
+  // Не всё заполнено: серая и плоская (как components/PrimaryButton).
+  submitIdle: {
+    backgroundColor: "#E1E8E4",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+
+  submitIdleText: {
+    color: "#7E988B",
+  },
+
+  submitBusy: {
     opacity: 0.7,
   },
 
