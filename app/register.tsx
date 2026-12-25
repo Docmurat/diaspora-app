@@ -41,6 +41,7 @@ import {
 import { formatBirthDateInput, normalizeBirthDate } from "../store/user";
 
 import { t, tCategory, useLanguage } from "../services/i18nService";
+import { tidyHandle } from "../services/contactsService";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -882,7 +883,10 @@ export default function RegisterScreen() {
                   setTelegram(text);
                   setError("");
                 }}
+                // Ссылка, «@ник» или просто ник — оставляем только ник.
+                onBlur={() => setTelegram(tidyHandle(telegram))}
                 autoCapitalize="none"
+                autoCorrect={false}
               />
             </Glass>
 
@@ -896,7 +900,10 @@ export default function RegisterScreen() {
                   setInstagram(text);
                   setError("");
                 }}
+                // Ссылка, «@ник» или просто ник — оставляем только ник.
+                onBlur={() => setInstagram(tidyHandle(instagram))}
                 autoCapitalize="none"
+                autoCorrect={false}
               />
             </Glass>
 

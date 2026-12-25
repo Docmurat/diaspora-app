@@ -35,7 +35,9 @@ import { Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import {
+  formatHandle,
   normalizeHandle,
+  tidyHandle,
   normalizePhone,
 } from "../services/contactsService";
 import {
@@ -131,8 +133,8 @@ export default function ModerationEditProfileScreen() {
       setCategory(data.category || "");
       setProfession(data.profession || "");
       setBio(data.bio || "");
-      setTelegram(data.telegram || "");
-      setInstagram(data.instagram || "");
+      setTelegram(formatHandle(data.telegram));
+      setInstagram(formatHandle(data.instagram));
       setExtraInfo(data.extra_info || "");
       setAvatarUri(data.avatar_path || "");
       setAvatarMarkedForRemoval(false);
@@ -493,7 +495,7 @@ export default function ModerationEditProfileScreen() {
           />
 
           <TextInput
-            placeholder="Чем могу быть полезен *"
+            placeholder="Чем я могу быть полезен сообществу? *"
             placeholderTextColor="#8FA79A"
             style={[styles.input, styles.textArea]}
             value={bio}
@@ -506,7 +508,7 @@ export default function ModerationEditProfileScreen() {
           />
 
           <TextInput
-            placeholder="Telegram"
+            placeholder="Telegram, например @murat123"
             placeholderTextColor="#8FA79A"
             style={styles.input}
             value={telegram}
@@ -514,10 +516,14 @@ export default function ModerationEditProfileScreen() {
               setTelegram(text);
               setError("");
             }}
+            // Ссылка, «@ник» или просто ник — оставляем только ник.
+            onBlur={() => setTelegram(tidyHandle(telegram))}
+            autoCapitalize="none"
+            autoCorrect={false}
           />
 
           <TextInput
-            placeholder="Instagram"
+            placeholder="Instagram, например @murat123"
             placeholderTextColor="#8FA79A"
             style={styles.input}
             value={instagram}
@@ -525,6 +531,10 @@ export default function ModerationEditProfileScreen() {
               setInstagram(text);
               setError("");
             }}
+            // Ссылка, «@ник» или просто ник — оставляем только ник.
+            onBlur={() => setInstagram(tidyHandle(instagram))}
+            autoCapitalize="none"
+            autoCorrect={false}
           />
 
           <TextInput

@@ -54,6 +54,7 @@ import { getAgeFromBirthDate } from "../store/user";
 
 import { t, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
+import LinkedText from "../components/LinkedText";
 import PhotoViewer from "../components/PhotoViewer";
 
 function formatCreatedAt(dateString?: string | null) {
@@ -67,43 +68,6 @@ function formatCreatedAt(dateString?: string | null) {
     month: "2-digit",
     year: "numeric",
   });
-}
-
-const DETECTABLE_LINK_REGEX =
-  /((?:https?:\/\/|www\.|t\.me\/|telegram\.me\/|instagram\.com\/|facebook\.com\/|linkedin\.com\/|github\.com\/|x\.com\/|twitter\.com\/)[^\s]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
-
-const EMAIL_REGEX = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-
-function splitTextWithLinks(text: string) {
-  return text.split(DETECTABLE_LINK_REGEX);
-}
-
-function trimTrailingPunctuation(value: string) {
-  return value.replace(/[),.!?;:]+$/g, "");
-}
-
-function isEmail(value: string) {
-  return EMAIL_REGEX.test(value.trim());
-}
-
-function looksLikeLink(value: string) {
-  const trimmed = value.trim();
-
-  if (!trimmed) return false;
-  if (isEmail(trimmed)) return true;
-
-  return /^(https?:\/\/|www\.|t\.me\/|telegram\.me\/|instagram\.com\/|facebook\.com\/|linkedin\.com\/|github\.com\/|x\.com\/|twitter\.com\/)/i.test(
-    trimmed,
-  );
-}
-
-function buildOpenableLink(value: string) {
-  const trimmed = trimTrailingPunctuation(value.trim());
-
-  if (isEmail(trimmed)) return `mailto:${trimmed}`;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-
-  return `https://${trimmed}`;
 }
 
 // Без крутилки (24.12.2026): последняя загруженная анкета каждого
@@ -699,59 +663,6 @@ export default function UserProfileScreen() {
     }
   };
 
-  const handleOpenDetectedLink = async (rawValue: string) => {
-    try {
-      const url = buildOpenableLink(rawValue);
-      const canOpen = await Linking.canOpenURL(url);
-
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert(t("common.error"), t("profile.open.link"));
-      }
-    } catch {
-      Alert.alert(t("common.error"), t("profile.open.link"));
-    }
-  };
-
-  const renderTextWithLinks = (text?: string | null) => {
-    if (!text) return <Text style={styles.infoText}>—</Text>;
-
-    const parts = splitTextWithLinks(text);
-
-    return (
-      <Text style={styles.infoText}>
-        {parts.map((part, index) => {
-          if (!part) return null;
-
-          const trimmed = trimTrailingPunctuation(part);
-
-          if (looksLikeLink(trimmed)) {
-            const trailing = part.slice(trimmed.length);
-
-            return (
-              <Text key={`${trimmed}-${index}`}>
-                <Text
-                  style={styles.linkText}
-                  onPress={() => handleOpenDetectedLink(trimmed)}
-                >
-                  {trimmed}
-                </Text>
-                {!!trailing && <Text style={styles.infoText}>{trailing}</Text>}
-              </Text>
-            );
-          }
-
-          return (
-            <Text key={`${part}-${index}`} style={styles.infoText}>
-              {part}
-            </Text>
-          );
-        })}
-      </Text>
-    );
-  };
-
   const renderMenu = () => {
     if (isOwnProfile || isModerationMode) return null;
 
@@ -1253,7 +1164,7 @@ export default function UserProfileScreen() {
             style={styles.quoteBlock}
           >
             <Text style={styles.quoteMark}>“</Text>
-            <Text style={styles.quoteText}>{user.bio || "—"}</Text>
+            <LinkedText text={user.bio} style={styles.quoteText} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -1383,7 +1294,7 @@ export default function UserProfileScreen() {
               activeOpacity={1}
             >
               <Text style={styles.infoTitle}>{t("profile.h.extra")}</Text>
-              {renderTextWithLinks(user.extra_info)}
+              <LinkedText text={user.extra_info} style={styles.infoText} />
             </TouchableOpacity>
           )}
         </ScrollView>

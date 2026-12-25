@@ -2,25 +2,47 @@
 // WhatsApp. Одно правило в одном месте — в базе храним чистое имя без
 // «@» и ссылок, а все экраны показывают его одинаково.
 
-const LINK_PREFIX =
-  /^(https?:\/\/)?(www\.)?(t\.me\/|telegram\.me\/|instagram\.com\/)/i;
+// Ссылка на профиль где угодно в тексте; t.me/s/имя — веб-просмотр.
+const PROFILE_LINK =
+  /(?:t\.me|telegram\.me|telegram\.dog|instagram\.com|instagr\.am)\/(?:s\/|_u\/)?@?([A-Za-z0-9._]+)/i;
+const APP_LINK = /(?:domain|username)=([A-Za-z0-9._]+)/i; // tg://resolve?domain=…
+// Подписи, которые пишут рядом с ником: «инста: doc_murat».
+const LABELS =
+  /(?:telegram|телеграмм?|телега|тг|tg|instagram|инстаграмм?|инста|insta|inst|мой|my|ник|nick|аккаунт|account)(?=[\s:—–-]|$)[\s:—–-]*/gi;
 
-// «@doc_murat», «doc_murat», «https://instagram.com/doc_murat/» →
-// «doc_murat». Явную белиберду (с пробелами) не трогаем — сохраняем
-// как ввели (решение владельца).
+// Оставляет от ввода только ник, как бы человек его ни вставил
+// (26.12.2026): «@doc_murat», «doc_murat», «https://instagram.com/
+// doc_murat/?igsh=…», «t.me/doc_murat», «инста: doc_murat» → «doc_murat».
+// Не разобрали (пробелы, несколько слов) — сохраняем как ввели
+// (решение владельца).
 export function normalizeHandle(raw?: string | null): string | null {
-  const trimmed = (raw || "").trim();
+  const trimmed = (raw || "").replace(/[\u200B-\u200F\uFEFF]/g, "").trim();
   if (!trimmed) return null;
 
-  const withoutLink = trimmed.replace(LINK_PREFIX, "");
-  const username = withoutLink
-    .replace(/^@+/, "")
-    .replace(/[/?#].*$/, "")
-    .trim();
+  const clean = (name: string) => name.replace(/\.+$/, "");
 
-  if (!username || /\s/.test(username)) return trimmed;
+  // Приглашение в группу или номер (t.me/+…) — это не ник.
+  if (/t\.me\/(\+|joinchat)/i.test(trimmed)) return trimmed;
 
-  return username;
+  const link = trimmed.match(PROFILE_LINK) || trimmed.match(APP_LINK);
+  if (link && clean(link[1])) return clean(link[1]);
+
+  const at = trimmed.match(/(?:^|[\s:(])@+\s?([A-Za-z0-9._]+)/);
+  if (at && clean(at[1])) return clean(at[1]);
+
+  // «telegram» целиком может быть и ником — подписи снимаем, только если
+  // после них что-то осталось.
+  const username = trimmed.replace(LABELS, "").trim() || trimmed;
+  if (/^[A-Za-z0-9._]+$/.test(username) && clean(username)) {
+    return clean(username);
+  }
+
+  return trimmed;
+}
+
+// Ушли из поля — сразу показываем, что получилось: «@doc_murat».
+export function tidyHandle(raw?: string | null): string {
+  return formatHandle(normalizeHandle(raw));
 }
 
 // Показ в анкетах: чистое имя — с собакой («@doc_murat»),

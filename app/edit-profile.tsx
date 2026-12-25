@@ -23,7 +23,9 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
 import {
+  formatHandle,
   normalizeHandle,
+  tidyHandle,
   normalizePhone,
 } from "../services/contactsService";
 import {
@@ -144,8 +146,8 @@ export default function EditProfileScreen() {
         setCategory(profile.category || "");
         setProfession(profile.profession || "");
         setBio(profile.bio || "");
-        setTelegram(profile.telegram || "");
-        setInstagram(profile.instagram || "");
+        setTelegram(formatHandle(profile.telegram));
+        setInstagram(formatHandle(profile.instagram));
         setExtraInfo(profile.extra_info || "");
         setAvatarUri(profile.avatar_path || "");
         setAvatarMarkedForRemoval(false);
@@ -678,7 +680,7 @@ export default function EditProfileScreen() {
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
-              placeholder="Telegram"
+              placeholder={t("register.ph.telegram")}
               placeholderTextColor="#8FA79A"
               style={styles.input}
               value={telegram}
@@ -686,13 +688,16 @@ export default function EditProfileScreen() {
                 setTelegram(text);
                 setError("");
               }}
+              // Ссылка, «@ник» или просто ник — оставляем только ник.
+              onBlur={() => setTelegram(tidyHandle(telegram))}
               autoCapitalize="none"
+              autoCorrect={false}
             />
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
-              placeholder="Instagram"
+              placeholder={t("register.ph.instagram")}
               placeholderTextColor="#8FA79A"
               style={styles.input}
               value={instagram}
@@ -700,7 +705,10 @@ export default function EditProfileScreen() {
                 setInstagram(text);
                 setError("");
               }}
+              // Ссылка, «@ник» или просто ник — оставляем только ник.
+              onBlur={() => setInstagram(tidyHandle(instagram))}
               autoCapitalize="none"
+              autoCorrect={false}
             />
           </Glass>
 

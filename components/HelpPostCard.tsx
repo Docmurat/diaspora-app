@@ -5,29 +5,31 @@
 // «+N»), счётчики комментариев и фото. Карточка целиком открывает пост.
 
 import { Ionicons } from "@expo/vector-icons";
-import { Image, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { HelpFeedItem } from "../services/helpService";
 
 import { t, tCategory } from "../services/i18nService";
+import { splitLinks } from "../lib/links";
 import CachedImage from "./CachedImage";
+import { openLink } from "./LinkedText";
 
-// Живые ссылки в тексте (Веха 67, решение владельца 10.09): режем текст
-// по адресам http(s)://…, адресные куски — нажимаемые и подчёркнутые.
+// Живые ссылки в тексте (Веха 67, решение владельца 10.09): адресные
+// куски — нажимаемые и подчёркнутые. Что считать адресом — общее правило
+// lib/links.ts (26.12.2026: и просто «сайт.ru»).
 // Общая для карточек ленты и экрана поста (экспорт — как formatPostDate).
 export function linkifyText(text: string, keyPrefix: string) {
-  const parts = text.split(/(https?:\/\/[^\s]+)/g);
-  return parts.map((part, i) =>
-    /^https?:\/\//.test(part) ? (
+  return splitLinks(text).map((part, i) =>
+    part.url ? (
       <Text
         key={`${keyPrefix}-l${i}`}
         style={styles.linkText}
-        onPress={() => Linking.openURL(part)}
+        onPress={() => openLink(part.url as string)}
       >
-        {part}
+        {part.text}
       </Text>
     ) : (
-      part
+      part.text
     ),
   );
 }

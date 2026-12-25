@@ -42,6 +42,7 @@ import { signOutUser } from "../../services/sessionService";
 import { getAgeFromBirthDate } from "../../store/user";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
+import LinkedText from "../../components/LinkedText";
 import PhotoViewer from "../../components/PhotoViewer";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -290,75 +291,6 @@ export default function ProfileScreen() {
     } catch (e) {
       Alert.alert(t("common.error"), t("profile.open.instagram"));
     }
-  };
-
-  const renderTextWithLinks = (text?: string | null) => {
-    if (!text) return <Text style={styles.infoText}>—</Text>;
-
-    const parts = text.split(
-      /(\bhttps?:\/\/[^\s]+|\bwww\.[^\s]+|(?:^|\s)@[\w.]+|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b)/g,
-    );
-
-    return (
-      <Text style={styles.infoText}>
-        {parts.map((part, index) => {
-          if (!part) return null;
-
-          const trimmed = part.trim();
-          const isEmail = /^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(trimmed);
-          const isTelegram = /^@[\w.]+$/.test(trimmed);
-          const isUrl = /^(https?:\/\/|www\.)/i.test(trimmed);
-
-          if (isEmail) {
-            return (
-              <Text
-                key={index}
-                style={styles.linkText}
-                onPress={() => Linking.openURL(`mailto:${trimmed}`)}
-              >
-                {part}
-              </Text>
-            );
-          }
-
-          if (isTelegram) {
-            const username = trimmed.replace(/^@/, "");
-            return (
-              <Text
-                key={index}
-                style={styles.linkText}
-                onPress={async () => {
-                  const appUrl = `tg://resolve?domain=${username}`;
-                  const canOpenApp = await Linking.canOpenURL(appUrl);
-                  await Linking.openURL(
-                    canOpenApp ? appUrl : `https://t.me/${username}`,
-                  );
-                }}
-              >
-                {part}
-              </Text>
-            );
-          }
-
-          if (isUrl) {
-            const url = trimmed.startsWith("http")
-              ? trimmed
-              : `https://${trimmed}`;
-            return (
-              <Text
-                key={index}
-                style={styles.linkText}
-                onPress={() => Linking.openURL(url)}
-              >
-                {part}
-              </Text>
-            );
-          }
-
-          return <Text key={index}>{part}</Text>;
-        })}
-      </Text>
-    );
   };
 
   if (!fontsLoaded) {
@@ -711,7 +643,7 @@ export default function ProfileScreen() {
             style={styles.infoBlock}
           >
             <Text style={styles.infoTitle}>{t("cab.h.bio")}</Text>
-            {renderTextWithLinks(user.bio)}
+            <LinkedText text={user.bio} style={styles.infoText} />
           </TouchableOpacity>
 
           {!!user.email && (
@@ -784,7 +716,7 @@ export default function ProfileScreen() {
               style={styles.infoBlock}
             >
               <Text style={styles.infoTitle}>{t("profile.h.extra")}</Text>
-              {renderTextWithLinks(user.extra_info)}
+              <LinkedText text={user.extra_info} style={styles.infoText} />
             </TouchableOpacity>
           )}
         </ScrollView>

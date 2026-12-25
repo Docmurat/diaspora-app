@@ -1,56 +1,51 @@
-import { Text, Linking, StyleSheet } from 'react-native';
+// Текст с живыми ссылками: адреса подчёркнуты и открываются нажатием.
+// Что считать адресом — решает lib/links.ts (общее правило). Для анкет:
+// «@имя» здесь тоже ссылка — на Телеграм.
+
+import { Alert, Linking, StyleProp, StyleSheet, Text, TextStyle } from "react-native";
+
+import { splitLinks } from "../lib/links";
+import { t } from "../services/i18nService";
 
 type Props = {
-  text: string;
+  text?: string | null;
+  style?: StyleProp<TextStyle>;
+  linkStyle?: StyleProp<TextStyle>;
 };
 
-const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
+export async function openLink(url: string) {
+  try {
+    await Linking.openURL(url);
+  } catch {
+    Alert.alert(t("common.error"), t("profile.open.link"));
+  }
+}
 
-export default function LinkedText({ text }: Props) {
-  if (!text) return null;
-
-  const parts = text.split(urlRegex);
+export default function LinkedText({ text, style, linkStyle }: Props) {
+  if (!text) return <Text style={style}>—</Text>;
 
   return (
-    <Text style={styles.base}>
-      {parts.map((part, index) => {
-        const isLink = urlRegex.test(part);
-        urlRegex.lastIndex = 0;
-
-        if (!isLink) {
-          return (
-            <Text key={index} style={styles.base}>
-              {part}
-            </Text>
-          );
-        }
-
-        const normalizedUrl = part.startsWith('http') ? part : `https://${part}`;
-
-        return (
+    <Text style={style}>
+      {splitLinks(text, true).map((part, i) =>
+        part.url ? (
           <Text
-            key={index}
-            style={styles.link}
-            onPress={() => Linking.openURL(normalizedUrl)}
+            key={i}
+            style={[styles.link, linkStyle]}
+            onPress={() => openLink(part.url as string)}
           >
-            {part}
+            {part.text}
           </Text>
-        );
-      })}
+        ) : (
+          part.text
+        ),
+      )}
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#444',
-  },
   link: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#2E7D32',
-    textDecorationLine: 'underline',
+    color: "#3F6B5B",
+    textDecorationLine: "underline",
   },
 });

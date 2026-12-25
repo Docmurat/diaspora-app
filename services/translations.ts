@@ -342,19 +342,19 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Усталыкъ *",
   },
   "register.ph.bio": {
-    ru: "Чем могу быть полезен *",
-    en: "How I can help *",
+    ru: "Чем я могу быть полезен сообществу? *",
+    en: "How can I help the community? *",
     kb: "Не бла болушаллыкъма *",
   },
   "register.ph.telegram": {
-    ru: "Telegram (необязательно)",
-    en: "Telegram (optional)",
-    kb: "Telegram (борчлу тюлдю)",
+    ru: "Telegram, например @murat123",
+    en: "Telegram, e.g. @murat123",
+    kb: "Telegram: @murat123",
   },
   "register.ph.instagram": {
-    ru: "Instagram (необязательно)",
-    en: "Instagram (optional)",
-    kb: "Instagram (борчлу тюлдю)",
+    ru: "Instagram, например @murat123",
+    en: "Instagram, e.g. @murat123",
+    kb: "Instagram: @murat123",
   },
   "register.consent.pdn": {
     ru: "Я даю согласие на обработку моих персональных данных (текст согласия)",
@@ -1526,8 +1526,8 @@ export const STRINGS: Record<string, Entry> = {
     kb: "ДЖУМУШ",
   },
   "cab.h.bio": {
-    ru: "ЧЕМ МОГУ БЫТЬ ПОЛЕЗЕН",
-    en: "HOW I CAN HELP",
+    ru: "ЧЕМ МОГУ БЫТЬ ПОЛЕЗЕН СООБЩЕСТВУ",
+    en: "HOW I CAN HELP THE COMMUNITY",
     kb: "НЕ БЛА БОЛУШАЛЛЫКЪМА",
   },
   "cab.copy.category": {
