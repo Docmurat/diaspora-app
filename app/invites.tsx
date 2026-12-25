@@ -10,7 +10,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Linking,
   Platform,
   ScrollView,
@@ -31,6 +30,7 @@ import {
   getMyInvites,
   markInviteAsSent,
 } from "../services/inviteService";
+import CachedImage from "../components/CachedImage";
 
 type TabType = "created" | "sent" | "invited";
 
@@ -439,7 +439,7 @@ export default function Invites() {
                   });
                 }}
               >
-                <Image
+                <CachedImage
                   source={
                     item.avatar_path
                       ? { uri: item.avatar_path }

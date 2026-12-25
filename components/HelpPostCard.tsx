@@ -12,6 +12,7 @@ import { HelpFeedItem } from "../services/helpService";
 import { t, tCategory } from "../services/i18nService";
 import { splitLinks } from "../lib/links";
 import CachedImage from "./CachedImage";
+import ChatPhoto from "./ChatPhoto";
 import { openLink } from "./LinkedText";
 
 // Живые ссылки в тексте (Веха 67, решение владельца 10.09): адресные
@@ -218,7 +219,15 @@ export default function HelpPostCard({
                 post.thumbUrls.length === 1 && styles.thumbWrapSingle,
               ]}
             >
-              <CachedImage source={{ uri: url }} style={styles.thumb} resizeMode="cover" />
+              {/* Лента из памяти телефона хранит адрес без подписи (до «?»):
+                  фото берётся из памяти телефона сразу, а живая ссылка
+                  подменяет его без мигания. */}
+              <ChatPhoto
+                liveUri={url.includes("?") ? url : null}
+                memoryUri={url.split("?")[0]}
+                cacheKey={url.split("?")[0]}
+                style={styles.thumb}
+              />
               {i === 2 && post.photoCount > 3 && (
                 <View style={styles.thumbMore}>
                   <Text style={styles.thumbMoreText}>+{post.photoCount - 3}</Text>

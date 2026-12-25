@@ -20,7 +20,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Platform,
   ScrollView,
@@ -43,6 +42,7 @@ import {
 import { prettyUrl } from "../services/resourcesService";
 import { Tekmet } from "./mingi";
 import { usePullRefresh } from "../lib/usePullRefresh";
+import CachedImage from "./CachedImage";
 
 const COLLAPSED_LINES = 3;
 function isLongText(text?: string | null): boolean {
@@ -157,7 +157,7 @@ export default function EventsSection({ lang, canManage }: Props) {
 
         <View style={styles.cardRow}>
           {!!item.image_url && (
-            <Image source={{ uri: item.image_url }} style={styles.cardImage} />
+            <CachedImage source={{ uri: item.image_url }} style={styles.cardImage} />
           )}
 
           <View style={styles.cardBody}>

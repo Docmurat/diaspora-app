@@ -12,7 +12,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Linking,
   Modal,
   Platform,
@@ -44,6 +43,7 @@ import { getAgeFromBirthDate } from "../../store/user";
 import { t, tCategory, useLanguage } from "../../services/i18nService";
 import LinkedText from "../../components/LinkedText";
 import PhotoViewer from "../../components/PhotoViewer";
+import CachedImage from "../../components/CachedImage";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -395,7 +395,7 @@ export default function ProfileScreen() {
             onPress={() => setAvatarModalVisible(true)}
             style={styles.avatarWrap}
           >
-            <Image
+            <CachedImage
               source={
                 user.avatar_path
                   ? { uri: user.avatar_path }

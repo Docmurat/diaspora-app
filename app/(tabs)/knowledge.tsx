@@ -30,7 +30,6 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Platform,
   ScrollView,
@@ -55,6 +54,7 @@ import {
   ResourceItem,
 } from "../../services/resourcesService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
+import CachedImage from "../../components/CachedImage";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -259,7 +259,7 @@ export default function KnowledgeScreen() {
               {/* Широкая картинка (горизонтальный логотип) — небольшой
                   полосой над названием, у левого края. */}
               {isWideImage(item.image_url) && (
-                <Image
+                <CachedImage
                   source={{ uri: item.image_url as string }}
                   style={styles.cardImageWide}
                 />
@@ -269,7 +269,7 @@ export default function KnowledgeScreen() {
                 {/* Квадратная картинка — слева от текста. Стрелка — знак
                   «откроется сайт». */}
                 {!!item.image_url && !isWideImage(item.image_url) && (
-                  <Image
+                  <CachedImage
                     source={{ uri: item.image_url }}
                     style={styles.cardImage}
                   />
