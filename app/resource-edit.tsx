@@ -42,9 +42,9 @@ import {
   deleteResource,
   getResource,
   isWideImage,
-  normalizeUrl,
   RESOURCE_DESCRIPTION_MAX,
   RESOURCE_TITLE_MAX,
+  sortResourceLinks,
   updateResource,
 } from "../services/resourcesService";
 import PrimaryButton from "../components/PrimaryButton";
@@ -73,6 +73,10 @@ export default function ResourceEditScreen() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
+  // Магазины приложений (Веха 82) — если ресурс это приложение.
+  const [urlAndroid, setUrlAndroid] = useState("");
+  const [urlRustore, setUrlRustore] = useState("");
+  const [urlIos, setUrlIos] = useState("");
   // Картинка: адрес с сервера (уже сохранённая), локальный файл после
   // кадрирования (новая) или пусто (без картинки).
   const [image, setImage] = useState("");
@@ -104,7 +108,16 @@ export default function ResourceEditScreen() {
           if (item) {
             setTitle(item.title);
             setDescription(item.description);
-            setUrl(item.url);
+            const links = sortResourceLinks({
+              url: item.url,
+              urlAndroid: item.url_android || "",
+              urlRustore: item.url_rustore || "",
+              urlIos: item.url_ios || "",
+            });
+            setUrl(links.site);
+            setUrlAndroid(links.play);
+            setUrlRustore(links.rustore);
+            setUrlIos(links.ios);
             setImage(item.image_url || "");
             setImageWide(isWideImage(item.image_url));
           } else {
@@ -127,7 +140,8 @@ export default function ResourceEditScreen() {
     };
   }, [resourceId]);
 
-  const formValid = !!title.trim() && !!description.trim() && !!url.trim();
+  const hasLink = [url, urlAndroid, urlRustore, urlIos].some((v) => !!v.trim());
+  const formValid = !!title.trim() && !!description.trim() && hasLink;
 
   // Выбор картинки из галереи → сразу окно кадрирования (как у фото
   // профиля в edit-profile).
@@ -162,12 +176,11 @@ export default function ResourceEditScreen() {
 
   const handleSave = async () => {
     if (!formValid) {
-      setError(t("feedback.error.fill"));
-      return;
-    }
-
-    if (!normalizeUrl(url)) {
-      setError("Проверьте ссылку: нужен адрес сайта, например site.ru");
+      setError(
+        !title.trim() || !description.trim()
+          ? t("feedback.error.fill")
+          : "Добавьте хотя бы одну ссылку: сайт или магазин приложений",
+      );
       return;
     }
 
@@ -180,6 +193,9 @@ export default function ResourceEditScreen() {
           title,
           description,
           url,
+          urlAndroid,
+          urlRustore,
+          urlIos,
           image,
           imageWide,
         });
@@ -188,6 +204,9 @@ export default function ResourceEditScreen() {
           title,
           description,
           url,
+          urlAndroid,
+          urlRustore,
+          urlIos,
           image,
           imageWide,
         });
@@ -197,7 +216,6 @@ export default function ResourceEditScreen() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Не удалось сохранить";
       setError(msg);
-      Alert.alert(t("common.error"), msg);
     } finally {
       setSaving(false);
     }
@@ -372,21 +390,43 @@ export default function ResourceEditScreen() {
           />
         </Glass>
 
-        <Glass {...glassInputProps} style={styles.inputWrap}>
-          <TextInput
-            style={styles.input}
-            value={url}
-            onChangeText={(text) => {
-              setUrl(text);
-              setError("");
-            }}
-            placeholder="Ссылка * (например, site.ru)"
-            placeholderTextColor="#8FA79A"
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-          />
-        </Glass>
+        {/* Ссылки: нужна хотя бы одна. Участник увидит только те, что
+            подходят его телефону (lib/resourceLinks.ts). */}
+        <Text style={styles.linksTitle}>Ссылки — хотя бы одна *</Text>
+        {[
+          {
+            value: url,
+            set: setUrl,
+            hint: "Сайт или Telegram (site.ru, t.me/имя)",
+          },
+          { value: urlAndroid, set: setUrlAndroid, hint: "Google Play" },
+          { value: urlRustore, set: setUrlRustore, hint: "RuStore" },
+          { value: urlIos, set: setUrlIos, hint: "App Store" },
+        ].map((field) => (
+          <Glass
+            key={field.hint}
+            {...glassInputProps}
+            style={styles.inputWrap}
+          >
+            <TextInput
+              style={styles.input}
+              value={field.value}
+              onChangeText={(text) => {
+                field.set(text);
+                setError("");
+              }}
+              placeholder={field.hint}
+              placeholderTextColor="#8FA79A"
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+            />
+          </Glass>
+        ))}
+        <Text style={styles.linksHint}>
+          Магазины — если это приложение. На Android человек увидит Google
+          Play и RuStore, на iPhone — App Store, на компьютере — всё.
+        </Text>
 
         <Text style={styles.requiredHint}>{t("register.requiredHint")}</Text>
 
@@ -597,6 +637,23 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 14,
     textAlignVertical: "top",
+  },
+
+  linksTitle: {
+    fontSize: 13.5,
+    fontWeight: "600",
+    color: "#3F6B5B",
+    marginTop: 6,
+    marginBottom: 10,
+    marginLeft: 4,
+  },
+
+  linksHint: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: "#7E988B",
+    marginBottom: 12,
+    marginLeft: 4,
   },
 
   requiredHint: {

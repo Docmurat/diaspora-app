@@ -2,8 +2,7 @@
 // Статьи — пока заглушка. АФИША — живой раздел (Веха 74), всё её
 // содержимое — в components/EventsSection.tsx; здесь только пилюля и
 // общая кнопка «+». РЕСУРСЫ — живой раздел (Веха 71):
-// список полезных сервисов карточками (картинка, название, описание,
-// адрес и стрелка; карточка целиком открывает ссылку),
+// список полезных сервисов карточками (components/ResourceCard.tsx),
 // кнопка «Предложить ресурс» у участников, «+» и карандаш — у
 // основателя и модераторов.
 //
@@ -30,7 +29,6 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -49,12 +47,10 @@ import {
   canManageResources,
   getCachedResources,
   getResources,
-  isWideImage,
-  prettyUrl,
   ResourceItem,
 } from "../../services/resourcesService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
-import CachedImage from "../../components/CachedImage";
+import ResourceCard from "../../components/ResourceCard";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -76,15 +72,6 @@ const SECTIONS = [
   },
 ];
 
-// Карточка ресурса: сколько строк описания видно в свёрнутом виде и
-// какое описание считать длинным (тогда появляется «Подробнее»).
-const COLLAPSED_LINES = 3;
-function isLongText(text?: string | null): boolean {
-  if (!text) return false;
-  const breaks = (text.match(/\n/g) || []).length;
-  return text.length > 140 || breaks >= 3;
-}
-
 export default function KnowledgeScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const insets = useSafeAreaInsets(); // кнопка «+» — над островком вкладок
@@ -104,8 +91,6 @@ export default function KnowledgeScreen() {
   const [loading, setLoading] = useState(!getCachedResources());
   const [loadFailed, setLoadFailed] = useState(false);
   const [canManage, setCanManage] = useState(false);
-  // Какие карточки развёрнуты (id → true). Сбрасывается при уходе с экрана.
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const isOnline = useOnline();
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -160,14 +145,6 @@ export default function KnowledgeScreen() {
       alive = false;
     };
   }, []);
-
-  const openResource = async (url: string) => {
-    try {
-      await Linking.openURL(url);
-    } catch (e) {
-      console.log("Не удалось открыть ссылку:", e);
-    }
-  };
 
   if (!fontsLoaded) {
     return <View style={styles.emptyBg} />;
@@ -250,101 +227,20 @@ export default function KnowledgeScreen() {
           )}
 
           {resources.map((item) => (
-            <TouchableOpacity
+            <ResourceCard
               key={item.id}
-              style={styles.card}
-              activeOpacity={0.85}
-              onPress={() => openResource(item.url)}
-            >
-              {/* Широкая картинка (горизонтальный логотип) — небольшой
-                  полосой над названием, у левого края. */}
-              {isWideImage(item.image_url) && (
-                <CachedImage
-                  source={{ uri: item.image_url as string }}
-                  style={styles.cardImageWide}
-                />
-              )}
-
-              <View style={styles.cardRow}>
-                {/* Квадратная картинка — слева от текста. Стрелка — знак
-                  «откроется сайт». */}
-                {!!item.image_url && !isWideImage(item.image_url) && (
-                  <CachedImage
-                    source={{ uri: item.image_url }}
-                    style={styles.cardImage}
-                  />
-                )}
-
-                <View style={styles.cardBody}>
-                  <View style={styles.cardTop}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
-
-                    {canManage && (
-                      <TouchableOpacity
-                        hitSlop={10}
-                        activeOpacity={0.7}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/resource-edit" as any,
-                            params: { id: item.id },
-                          })
-                        }
-                        style={styles.editButton}
-                      >
-                        <Feather name="edit-2" size={16} color="#96AC9E" />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-
-                  {/* 20.12: длинное описание — свёрнуто до 3 строк,
-                      «Подробнее» разворачивает (нажатие на остальную
-                      карточку по-прежнему открывает сайт). */}
-                  <Text
-                    style={styles.cardText}
-                    numberOfLines={
-                      isLongText(item.description) && !expanded[item.id]
-                        ? COLLAPSED_LINES
-                        : undefined
-                    }
-                  >
-                    {item.description}
-                  </Text>
-
-                  {isLongText(item.description) && (
-                    <TouchableOpacity
-                      hitSlop={8}
-                      activeOpacity={0.7}
-                      onPress={() =>
-                        setExpanded((prev) => ({
-                          ...prev,
-                          [item.id]: !prev[item.id],
-                        }))
-                      }
-                      style={styles.moreButton}
-                    >
-                      <Text style={styles.moreText}>
-                        {expanded[item.id]
-                          ? L("Свернуть", "Show less", "Къысхарт")
-                          : L("Подробнее", "Show more", "Толуракъ")}
-                      </Text>
-                      <Feather
-                        name={expanded[item.id] ? "chevron-up" : "chevron-down"}
-                        size={15}
-                        color="#69B78D"
-                      />
-                    </TouchableOpacity>
-                  )}
-
-                  <View style={styles.cardBottom}>
-                    <Text style={styles.cardUrl} numberOfLines={1}>
-                      {prettyUrl(item.url)}
-                    </Text>
-
-                    <Feather name="arrow-up-right" size={20} color="#69B78D" />
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
+              item={item}
+              lang={lang}
+              onEdit={
+                canManage
+                  ? () =>
+                      router.push({
+                        pathname: "/resource-edit" as any,
+                        params: { id: item.id },
+                      })
+                  : undefined
+              }
+            />
           ))}
 
           {/* Предложить ресурс — уходит администрации обращением. */}
@@ -586,102 +482,6 @@ const styles = StyleSheet.create({
     color: "#7E988B",
     textAlign: "center",
     maxWidth: 340,
-  },
-
-  // Карточка ресурса — белая, по правилу списков (как пост Стены).
-  card: {
-    borderRadius: 18,
-    borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
-    padding: 14,
-    marginBottom: 12,
-    ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
-  },
-
-  cardRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
-
-  // Широкая картинка 3:1 (900×300) — небольшой полосой над названием,
-  // у левого края (решение владельца 23.11: во всю ширину карточки
-  // было слишком крупно).
-  cardImageWide: {
-    width: 150,
-    height: 50,
-    borderRadius: 10,
-    marginBottom: 10,
-    backgroundColor: "#EAF4EE",
-  },
-
-  // Картинка ресурса — квадрат со скруглением (кадрируется при
-  // добавлении, 512×512).
-  cardImage: {
-    width: 64,
-    height: 64,
-    borderRadius: 16,
-    marginRight: 12,
-    backgroundColor: "#EAF4EE",
-  },
-
-  cardBody: {
-    flex: 1,
-    minWidth: 0,
-  },
-
-  cardTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
-
-  cardTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 16.5,
-    fontWeight: "600",
-    color: "#2F4A3C",
-  },
-
-  editButton: {
-    marginLeft: 10,
-    paddingTop: 2,
-    ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
-  },
-
-  cardText: {
-    fontSize: 14.5,
-    lineHeight: 21,
-    color: "#4E7364",
-    marginTop: 6,
-  },
-
-  moreButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    marginTop: 4,
-    gap: 2,
-  },
-
-  moreText: {
-    fontSize: 13.5,
-    fontWeight: "600",
-    color: "#69B78D",
-  },
-
-  cardBottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 10,
-  },
-
-  cardUrl: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 12.5,
-    color: "#96AC9E",
-    marginRight: 10,
   },
 
   suggestWrap: {

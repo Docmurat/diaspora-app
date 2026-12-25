@@ -15,6 +15,7 @@ import { decode } from "base64-arraybuffer";
 import * as FileSystem from "expo-file-system/legacy";
 import { Platform } from "react-native";
 
+import { linkKind } from "../lib/resourceLinks";
 import { supabase } from "../lib/supabase";
 import { sendAppealMessage } from "./moderationService";
 import { getMyProfile } from "./profileService";
@@ -25,12 +26,17 @@ export type ResourceItem = {
   title: string;
   description: string;
   url: string;
+  // Магазины приложений (Веха 82) — по желанию.
+  url_android: string | null;
+  url_rustore: string | null;
+  url_ios: string | null;
   // Полный адрес картинки на полке «resources»; null — без картинки.
   image_url: string | null;
 };
 
 const BUCKET = "resources";
-const FIELDS = "id, title, description, url, image_url";
+const FIELDS =
+  "id, title, description, url, url_android, url_rustore, url_ios, image_url";
 
 export const RESOURCE_TITLE_MAX = 80;
 export const RESOURCE_DESCRIPTION_MAX = 600;
@@ -166,22 +172,67 @@ type ResourceInput = {
   title: string;
   description: string;
   url: string;
+  urlAndroid?: string;
+  urlRustore?: string;
+  urlIos?: string;
   image?: string | null;
   imageWide?: boolean; // форма НОВОЙ картинки (для уже сохранённой не нужна)
 };
 
+// Ссылки раскладываем по адресу, а не по тому, в какое поле вставили:
+// ссылку на Google Play в поле «Сайт» кладём туда, где ей место.
+// Ошибка — текстом для экрана.
+export function sortResourceLinks(input: {
+  url: string;
+  urlAndroid?: string;
+  urlRustore?: string;
+  urlIos?: string;
+}) {
+  const sorted = { site: "", play: "", rustore: "", ios: "" };
+  const fields = [
+    { raw: input.url, name: "Сайт", store: false },
+    { raw: input.urlAndroid, name: "Google Play", store: true },
+    { raw: input.urlRustore, name: "RuStore", store: true },
+    { raw: input.urlIos, name: "App Store", store: true },
+  ];
+
+  for (const field of fields) {
+    if (!field.raw?.trim()) continue;
+    const url = normalizeUrl(field.raw);
+    if (!url) throw new Error(`Проверьте ссылку в поле «${field.name}»`);
+
+    const kind = linkKind(url);
+    if (kind === "play" || kind === "rustore" || kind === "ios") {
+      sorted[kind] = url;
+    } else if (field.store) {
+      throw new Error(
+        `В поле «${field.name}» нужна ссылка на страницу приложения в магазине`,
+      );
+    } else {
+      sorted.site = url;
+    }
+  }
+
+  return sorted;
+}
+
 function checkInput(input: ResourceInput) {
   const title = input.title.trim();
   const description = input.description.trim();
-  const url = normalizeUrl(input.url);
-
   if (!title || !description) throw new Error("Заполните название и описание");
-  if (!url) throw new Error("Проверьте ссылку: нужен адрес сайта");
+
+  const { site, play, rustore, ios } = sortResourceLinks(input);
+  // Основная ссылка в базе обязательна: нет сайта — первая из магазинов.
+  const url = site || play || rustore || ios;
+  if (!url) throw new Error("Добавьте хотя бы одну ссылку");
 
   return {
     title: title.slice(0, RESOURCE_TITLE_MAX),
     description: description.slice(0, RESOURCE_DESCRIPTION_MAX),
     url,
+    url_android: play || null,
+    url_rustore: rustore || null,
+    url_ios: ios || null,
   };
 }
 
