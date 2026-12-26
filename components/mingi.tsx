@@ -28,7 +28,7 @@ import Svg, {
 if (Platform.OS === "web" && typeof document !== "undefined") {
   // Метку меняем при каждом изменении правил, иначе старый стиль остаётся
   // висеть на странице и новые правила не применяются.
-  const STYLE_ID = "mingi-web-css-v7";
+  const STYLE_ID = "mingi-web-css-v8";
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
 
   if (!style) {
@@ -41,7 +41,13 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   // 2) точки-маркеры, которые браузер рисует у панели вкладок (она собрана
   //    из списка);
   // 3) слой пятен фона прибит к физическому экрану: клавиатура телефона
-  //    сжимает страницу, но не должна двигать фон.
+  //    сжимает страницу, но не должна двигать фон;
+  // 4) 26.12.2026, iPhone: Safari САМ увеличивает страницу, когда нажимают
+  //    на поле со шрифтом мельче 16px, и обратно не возвращает — экран
+  //    становится шире телефона и ездит за пальцем. Поэтому на iPhone в
+  //    полях ровно 16px, а щипок и двойное нажатие страницу не
+  //    увеличивают (в просмотре фото своё увеличение, оно работает);
+  // 5) страница не «оттягивается» за край — двигаются только списки.
   style.textContent = [
     "*:focus, *:focus-visible { outline: none !important; }",
     "ul, ol, [role='list'], [role='tablist'] {",
@@ -55,6 +61,15 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
     "  content: '' !important; color: transparent !important;",
     "  font-size: 0 !important;",
     "}",
+    "@supports (-webkit-touch-callout: none) {",
+    "  input:not([maxlength='6']), textarea, select {",
+    "    font-size: 16px !important;",
+    "  }",
+    "}",
+    "html, body {",
+    "  width: 100%; overflow: hidden; overscroll-behavior: none;",
+    "  touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%;",
+    "}",
   ].join("\n");
 
   // Просим мобильный браузер класть клавиатуру ПОВЕРХ страницы, а не
@@ -63,8 +78,8 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   if (viewportMeta) {
     viewportMeta.setAttribute(
       "content",
-      "width=device-width, initial-scale=1, shrink-to-fit=no, " +
-        "interactive-widget=resizes-visual",
+      "width=device-width, initial-scale=1, maximum-scale=1, " +
+        "shrink-to-fit=no, interactive-widget=resizes-visual",
     );
   }
 }

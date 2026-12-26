@@ -74,6 +74,14 @@
 > • Кнопки форм — components/PrimaryButton.tsx: серая, пока не всё
 >   заполнено, и объясняет, чего не хватает (lib/missingFields.ts).
 > • Анкета без прочерков — lib/profileRules.ts, components/BioHint.tsx.
+> • САЙТ НА IPHONE «ездил за пальцем» (26.12): Safari сам увеличивает
+>   страницу при нажатии на поле мельче 16px. Правила — в
+>   components/mingi.tsx (стиль mingi-web-css-v8 + viewport maximum-
+>   scale=1): поля 16px на iPhone, без щипка страницы, без оттягивания.
+>   Проверка на iPhone — за владельцем после А-Б-В.
+>   ⚠️ НАЙДЕНО: app/+html.tsx НЕ ДЕЙСТВУЕТ (web.output не static) — в
+>   собранном index.html нет ни манифеста, ни иконки, ни lang="ru".
+>   Чинить через public/index.html — предложено владельцу.
 > • Ждут карачаевского перевода (kb = null → русский): «Чем я могу быть
 >   полезен сообществу?», files.keepNote(Admin), files.expired, 30 дней архива
 >   в post.archivedNote/attachExpired, «Сообщение недоступно», «Обновить
