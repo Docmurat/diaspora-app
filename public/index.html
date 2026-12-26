@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Шаблон страницы сайта (26.12.2026). Сборка «npx expo export
+     --platform web» берёт его отсюда и сама вписывает программу.
+     Здесь: язык, название, иконка и описание для «На экран „Домой“». -->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <!-- То же значение ставит components/mingi.tsx — менять вместе. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no, interactive-widget=resizes-visual"
+    />
+    <title>Минги-Тау</title>
+    <meta name="description" content="Карачаево-Балкарское сообщество" />
+    <meta name="theme-color" content="#F4FAF4" />
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Минги-Тау" />
+
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Чтобы открыть «Минги-Тау», включите в браузере JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
