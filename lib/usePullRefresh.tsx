@@ -1,10 +1,12 @@
 // «Потяни вниз — обнови» (23.12.2026), как в Instagram и Telegram.
 // Даёт готовый RefreshControl для ScrollView: крутилка фирменного цвета,
-// пока идёт загрузка. На сайте жеста нет — там работает обычное
-// обновление страницы, вреда от RefreshControl нет.
+// пока идёт загрузка. На сайте (и на iPhone с экрана «Домой») жест свой —
+// components/WebPullRefresh.tsx.
 
 import { useCallback, useState } from "react";
-import { RefreshControl } from "react-native";
+import { Platform, RefreshControl } from "react-native";
+
+import WebPullRefresh from "../components/WebPullRefresh";
 
 export function usePullRefresh(load: () => Promise<unknown> | void) {
   const [refreshing, setRefreshing] = useState(false);
@@ -19,6 +21,10 @@ export function usePullRefresh(load: () => Promise<unknown> | void) {
       setRefreshing(false);
     }
   }, [load]);
+
+  if (Platform.OS === "web") {
+    return <WebPullRefresh refreshing={refreshing} onRefresh={onRefresh} />;
+  }
 
   return (
     <RefreshControl
