@@ -16,7 +16,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -57,6 +56,7 @@ import LinkedText from "../components/LinkedText";
 import { FilesList, FilesPicker } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
 import type { PickedFile } from "../services/moderationFiles";
+import GrowingInput from "../components/GrowingInput";
 
 type QueueTab = "new" | "in_progress" | "needs_revision" | "done";
 type OwnershipFilter = "all" | "mine";
@@ -2369,7 +2369,7 @@ export default function ModerationScreen() {
                           </>
                         ) : (
                           <>
-                            <TextInput
+                            <GrowingInput
                               style={styles.replyInput}
                               value={draft}
                               onChangeText={(text) =>
@@ -2741,7 +2741,7 @@ export default function ModerationScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{actionModal?.title}</Text>
 
-            <TextInput
+            <GrowingInput
               style={styles.modalInput}
               value={actionComment}
               onChangeText={setActionComment}

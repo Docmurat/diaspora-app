@@ -71,6 +71,7 @@ import { t, tCategory, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
 import PhotoViewer from "../components/PhotoViewer";
 import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
+import GrowingInput from "../components/GrowingInput";
 
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
@@ -621,7 +622,7 @@ export default function HelpPostScreen() {
 
                 {blockArmed && (
                   <View style={styles.reportBox}>
-                    <TextInput
+                    <GrowingInput
                       style={styles.reportInput}
                       multiline
                       placeholder="Причина блокировки — автор её увидит…"
@@ -758,7 +759,7 @@ export default function HelpPostScreen() {
 
           {reportOpen && !reportDone && (
             <View style={styles.reportBox}>
-              <TextInput
+              <GrowingInput
                 style={styles.reportInput}
                 multiline
                 placeholder={t("post.reportPh")}
@@ -1223,7 +1224,7 @@ export default function HelpPostScreen() {
 
                       {reportOpenHere && !reportedHere && (
                         <View style={styles.reportBox}>
-                          <TextInput
+                          <GrowingInput
                             style={styles.reportInput}
                             multiline
                             placeholder={t("post.reportCommentPh")}

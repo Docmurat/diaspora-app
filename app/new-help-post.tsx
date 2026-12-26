@@ -25,7 +25,6 @@ import {
   Platform,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -46,6 +45,7 @@ import {
 } from "../services/helpService";
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
+import GrowingInput from "../components/GrowingInput";
 
 // Размер файла человеческим языком: «2,4 МБ» / «310 КБ».
 function formatSize(bytes: number | null): string {
@@ -539,7 +539,7 @@ export default function NewHelpPostScreen() {
         {/* Текст */}
         <Text style={styles.label}>{t("newPost.text")}</Text>
 
-        <TextInput
+        <GrowingInput
           style={styles.bodyInput}
           multiline
           placeholder={t("newPost.textPh")}
@@ -663,7 +663,7 @@ export default function NewHelpPostScreen() {
               {t("newPost.hiddenComments", { категория: tCategory(category) })}
             </Text>
 
-            <TextInput
+            <GrowingInput
               style={styles.hiddenInput}
               multiline
               placeholder={t("newPost.hiddenTextPh")}

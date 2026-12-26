@@ -33,6 +33,7 @@ import LinkedText from "../components/LinkedText";
 import { FilesList, FilesPicker } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
 import type { PickedFile } from "../services/moderationFiles";
+import GrowingInput from "../components/GrowingInput";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -458,7 +459,7 @@ export default function ContactAdminScreen() {
           )}
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               style={[styles.input, styles.textArea]}
               value={message}
               onChangeText={(text) => {

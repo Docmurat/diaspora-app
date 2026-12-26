@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -23,6 +22,7 @@ import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { getSessionUser } from "../lib/authFast";
 import { useStackRoot } from "../lib/useStackRoot";
+import GrowingInput from "../components/GrowingInput";
 const glassCardProps = {
   radius: 18,
   tintColor: "rgba(255,255,255,0.55)",
@@ -387,7 +387,7 @@ export default function PendingApprovalScreen() {
             <Text style={styles.inputLabel}>{t("pending.msgLabel")}</Text>
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
-              <TextInput
+              <GrowingInput
                 style={styles.textArea}
                 value={resubmitMessage}
                 onChangeText={setResubmitMessage}

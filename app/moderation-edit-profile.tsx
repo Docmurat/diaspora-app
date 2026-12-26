@@ -55,6 +55,7 @@ import {
   workplacesForForm,
   workplacesProblem,
 } from "../components/workplaces";
+import GrowingInput from "../components/GrowingInput";
 
 const categories = [
   "Медицина",
@@ -524,7 +525,7 @@ export default function ModerationEditProfileScreen() {
             cities={formCities(locations)}
           />
 
-          <TextInput
+          <GrowingInput
             placeholder="Чем я могу быть полезен сообществу? *"
             placeholderTextColor="#8FA79A"
             style={[styles.input, styles.textArea]}
@@ -567,7 +568,7 @@ export default function ModerationEditProfileScreen() {
             autoCorrect={false}
           />
 
-          <TextInput
+          <GrowingInput
             placeholder="Дополнительные сведения (портфолио, отзывы, ссылки)"
             placeholderTextColor="#8FA79A"
             style={[styles.input, styles.textArea]}

@@ -25,6 +25,7 @@ import {
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
+import GrowingInput from "../components/GrowingInput";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -129,7 +130,7 @@ export default function RequestInviteScreen() {
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               placeholder={t("request.about")}
               placeholderTextColor="#8FA79A"
               style={[styles.input, styles.textArea]}

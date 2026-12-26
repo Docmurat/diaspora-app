@@ -24,6 +24,7 @@ import { DbUserProfile, getMyProfile } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
+import GrowingInput from "../components/GrowingInput";
 
 const glassInputProps = {
   radius: 16,
@@ -241,7 +242,7 @@ export default function RequestNameChangeScreen() {
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               placeholder={t("name.reasonPh")}
               placeholderTextColor="#8FA79A"
               style={[styles.input, styles.textArea]}

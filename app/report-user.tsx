@@ -10,7 +10,6 @@ import {
   Platform,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -22,6 +21,7 @@ import { createComplaint } from "../services/complaintsService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
+import GrowingInput from "../components/GrowingInput";
 const glassInputProps = {
   radius: 16,
   tintColor: "rgba(255,255,255,0.95)",
@@ -145,7 +145,7 @@ export default function ReportUserScreen() {
           <Text style={styles.description}>{t("report.description")}</Text>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               style={styles.textArea}
               value={reason}
               onChangeText={(text) => {

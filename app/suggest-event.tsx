@@ -43,6 +43,7 @@ import { normalizeUrl } from "../services/resourcesService";
 import PrimaryButton from "../components/PrimaryButton";
 import { FilesPicker } from "../components/ModerationFiles";
 import type { PickedFile } from "../services/moderationFiles";
+import GrowingInput from "../components/GrowingInput";
 
 const glassInputProps = {
   radius: 16,
@@ -322,7 +323,7 @@ export default function SuggestEventScreen() {
         </Glass>
 
         <Glass {...glassInputProps} style={styles.inputWrap}>
-          <TextInput
+          <GrowingInput
             style={[styles.input, styles.textArea]}
             value={comment}
             onChangeText={(text) => {

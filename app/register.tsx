@@ -54,6 +54,7 @@ import {
   WorkplaceRow,
   workplacesProblem,
 } from "../components/workplaces";
+import GrowingInput from "../components/GrowingInput";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -892,7 +893,7 @@ export default function RegisterScreen() {
             )}
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
-              <TextInput
+              <GrowingInput
                 placeholder={t("register.ph.bio")}
                 placeholderTextColor="#8FA79A"
                 style={[styles.input, styles.textArea]}

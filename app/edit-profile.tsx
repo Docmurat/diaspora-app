@@ -67,6 +67,7 @@ import {
   workplacesForForm,
   workplacesProblem,
 } from "../components/workplaces";
+import GrowingInput from "../components/GrowingInput";
 
 const categories = [
   "Медицина",
@@ -714,7 +715,7 @@ export default function EditProfileScreen() {
           />
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               placeholder={t("register.ph.bio")}
               placeholderTextColor="#8FA79A"
               style={[styles.input, styles.textArea]}
@@ -763,7 +764,7 @@ export default function EditProfileScreen() {
           </Glass>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
-            <TextInput
+            <GrowingInput
               placeholder={t("edit.ph.extra")}
               placeholderTextColor="#8FA79A"
               style={[styles.input, styles.textArea]}
