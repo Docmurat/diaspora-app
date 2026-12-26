@@ -56,6 +56,7 @@ import CachedImage from "../../components/CachedImage";
 import { parseWorkplaces } from "../../components/workplaces";
 import { searchLocally } from "../../lib/peopleSearch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ui } from "../../lib/uiScale";
 
 type PreparedUser = DirectoryUser & {
   fullName: string;
@@ -781,7 +782,7 @@ export default function HomeScreen() {
 
       {showList && !isDemo && (
         <TouchableOpacity
-          style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
+          style={[styles.fabShadow, { bottom: ui(104) + insets.bottom }]}
           activeOpacity={0.85}
           onPress={() => router.push("/invites" as any)}
         >

@@ -60,6 +60,7 @@ import { useOfflineNote, useOnline } from "../../lib/offline";
 
 import { t, tCategory, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
+import { ui } from "../../lib/uiScale";
 // Открытые посты (25.12.2026): живут, пока открыто приложение. Раньше
 // список стирался при уходе с вкладки — а открыть пост и есть уход с
 // вкладки, поэтому после возврата метка «новое» загоралась снова.
@@ -692,7 +693,7 @@ export default function HelpScreen() {
       {/* Новый пост — плавающая кнопка над капсулой вкладок */}
       {!isDemo && (
         <TouchableOpacity
-          style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
+          style={[styles.fabShadow, { bottom: ui(104) + insets.bottom }]}
           activeOpacity={0.85}
           onPress={() => router.push("/new-help-post" as any)}
         >

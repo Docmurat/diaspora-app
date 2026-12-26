@@ -1768,6 +1768,27 @@ export const STRINGS: Record<string, Entry> = {
     en: "Couldn't delete the profile",
     kb: "Профиль кетерилмеди",
   },
+  // Размер интерфейса (27.12.2026). Карачаевский — от владельца.
+  "set.block.size": {
+    ru: "РАЗМЕР ТЕКСТА И КНОПОК",
+    en: "TEXT AND BUTTON SIZE",
+    kb: null,
+  },
+  "set.size.normal": {
+    ru: "Обычный",
+    en: "Normal",
+    kb: null,
+  },
+  "set.size.large": {
+    ru: "Крупный",
+    en: "Large",
+    kb: null,
+  },
+  "set.size.restart": {
+    ru: "Чтобы размер изменился, закройте приложение и откройте снова",
+    en: "Close and reopen the app to apply the size",
+    kb: null,
+  },
   "set.block.push": {
     ru: "ПУШ-УВЕДОМЛЕНИЯ",
     en: "PUSH NOTIFICATIONS",

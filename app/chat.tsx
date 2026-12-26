@@ -78,6 +78,7 @@ import CachedImage from "../components/CachedImage";
 import { readDraft, saveDraft } from "../lib/chatDrafts";
 import { copyText } from "../lib/copyText";
 import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
+import { ui } from "../lib/uiScale";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -1740,7 +1741,7 @@ export default function ChatScreen() {
               поднималась белёсым пятном поверх сообщений. */}
               <View
                 pointerEvents="none"
-                style={[styles.inputFade, { height: 100 + insets.bottom }]}
+                style={[styles.inputFade, { height: ui(100) + insets.bottom }]}
               >
                 <Svg width="100%" height="100%" preserveAspectRatio="none">
                   <Defs>

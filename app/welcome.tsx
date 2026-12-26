@@ -32,6 +32,7 @@ import { supabase } from "../lib/supabase";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
 import { useResumeSession } from "../lib/useResumeSession";
 import { useStackRoot } from "../lib/useStackRoot";
+import { ui } from "../lib/uiScale";
 
 function useDrift(duration: number, delay = 0) {
   const v = useRef(new Animated.Value(0)).current;
@@ -303,7 +304,12 @@ export default function WelcomeScreen() {
         <Text style={styles.tagline}>{t("welcome.tagline1")}</Text>
         <Text style={styles.taglineSecond}>{t("welcome.tagline2")}</Text>
 
-        <Svg width={120} height={24} viewBox="0 0 120 24" style={styles.tekmet}>
+        <Svg
+          width={ui(120)}
+          height={ui(24)}
+          viewBox="0 0 120 24"
+          style={styles.tekmet}
+        >
           <Path d="M4 12 L44 12" stroke="#CBE2D3" strokeWidth={1.5} />
           <Circle
             cx={60}

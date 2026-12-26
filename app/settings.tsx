@@ -34,10 +34,16 @@ import {
   subscribeNativePushStatus,
   syncNativePush,
 } from "../services/nativePushService";
+import {
+  canChooseSize,
+  currentSize,
+  saveSize,
+  UiSize,
+} from "../lib/uiScale";
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — растущие поля";
+const CODE_MARK = "27.12 — размер: обычный и крупный";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -201,6 +207,29 @@ export default function SettingsScreen() {
     }
   };
 
+  // Новый размер действует после перезапуска: стили считаются один раз,
+  // при старте. Перезапускаем сами; не вышло — просим человека.
+  const [size, setSize] = useState<UiSize>(currentSize);
+  const [sizeHint, setSizeHint] = useState("");
+  const handleSize = async (next: UiSize) => {
+    if (next === size) return;
+    if (!saveSize(next)) {
+      setSizeHint("post.error.action");
+      return;
+    }
+    setSize(next);
+    if (next === currentSize) {
+      setSizeHint("");
+      return;
+    }
+    setSizeHint("set.size.restart");
+    try {
+      await getUpdates()?.reloadAsync();
+    } catch {
+      // подсказка «закройте и откройте» уже на экране
+    }
+  };
+
   const handleNativePushRetry = async () => {
     if (nativePushBusy) return;
     setNativePushBusy(true);
@@ -317,6 +346,29 @@ export default function SettingsScreen() {
             last
           />
         </View>
+
+        {/* Размер текста и кнопок (27.12.2026): только на узких экранах
+            Android, на остальных менять нечего (lib/uiScale.ts). */}
+        {canChooseSize && (
+          <>
+            <Text style={styles.blockLabel}>{t("set.block.size")}</Text>
+
+            <View style={styles.sectionCard}>
+              <SettingsRow
+                icon={size === "normal" ? "radio-button-on" : "radio-button-off"}
+                label={t("set.size.normal")}
+                onPress={() => handleSize("normal")}
+              />
+              <SettingsRow
+                icon={size === "large" ? "radio-button-on" : "radio-button-off"}
+                label={t("set.size.large")}
+                hint={sizeHint ? t(sizeHint) : undefined}
+                onPress={() => handleSize("large")}
+                last
+              />
+            </View>
+          </>
+        )}
 
         {Platform.OS === "web" && pushStatus !== null && (
           <>

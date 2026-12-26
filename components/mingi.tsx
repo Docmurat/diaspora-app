@@ -21,6 +21,7 @@ import Svg, {
   RadialGradient,
   Stop,
 } from "react-native-svg";
+import { ui } from "../lib/uiScale";
 
 // В вебе браузер рисует чёрную рамку фокуса поверх полей, переключателей
 // и кнопок, а панель вкладок собирается из списка — браузер добавляет ей
@@ -186,7 +187,7 @@ export function Glass({
     <View
       style={[
         {
-          borderRadius: radius,
+          borderRadius: ui(radius),
           borderWidth,
           borderColor,
           overflow: "hidden",
@@ -212,7 +213,12 @@ export function Glass({
 // Текмет-разделитель: линия — круг с ромбом и точкой — линия
 export function Tekmet({ style }: { style?: ViewStyle }) {
   return (
-    <Svg width={120} height={24} viewBox="0 0 120 24" style={style}>
+    <Svg
+      width={ui(120)}
+      height={ui(24)}
+      viewBox="0 0 120 24"
+      style={style}
+    >
       <Path d="M4 12 L44 12" stroke="#CBE2D3" strokeWidth={1.5} />
       <Circle
         cx={60}

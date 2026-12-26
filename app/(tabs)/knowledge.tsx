@@ -51,6 +51,7 @@ import {
 } from "../../services/resourcesService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import ResourceCard from "../../components/ResourceCard";
+import { ui } from "../../lib/uiScale";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -319,7 +320,7 @@ export default function KnowledgeScreen() {
           на Стене). Только основатель и модераторы. */}
       {(isResources || isEvents) && canManage && (
         <TouchableOpacity
-          style={[styles.fabShadow, { bottom: 104 + insets.bottom }]}
+          style={[styles.fabShadow, { bottom: ui(104) + insets.bottom }]}
           activeOpacity={0.85}
           onPress={() =>
             router.push((isEvents ? "/event-edit" : "/resource-edit") as any)
