@@ -29,6 +29,7 @@ import LinkedText from "../components/LinkedText";
 import { FilesList } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
 import type { ModerationFile } from "../services/moderationFiles";
+import { parseWorkplaces } from "../components/workplaces";
 
 type CaseKind =
   | "registration"
@@ -536,6 +537,12 @@ export default function ModerationCaseDetailsScreen() {
             <InfoRow label="Email" value={record.email} />
             <InfoRow label="Категория" value={record.category} />
             <InfoRow label="Профессия" value={record.profession} />
+            <InfoRow
+              label="Место работы"
+              value={parseWorkplaces(record.workplaces)
+                .map((item) => `${item.org} (${item.city})`)
+                .join(", ")}
+            />
             <InfoRow label="Город" value={record.city} />
             <InfoRow label="Страна" value={record.country} />
             <InfoRow label="Telegram" value={record.telegram} />

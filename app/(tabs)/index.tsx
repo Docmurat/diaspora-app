@@ -35,13 +35,14 @@ import { formatLocations } from "../../components/locations";
 import { Glass, MingiBackground, Tekmet } from "../../components/mingi";
 import {
   addFavoriteToDb,
-  getMyFavorites,
   removeFavoriteFromDb,
 } from "../../services/favoritesService";
 import { getMyProfile } from "../../services/profileService";
 import {
   DirectoryUser,
-  getApprovedUsers,
+  getMyFavoriteIds,
+  PEOPLE_PAGE,
+  searchPeople,
 } from "../../services/userDirectoryService";
 import { getAgeFromBirthDate } from "../../store/user";
 
@@ -52,10 +53,21 @@ import { useSmartKeyboard } from "../../lib/useSmartKeyboard";
 import { t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import CachedImage from "../../components/CachedImage";
+import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
+import { searchLocally } from "../../lib/peopleSearch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type PreparedUser = DirectoryUser & {
   fullName: string;
 };
+
+const prepare = (user: DirectoryUser): PreparedUser => ({
+  ...user,
+  fullName: `${user.first_name} ${user.last_name}`,
+});
+
+// Плашка «Укажите место работы» закрыта — больше не показываем.
+const WORK_BANNER_KEY = "mingi.workBanner.closed.v1";
 
 // До поиска — живой фон с боке. Как только показан список, фон обычный белый,
 // чтобы карточки читались спокойно.
@@ -83,7 +95,18 @@ export default function HomeScreen() {
   });
 
   const [query, setQuery] = useState("");
-  const [users, setUsers] = useState<PreparedUser[]>([]);
+  // Первые страницы «Все» и «Мои» — чтобы вкладки открывались сразу.
+  const [firstAll, setFirstAll] = useState<PreparedUser[]>([]);
+  const [firstSaved, setFirstSaved] = useState<PreparedUser[]>([]);
+  // То, что сейчас в списке (Веха 85: приходит с сервера по 30 анкет).
+  const [people, setPeople] = useState<PreparedUser[]>([]);
+  const [peopleTotal, setPeopleTotal] = useState(0);
+  const [finding, setFinding] = useState(false); // идёт поиск
+  const [loadingMore, setLoadingMore] = useState(false);
+  const requestRef = useRef(0); // ответ на старый запрос не показываем
+  const demoRef = useRef(false);
+  // Предложение указать место работы (Веха 85): один раз, закрывается.
+  const [workBanner, setWorkBanner] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   // «Все» — всё сообщество, «Мои» — сохранённые закладкой (бывшее избранное)
@@ -98,21 +121,109 @@ export default function HomeScreen() {
   const shownRef = useRef(false);
   const isOnline = useOnline();
 
+  // Что ищем прямо сейчас. Ref — чтобы загрузка при возврате на экран
+  // видела свежие значения и не пересоздавалась на каждую букву.
+  const activeQuery = query.trim();
+  const viewRef = useRef({ query: "", saved: false, shown: 0 });
+  viewRef.current = {
+    query: activeQuery,
+    saved: mode === "saved",
+    shown: people.length,
+  };
+
+  // Найти людей под текущий запрос и вкладку. keep — сколько анкет уже
+  // пролистано: при возврате из профиля список не укорачивается.
+  const findPeople = useCallback(async (keep = 0) => {
+    const { query: text, saved } = viewRef.current;
+    const request = ++requestRef.current;
+
+    if (demoRef.current) {
+      // «Мои» отберёт visibleResults: закладки демо живут на экране.
+      const found = searchLocally(DEMO_USERS, text).map(prepare);
+      setPeople(found);
+      setPeopleTotal(found.length);
+      return;
+    }
+
+    setFinding(true);
+    try {
+      const found = await searchPeople({
+        query: text,
+        saved,
+        limit: Math.max(PEOPLE_PAGE, Math.min(keep, 200)),
+      });
+      if (request !== requestRef.current) return;
+      const prepared = found.items.map(prepare);
+      setPeople(prepared);
+      setPeopleTotal(found.total);
+      setFromCache(false);
+      if (!text) (saved ? setFirstSaved : setFirstAll)(prepared);
+    } catch (e) {
+      if (request !== requestRef.current) return;
+      console.log("Поиск людей не удался:", e);
+      // Без сети ищем среди сохранённых на телефоне.
+      const cached = await readPeopleCache();
+      if (request !== requestRef.current || !cached) return;
+      const base = saved
+        ? cached.users.filter((user) => cached.favoriteIds.includes(user.id))
+        : cached.users;
+      const found = searchLocally(base, text).map(prepare);
+      setPeople(found);
+      setPeopleTotal(found.length);
+      setFromCache(true);
+    } finally {
+      if (request === requestRef.current) setFinding(false);
+    }
+  }, []);
+
+  // Долистали до конца — следующая страница.
+  const loadMore = async () => {
+    if (
+      loadingMore ||
+      finding ||
+      fromCache ||
+      isDemo ||
+      people.length === 0 ||
+      people.length >= peopleTotal
+    ) {
+      return;
+    }
+    const request = requestRef.current;
+    setLoadingMore(true);
+    try {
+      const next = await searchPeople({
+        query: activeQuery,
+        saved: mode === "saved",
+        offset: people.length,
+      });
+      if (request !== requestRef.current) return;
+      setPeopleTotal(next.total);
+      setPeople((prev) => {
+        const have = new Set(prev.map((user) => user.id));
+        return [
+          ...prev,
+          ...next.items.map(prepare).filter((user) => !have.has(user.id)),
+        ];
+      });
+    } catch (e) {
+      console.log("Следующая страница не загрузилась:", e);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const loadUsers = useCallback(async () => {
     // Демо-аккаунт: вместо настоящих участников — придуманная витрина
     // (lib/demoData). Сервер и память телефона не трогаем.
     if (await amIDemo()) {
+      demoRef.current = true;
       setIsDemo(true);
-      setUsers(
-        DEMO_USERS.map((user) => ({
-          ...user,
-          fullName: `${user.first_name} ${user.last_name}`,
-        })),
-      );
+      setFirstAll(DEMO_USERS.map(prepare));
       setTotal(DEMO_USERS.length);
       setFromCache(false);
       shownRef.current = true;
       setLoading(false);
+      findPeople();
       return;
     }
 
@@ -121,12 +232,13 @@ export default function HomeScreen() {
       if (!shownRef.current) {
         const cached = await readPeopleCache();
         if (cached && cached.users.length > 0) {
-          setUsers(
-            cached.users.map((user) => ({
-              ...user,
-              fullName: `${user.first_name} ${user.last_name}`,
-            })),
+          const saved = cached.users.map(prepare);
+          setFirstAll(saved);
+          setFirstSaved(
+            saved.filter((user) => cached.favoriteIds.includes(user.id)),
           );
+          setPeople(saved);
+          setPeopleTotal(saved.length);
           setFavoriteIds(cached.favoriteIds);
           setTotal(cached.total);
           setFromCache(true);
@@ -137,40 +249,47 @@ export default function HomeScreen() {
         }
       }
 
-      const [usersData, favoritesData, myProfile] = await Promise.all([
-        getApprovedUsers(),
-        getMyFavorites(),
+      // Список под текущий запрос — отдельно, остальное его не ждёт.
+      const refreshed = findPeople(viewRef.current.shown);
+
+      const [all, saved, favorites, myProfile] = await Promise.all([
+        searchPeople({ limit: 50 }),
+        searchPeople({ saved: true, limit: 50 }),
+        getMyFavoriteIds(),
         getMyProfile().catch(() => null),
       ]);
 
       setIsDemo(!!myProfile?.is_demo);
+      setFirstAll(all.items.map(prepare));
+      setFirstSaved(saved.items.map(prepare));
+      setFavoriteIds(favorites);
+      setTotal(all.total);
+      savePeopleCache(all.items, saved.items, favorites, all.total);
 
-      const prepared: PreparedUser[] = usersData.map((user) => ({
-        ...user,
-        fullName: `${user.first_name} ${user.last_name}`,
-      }));
-
-      const favoriteUserIds = (favoritesData || []).map(
-        (item: any) => item.favorite_user_id,
+      const closed = await AsyncStorage.getItem(WORK_BANNER_KEY).catch(
+        () => "1",
+      );
+      setWorkBanner(
+        !!myProfile &&
+          myProfile.moderation_status === "approved" &&
+          parseWorkplaces(myProfile.workplaces).length === 0 &&
+          !closed,
       );
 
-      setUsers(prepared);
-      setFavoriteIds(favoriteUserIds);
-      setTotal(prepared.length);
-      setFromCache(false);
+      await refreshed;
       shownRef.current = true;
-      savePeopleCache(usersData, favoriteUserIds);
     } catch (e) {
-      console.log("Ошибка загрузки пользователей:", e);
       // Список уже на экране (свежий или из памяти) — не стираем его.
-      if (!shownRef.current) {
-        setUsers([]);
-        setFavoriteIds([]);
-      }
+      console.log("Ошибка загрузки пользователей:", e);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [findPeople]);
+
+  const closeWorkBanner = () => {
+    setWorkBanner(false);
+    AsyncStorage.setItem(WORK_BANNER_KEY, "1").catch(() => {});
+  };
 
   // Потяни вниз — обнови список людей (23.12).
   const pullRefresh = usePullRefresh(loadUsers);
@@ -199,35 +318,35 @@ export default function HomeScreen() {
     return unsubscribe;
   }, [navigation]);
 
-  // Что показываем в списке: сначала выбираем набор («Все» или «Мои»),
-  // потом, если идёт поиск, отфильтровываем его по словам запроса.
-  const visibleResults = useMemo(() => {
-    const base =
+  // Набирают запрос или сменили вкладку. Букв ждём 0,3 с, чтобы не
+  // спрашивать сервер на каждое нажатие.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false; // первый показ загружает loadUsers
+      return;
+    }
+    requestRef.current++; // ответы на прежний запрос больше не нужны
+    if (!activeQuery) {
+      const first = mode === "saved" ? firstSaved : firstAll;
+      setPeople(first);
+      setPeopleTotal(first.length);
+    }
+    const timer = setTimeout(() => findPeople(), activeQuery ? 300 : 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeQuery, mode]);
+
+  // В «Моих» снятая закладка убирает карточку сразу.
+  const visibleResults = useMemo(
+    () =>
       mode === "saved"
-        ? users.filter((user) => favoriteIds.includes(user.id))
-        : users;
-
-    const cleanQuery = query.trim().toLowerCase();
-
-    if (!isSearching || !cleanQuery) return base;
-
-    const words = cleanQuery.split(/\s+/).filter(Boolean);
-
-    return base.filter((user) => {
-      const searchableText = [
-        user.fullName,
-        user.category || "",
-        user.profession || "",
-        user.city || "",
-        user.country || "",
-        user.bio || "",
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return words.every((word) => searchableText.includes(word));
-    });
-  }, [mode, users, favoriteIds, isSearching, query]);
+        ? people.filter((user) => favoriteIds.includes(user.id))
+        : people,
+    [mode, people, favoriteIds],
+  );
+  // С какой карточки начинаются «Возможно, подойдёт».
+  const firstMaybe = visibleResults.findIndex((user) => user.match === 2);
 
   // Список виден при поиске и всегда в режиме «Мои»
   const showList = isSearching || mode === "saved";
@@ -327,7 +446,7 @@ export default function HomeScreen() {
     return <View style={styles.whiteScreen} />;
   }
 
-  if (loading && !showList) {
+  if (loading && !showList && total === 0) {
     return (
       <MingiBackground idPrefix="pplload">
         <View style={styles.loader}>
@@ -494,12 +613,12 @@ export default function HomeScreen() {
           {!showList && <View style={styles.stickyBar}>{searchBar}</View>}
 
           <View style={!showList && styles.halfBottom}>
-            {!showList && users.length > 0 && (
+            {!showList && total > 0 && (
               <View style={styles.counterRow}>
                 <Text style={styles.counterLabel}>
                   {t("people.counterLabel")}
                 </Text>
-                <Text style={styles.counterValue}>{total || users.length}</Text>
+                <Text style={styles.counterValue}>{total}</Text>
               </View>
             )}
           </View>
@@ -512,7 +631,9 @@ export default function HomeScreen() {
           data={visibleResults}
           keyExtractor={(user) => user.id}
           // Перерисовать карточки при смене закладок или языка.
-          extraData={`${favoriteIds.join(",")}|${lang}`}
+          extraData={`${favoriteIds.join(",")}|${lang}|${firstMaybe}`}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.6}
           renderScrollComponent={(props) => (
             <KeyboardAwareScrollView {...props} bottomOffset={16} />
           )}
@@ -524,80 +645,132 @@ export default function HomeScreen() {
           maxToRenderPerBatch={10}
           windowSize={9}
           ListHeaderComponent={
-            offlineNote ? (
-              <Text style={styles.offlineNote}>
-                {lang === "en"
-                  ? "Offline — showing saved members"
-                  : "Без сети — показаны сохранённые участники"}
-              </Text>
-            ) : null
+            <>
+              {!!offlineNote && (
+                <Text style={styles.offlineNote}>
+                  {lang === "en"
+                    ? "Offline — showing saved members"
+                    : "Без сети — показаны сохранённые участники"}
+                </Text>
+              )}
+              {workBanner && !isDemo && mode === "all" && !activeQuery && (
+                <View style={styles.workBanner}>
+                  <Text style={styles.workBannerText}>{t("work.banner")}</Text>
+                  <TouchableOpacity
+                    onPress={() => router.push("/edit-profile")}
+                    activeOpacity={0.8}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.workBannerAdd}>
+                      {t("work.bannerAdd")}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={closeWorkBanner}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
+                  >
+                    <Ionicons name="close" size={18} color="#7E988B" />
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
           }
           ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              {mode === "saved" && !isSearching
-                ? t("people.empty.saved")
-                : t("people.empty.search")}
-            </Text>
+            finding || loading ? (
+              <ActivityIndicator style={{ marginTop: 40 }} color="#69B78D" />
+            ) : (
+              <Text style={styles.emptyText}>
+                {mode === "saved" && !activeQuery
+                  ? t("people.empty.saved")
+                  : t("people.empty.search")}
+              </Text>
+            )
           }
-          ListFooterComponent={<Tekmet style={styles.footerTekmet} />}
-          renderItem={({ item: user }) => {
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator style={{ marginTop: 20 }} color="#69B78D" />
+            ) : (
+              <Tekmet style={styles.footerTekmet} />
+            )
+          }
+          renderItem={({ item: user, index }) => {
             const age = user.birth_date
               ? getAgeFromBirthDate(user.birth_date)
               : "";
 
+            const work = parseWorkplaces(user.workplaces)[0];
+
             return (
-              <View style={styles.card}>
-                <View style={styles.cardContent}>
-                  <TouchableOpacity
-                    style={styles.userMain}
-                    activeOpacity={0.85}
-                    onPress={() => openUser(user)}
-                  >
-                    <CachedImage
-                      source={
-                        user.avatar_path
-                          ? { uri: user.avatar_path }
-                          : require("../../assets/default-avatar.png")
-                      }
-                      style={styles.avatar}
-                    />
+              <>
+                {index === firstMaybe && (
+                  <Text style={styles.maybeTitle}>{t("people.maybe")}</Text>
+                )}
+                <View style={styles.card}>
+                  <View style={styles.cardContent}>
+                    <TouchableOpacity
+                      style={styles.userMain}
+                      activeOpacity={0.85}
+                      onPress={() => openUser(user)}
+                    >
+                      <CachedImage
+                        source={
+                          user.avatar_path
+                            ? { uri: user.avatar_path }
+                            : require("../../assets/default-avatar.png")
+                        }
+                        style={styles.avatar}
+                      />
 
-                    <View style={styles.info}>
-                      <Text style={styles.name} numberOfLines={2}>
-                        {user.fullName}
-                      </Text>
-                      {!!age && (
-                        <Text style={styles.age}>
-                          {t("common.ageSuffix", { возраст: age })}
+                      <View style={styles.info}>
+                        <Text style={styles.name} numberOfLines={2}>
+                          {user.fullName}
                         </Text>
-                      )}
-                      <Text style={styles.profession}>
-                        {user.profession || "—"}
-                      </Text>
-                      <Text style={styles.location}>
-                        {formatLocations(user.country, user.city) || "—"}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                        {!!age && (
+                          <Text style={styles.age}>
+                            {t("common.ageSuffix", { возраст: age })}
+                          </Text>
+                        )}
+                        <Text style={styles.profession}>
+                          {user.profession || "—"}
+                        </Text>
+                        <Text style={styles.location}>
+                          {formatLocations(user.country, user.city) || "—"}
+                        </Text>
+                        {!!work && (
+                          <View style={styles.workRow}>
+                            <Ionicons
+                              name="briefcase-outline"
+                              size={13}
+                              color="#7E988B"
+                            />
+                            <Text style={styles.workText} numberOfLines={1}>
+                              {formatWorkplace(work, user.city)}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={styles.favoriteButton}
-                    onPress={() => toggleFavorite(user)}
-                    activeOpacity={0.7}
-                    hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
-                  >
-                    <Ionicons
-                      name={
-                        favoriteIds.includes(user.id)
-                          ? "bookmark"
-                          : "bookmark-outline"
-                      }
-                      size={20}
-                      color="#69B78D"
-                    />
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.favoriteButton}
+                      onPress={() => toggleFavorite(user)}
+                      activeOpacity={0.7}
+                      hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                    >
+                      <Ionicons
+                        name={
+                          favoriteIds.includes(user.id)
+                            ? "bookmark"
+                            : "bookmark-outline"
+                        }
+                        size={20}
+                        color="#69B78D"
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
+              </>
             );
           }}
         />
@@ -934,6 +1107,44 @@ const styles = StyleSheet.create({
   },
 
   // Веха 70: тихая подпись «без сети — показано сохранённое».
+  workRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 3,
+  },
+
+  workText: { flex: 1, minWidth: 0, fontSize: 13, color: "#4E7364" },
+
+  maybeTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#7E988B",
+    marginTop: 14,
+    marginBottom: 10,
+  },
+
+  workBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 12,
+    borderRadius: 16,
+    backgroundColor: "rgba(105,183,141,0.13)",
+  },
+
+  workBannerText: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: "#3F6B5B",
+  },
+
+  workBannerAdd: { fontSize: 14, fontWeight: "700", color: "#3F6B5B" },
+
   offlineNote: {
     fontSize: 12,
     color: "#96AC9E",

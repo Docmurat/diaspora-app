@@ -44,6 +44,7 @@ import { t, tCategory, useLanguage } from "../../services/i18nService";
 import LinkedText from "../../components/LinkedText";
 import PhotoViewer from "../../components/PhotoViewer";
 import CachedImage from "../../components/CachedImage";
+import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -618,6 +619,29 @@ export default function ProfileScreen() {
             <Text style={styles.infoTitle}>{t("profile.h.profession")}</Text>
             <Text style={styles.infoText}>{user.profession || "—"}</Text>
           </TouchableOpacity>
+
+          {parseWorkplaces((user as any).workplaces).length > 0 && (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onLongPress={() =>
+                handleCopyText(
+                  copyLabel("profile.h.work"),
+                  parseWorkplaces((user as any).workplaces)
+                    .map((item) => `${item.org}, ${item.city}`)
+                    .join("\n"),
+                )
+              }
+              delayLongPress={300}
+              style={styles.infoBlock}
+            >
+              <Text style={styles.infoTitle}>{t("profile.h.work")}</Text>
+              {parseWorkplaces((user as any).workplaces).map((item, index) => (
+                <Text key={index} style={styles.infoText}>
+                  {formatWorkplace(item, user.city)}
+                </Text>
+              ))}
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             activeOpacity={0.9}

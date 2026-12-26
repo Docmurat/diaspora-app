@@ -46,6 +46,13 @@ import { missingFieldsText } from "../lib/missingFields";
 import BioHint from "../components/BioHint";
 import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
+import {
+  cleanWorkplaces,
+  Workplace,
+  WorkplaceFields,
+  workplacesProblem,
+} from "../components/workplaces";
+import { canonicalCity } from "../lib/geo";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -154,6 +161,7 @@ export default function RegisterScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
+  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [avatarUri, setAvatarUri] = useState("");
@@ -395,12 +403,20 @@ export default function RegisterScreen() {
     }
   };
 
-  const handleRegister = async () => {
-    if (submitting) return;
+  // Шаг 3 → шаг 4 «Место работы» (необязательный, Веха 85). Все проверки
+  // те же, что раньше стояли прямо перед отправкой.
+  const goToStepFour = () => {
+    if (step3Problem()) return;
+    setError("");
+    setStep(4);
+  };
+
+  // Пишет ошибку на экран и возвращает true, если шаг 3 не готов.
+  const step3Problem = (): boolean => {
 
     if (!inviteCode.trim()) {
       setError(t("register.error.inviteLost"));
-      return;
+      return true;
     }
 
     const required = [
@@ -410,28 +426,41 @@ export default function RegisterScreen() {
     ];
     if (required.some((field) => !field.ok)) {
       setError(missingFieldsText(required));
-      return;
+      return true;
     }
 
     const problem = profileProblem({ profession, bio });
     if (problem) {
       setError(problem);
-      return;
+      return true;
     }
 
     if (!consentPdn || !consentTerms || !consentMemo) {
       setError(t("register.error.consents"));
+      return true;
+    }
+
+    if (!categoryValid) {
+      setError(t("register.error.categoryFromList"));
+      return true;
+    }
+    return false;
+  };
+
+  const handleRegister = async (skipWork: boolean) => {
+    if (submitting) return;
+    if (step3Problem()) return;
+
+    const workProblem = skipWork ? null : workplacesProblem(workplaces);
+    if (workProblem) {
+      setError(workProblem);
       return;
     }
 
     const matchedCategory = categories.find(
       (item) => item.toLowerCase() === category.trim().toLowerCase(),
     );
-
-    if (!matchedCategory) {
-      setError(t("register.error.categoryFromList"));
-      return;
-    }
+    if (!matchedCategory) return; // проверено в step3Problem
 
     const normalizedBirthDate = normalizeBirthDate(birthDateInput);
     if (!normalizedBirthDate) {
@@ -458,6 +487,7 @@ export default function RegisterScreen() {
         category: matchedCategory,
         profession,
         bio,
+        workplaces: skipWork ? null : cleanWorkplaces(workplaces),
         telegram,
         instagram,
         extraInfo: "",
@@ -518,7 +548,7 @@ export default function RegisterScreen() {
 
         <Tekmet style={styles.tekmet} />
 
-        {step !== 2 && (
+        {step !== 2 && step !== 4 && (
           <Text style={styles.requiredHint}>{t("register.requiredHint")}</Text>
         )}
 
@@ -1045,14 +1075,78 @@ export default function RegisterScreen() {
               </TouchableOpacity>
 
               <PrimaryButton
-                onPress={handleRegister}
+                onPress={goToStepFour}
                 ready={step3Valid}
+                style={[styles.primaryShadow, styles.primaryHalf]}
+              >
+                {t("common.next")}
+              </PrimaryButton>
+            </View>
+          </>
+        )}
+
+        {/* Шаг 4 — место работы. Необязательный: «Пропустить» — такая же
+            большая кнопка, как «Готово» (решение владельца, Веха 85). */}
+        {step === 4 && (
+          <>
+            <Text style={styles.workTitle}>{t("work.title")}</Text>
+            <Text style={styles.workOptional}>{t("work.optional")}</Text>
+            <Text style={styles.workHint}>{t("work.hint")}</Text>
+
+            <WorkplaceFields
+              places={workplaces}
+              onChange={(next) => {
+                setWorkplaces(next);
+                setError("");
+              }}
+              homeCity={canonicalCity(locations[0]?.city || "")}
+            />
+
+            {!!error && <Text style={styles.error}>{error}</Text>}
+
+            <View style={styles.buttonsRow}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                disabled={submitting}
+                onPress={() => handleRegister(true)}
+                style={styles.secondaryWrap}
+              >
+                <Glass
+                  radius={18}
+                  tintColor="rgba(255,255,255,0.5)"
+                  borderColor="rgba(93,140,120,0.45)"
+                  borderWidth={0.75}
+                >
+                  <View style={styles.buttonInner}>
+                    <Text style={styles.secondaryButtonText}>
+                      {t("work.skip")}
+                    </Text>
+                  </View>
+                </Glass>
+              </TouchableOpacity>
+
+              <PrimaryButton
+                onPress={() => handleRegister(false)}
+                ready={
+                  !!cleanWorkplaces(workplaces) && !workplacesProblem(workplaces)
+                }
                 busy={submitting}
                 style={[styles.primaryShadow, styles.primaryHalf]}
               >
                 {submitting ? t("common.sending") : t("common.done")}
               </PrimaryButton>
             </View>
+
+            <TouchableOpacity
+              disabled={submitting}
+              onPress={() => {
+                setStep(3);
+                setError("");
+              }}
+              style={styles.workBack}
+            >
+              <Text style={styles.workBackText}>{t("common.back")}</Text>
+            </TouchableOpacity>
           </>
         )}
       </KeyboardAwareScrollView>
@@ -1324,6 +1418,39 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 0,
     marginLeft: 8,
+  },
+
+  workTitle: {
+    fontFamily: "Philosopher_700Bold",
+    fontSize: 22,
+    color: "#3F6B5B",
+    textAlign: "center",
+  },
+
+  workOptional: {
+    fontSize: 14.5,
+    lineHeight: 21,
+    fontWeight: "600",
+    color: "#4E7364",
+    textAlign: "center",
+    marginTop: 8,
+  },
+
+  workHint: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: "#7E988B",
+    textAlign: "center",
+    marginTop: 6,
+    marginBottom: 20,
+  },
+
+  workBack: { alignSelf: "center", marginTop: 16, padding: 6 },
+
+  workBackText: {
+    fontSize: 14,
+    color: "#4E7364",
+    textDecorationLine: "underline",
   },
 
   secondaryWrap: {

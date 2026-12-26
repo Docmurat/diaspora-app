@@ -46,6 +46,14 @@ import {
   uploadAvatar,
 } from "../services/storageService";
 import { formatBirthDateForInput, normalizeBirthDate } from "../store/user";
+import {
+  cleanWorkplaces,
+  parseWorkplaces,
+  Workplace,
+  WorkplaceFields,
+  workplacesProblem,
+} from "../components/workplaces";
+import { canonicalCity } from "../lib/geo";
 
 const categories = [
   "Медицина",
@@ -96,6 +104,7 @@ export default function ModerationEditProfileScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
+  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [extraInfo, setExtraInfo] = useState("");
@@ -130,6 +139,7 @@ export default function ModerationEditProfileScreen() {
       setHasWhatsapp(data.has_whatsapp ?? false);
       setBirthDateInput(formatBirthDateForInput(data.birth_date || ""));
       setLocations(parseLocations(data.country, data.city));
+      setWorkplaces(parseWorkplaces((data as any).workplaces));
       setCategory(data.category || "");
       setProfession(data.profession || "");
       setBio(data.bio || "");
@@ -215,6 +225,12 @@ export default function ModerationEditProfileScreen() {
       return;
     }
 
+    const workProblem = workplacesProblem(workplaces);
+    if (workProblem) {
+      setError(workProblem);
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -242,6 +258,7 @@ export default function ModerationEditProfileScreen() {
           birth_date: normalizedBirthDate,
           country: joinLocations(locations).country,
           city: joinLocations(locations).city,
+          workplaces: cleanWorkplaces(workplaces),
           category: category.trim(),
           profession: profession.trim(),
           bio: bio.trim(),
@@ -492,6 +509,16 @@ export default function ModerationEditProfileScreen() {
               setProfession(text);
               setError("");
             }}
+          />
+
+          {/* Место работы — по желанию, до трёх (Веха 85). */}
+          <WorkplaceFields
+            places={workplaces}
+            onChange={(next) => {
+              setWorkplaces(next);
+              setError("");
+            }}
+            homeCity={canonicalCity(locations[0]?.city || "")}
           />
 
           <TextInput

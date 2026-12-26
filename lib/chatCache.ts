@@ -184,18 +184,20 @@ export async function readPeopleCache(): Promise<CachedPeople | null> {
 }
 
 export async function savePeopleCache(
-  allUsers: DirectoryUser[],
+  firstUsers: DirectoryUser[], // первая страница списка
+  savedUsers: DirectoryUser[], // закладки
   favoriteIds: string[],
+  total: number,
 ): Promise<void> {
   try {
     const uid = await myId();
     if (!uid) return;
 
     // Первые 50 по порядку списка + закладки (до 50), без повторов.
-    const first = allUsers.slice(0, MAX_PEOPLE);
+    const first = firstUsers.slice(0, MAX_PEOPLE);
     const firstIds = new Set(first.map((u) => u.id));
-    const saved = allUsers
-      .filter((u) => favoriteIds.includes(u.id) && !firstIds.has(u.id))
+    const saved = savedUsers
+      .filter((u) => !firstIds.has(u.id))
       .slice(0, MAX_SAVED_PEOPLE);
 
     // Почту на телефон не кладём — в списке она не нужна.
@@ -204,7 +206,7 @@ export async function savePeopleCache(
     const value: CachedPeople = {
       users,
       favoriteIds: favoriteIds.slice(0, MAX_SAVED_PEOPLE * 2),
-      total: allUsers.length,
+      total,
     };
     await AsyncStorage.setItem(PEOPLE_PREFIX + uid, JSON.stringify(value));
   } catch {

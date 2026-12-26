@@ -213,10 +213,86 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Заявка ийилмеди",
   },
   "register.title": { ru: "Регистрация", en: "Sign up", kb: "Джазылыу" },
+  // Веха 85. Карачаевский — от владельца (пока русский).
+  "work.title": {
+    ru: "Где вы работаете?",
+    en: "Where do you work?",
+    kb: null,
+  },
+  "work.optional": {
+    ru: "Необязательно — можно пропустить и указать позже в профиле.",
+    en: "Optional — you can skip this and add it later in your profile.",
+    kb: null,
+  },
+  "work.hint": {
+    ru: "По месту работы вас смогут найти в поиске, например: «Больница имени Калинина, Самара».",
+    en: "People will be able to find you by workplace, e.g. “City Hospital, Istanbul”.",
+    kb: null,
+  },
+  "work.skip": {
+    ru: "Пропустить",
+    en: "Skip",
+    kb: null,
+  },
+  "work.label": {
+    ru: "МЕСТО РАБОТЫ",
+    en: "WORKPLACE",
+    kb: null,
+  },
+  "work.remove": {
+    ru: "Убрать",
+    en: "Remove",
+    kb: null,
+  },
+  "work.ph.org": {
+    ru: "Место работы (название)",
+    en: "Workplace (name)",
+    kb: null,
+  },
+  "work.ph.city": {
+    ru: "Город, где оно находится",
+    en: "City where it is located",
+    kb: null,
+  },
+  "work.add": {
+    ru: "＋ Работаю ещё в одном месте",
+    en: "＋ I also work elsewhere",
+    kb: null,
+  },
+  "work.error.org": {
+    ru: "Напишите название места работы полностью",
+    en: "Enter the full name of the workplace",
+    kb: null,
+  },
+  "work.error.city": {
+    ru: "Укажите город, где находится место работы",
+    en: "Enter the city where the workplace is",
+    kb: null,
+  },
+  "work.banner": {
+    ru: "Укажите место работы, чтобы вас могли найти в поиске",
+    en: "Add your workplace so people can find you",
+    kb: null,
+  },
+  "work.bannerAdd": {
+    ru: "Указать",
+    en: "Add",
+    kb: null,
+  },
+  "profile.h.work": {
+    ru: "Место работы",
+    en: "Workplace",
+    kb: null,
+  },
+  "people.maybe": {
+    ru: "Возможно, подойдёт",
+    en: "Possible matches",
+    kb: null,
+  },
   "register.stepOf": {
-    ru: "ШАГ {N} ИЗ 3",
-    en: "STEP {N} OF 3",
-    kb: "АТЛАМ {N} / 3",
+    ru: "ШАГ {N} ИЗ 4",
+    en: "STEP {N} OF 4",
+    kb: "АТЛАМ {N} / 4",
   },
   "register.requiredHint": {
     ru: "Поля со звёздочкой (*) обязательны",

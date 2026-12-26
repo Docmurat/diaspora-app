@@ -58,6 +58,14 @@ import { missingFieldsText } from "../lib/missingFields";
 import BioHint from "../components/BioHint";
 import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
+import {
+  cleanWorkplaces,
+  parseWorkplaces,
+  Workplace,
+  WorkplaceFields,
+  workplacesProblem,
+} from "../components/workplaces";
+import { canonicalCity } from "../lib/geo";
 
 const categories = [
   "Медицина",
@@ -111,6 +119,7 @@ export default function EditProfileScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
+  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [extraInfo, setExtraInfo] = useState("");
@@ -149,6 +158,7 @@ export default function EditProfileScreen() {
         setHasWhatsapp(profile.has_whatsapp ?? false);
         setBirthDateInput(formatBirthDateForInput(profile.birth_date || ""));
         setLocations(parseLocations(profile.country, profile.city));
+        setWorkplaces(parseWorkplaces((profile as any).workplaces));
         setCategory(profile.category || "");
         setProfession(profile.profession || "");
         setBio(profile.bio || "");
@@ -281,6 +291,12 @@ export default function EditProfileScreen() {
       return;
     }
 
+    const workProblem = workplacesProblem(workplaces);
+    if (workProblem) {
+      setError(workProblem);
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -313,6 +329,7 @@ export default function EditProfileScreen() {
           birth_date: normalizedBirthDate,
           country: joinLocations(locations).country,
           city: joinLocations(locations).city,
+          workplaces: cleanWorkplaces(workplaces),
           category: matchedCategory,
           // Сменил сферу — подтверждение квалификации теряет силу
           // (Веха 57): иначе врач, ставший «юристом», получил бы доступ к
@@ -682,6 +699,16 @@ export default function EditProfileScreen() {
               }}
             />
           </Glass>
+
+          {/* Место работы — по желанию, до трёх (Веха 85). */}
+          <WorkplaceFields
+            places={workplaces}
+            onChange={(next) => {
+              setWorkplaces(next);
+              setError("");
+            }}
+            homeCity={canonicalCity(locations[0]?.city || "")}
+          />
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput

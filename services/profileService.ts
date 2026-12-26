@@ -16,6 +16,7 @@ export type DbUserProfile = {
   category: string | null;
   profession: string | null;
   bio: string | null;
+  workplaces?: { org: string; city: string }[] | null;
   telegram: string | null;
   instagram: string | null;
   extra_info: string | null;
@@ -226,6 +227,7 @@ await removeAllUserAvatars(user.id);
       category: null,
       profession: null,
       bio: null,
+      workplaces: null,
       telegram: null,
       instagram: null,
       extra_info: null,

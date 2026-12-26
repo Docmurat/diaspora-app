@@ -5,15 +5,27 @@
 // Стамбул (Турция)). База не меняется, поиск по вхождению текста
 // продолжает находить и по городу, и по стране. Порядок гарантирует
 // интерфейс ввода (LocationFields) — руками эти поля никто не редактирует.
+//
+// Веха 85: страна — только из списка («РФ» → «Россия»), у города —
+// подсказки, но можно вписать свой (lib/geo.ts).
 
+import { useEffect } from "react";
 import {
-  Platform,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+
+import {
+  canonicalCity,
+  canonicalCountry,
+  loadCommunityCities,
+  suggestCities,
+  suggestCountries,
+} from "../lib/geo";
+import { getLanguage, useLanguage } from "../services/i18nService";
+import SuggestField from "./SuggestField";
 
 export type LocationPair = { country: string; city: string };
 
@@ -52,7 +64,10 @@ export function joinLocations(pairs: LocationPair[]): {
   city: string;
 } {
   const filled = pairs
-    .map((pair) => ({ country: pair.country.trim(), city: pair.city.trim() }))
+    .map((pair) => {
+      const country = canonicalCountry(pair.country) ?? pair.country.trim();
+      return { country, city: canonicalCity(pair.city, country) };
+    })
     .filter((pair) => pair.country || pair.city);
 
   return {
@@ -106,6 +121,12 @@ export function LocationFields({
   pairs: LocationPair[];
   onChange: (next: LocationPair[]) => void;
 }) {
+  useLanguage();
+  const L = (ru: string, en: string) => (getLanguage() === "en" ? en : ru);
+  useEffect(() => {
+    loadCommunityCities(); // города, которые добавили участники
+  }, []);
+
   const updatePair = (
     index: number,
     field: "country" | "city",
@@ -144,20 +165,24 @@ export function LocationFields({
             </View>
           )}
 
-          <TextInput
-            placeholder="Страна *"
-            placeholderTextColor="#8FA79A"
-            style={s.input}
+          <SuggestField
+            placeholder={L("Страна *", "Country *")}
             value={pair.country}
-            onChangeText={(text) => updatePair(index, "country", text)}
+            onChange={(text) => updatePair(index, "country", text)}
+            onLeave={(text) => canonicalCountry(text) ?? text}
+            suggest={suggestCountries}
           />
 
-          <TextInput
-            placeholder="Город *"
-            placeholderTextColor="#8FA79A"
-            style={s.input}
+          <SuggestField
+            placeholder={L("Город *", "City *")}
             value={pair.city}
-            onChangeText={(text) => updatePair(index, "city", text)}
+            onChange={(text) => updatePair(index, "city", text)}
+            onLeave={(text) =>
+              canonicalCity(text, canonicalCountry(pair.country) ?? undefined)
+            }
+            suggest={(text) =>
+              suggestCities(text, canonicalCountry(pair.country) ?? undefined)
+            }
           />
         </View>
       ))}
@@ -174,19 +199,6 @@ export function LocationFields({
 }
 
 const s = StyleSheet.create({
-  input: {
-    minHeight: 52,
-    borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
-    fontSize: 15.5,
-    color: "#2F4A3C",
-    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
-  },
-
   pairHeader: {
     flexDirection: "row",
     alignItems: "center",

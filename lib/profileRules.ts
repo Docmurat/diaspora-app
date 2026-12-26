@@ -10,6 +10,7 @@
 // Одна и та же буква подряд («ааа») словом не считается.
 
 import type { LocationPair } from "../components/locations";
+import { canonicalCountry } from "./geo";
 import { getLanguage } from "../services/i18nService";
 
 export const BIO_MIN = 30;
@@ -77,6 +78,17 @@ export function profileProblem(fields: Fields): string | null {
     return L(
       "Напишите страну и город словами, например: Россия, Черкесск",
       "Enter the country and city in words, e.g. Turkey, Istanbul",
+    );
+  }
+  if (
+    locations !== undefined &&
+    locations.some(
+      (pair) => pair.country.trim() && !canonicalCountry(pair.country),
+    )
+  ) {
+    return L(
+      "Выберите страну из подсказок: начните писать, например «Рос»",
+      "Choose the country from the suggestions: start typing, e.g. “Tur”",
     );
   }
   if (profession !== undefined && !hasLetters(profession, PROFESSION_MIN)) {

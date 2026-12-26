@@ -16,6 +16,7 @@ type RegisterUserInput = {
   category: string;
   profession: string;
   bio: string;
+  workplaces?: { org: string; city: string }[] | null;
   telegram?: string;
   instagram?: string;
   extraInfo?: string;
@@ -61,6 +62,7 @@ export async function registerUser(input: RegisterUserInput) {
     category: input.category.trim(),
     profession: input.profession.trim(),
     bio: input.bio.trim(),
+    ...(input.workplaces ? { workplaces: input.workplaces } : {}),
     telegram: normalizeHandle(input.telegram),
     instagram: normalizeHandle(input.instagram),
     extra_info: input.extraInfo?.trim() || null,
