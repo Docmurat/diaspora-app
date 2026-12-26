@@ -30,6 +30,7 @@ import Svg, {
 
 import { supabase } from "../lib/supabase";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
+import { useResumeSession } from "../lib/useResumeSession";
 import { useStackRoot } from "../lib/useStackRoot";
 
 function useDrift(duration: number, delay = 0) {
@@ -177,6 +178,7 @@ export default function WelcomeScreen() {
         ? "Бизге джазыгъыз"
         : "Связаться с нами";
 
+  const resuming = useResumeSession(); // вход уже есть — сразу внутрь
   const [fontsLoaded] = useFonts({
     Philosopher_400Regular,
     Philosopher_700Bold,
@@ -223,7 +225,7 @@ export default function WelcomeScreen() {
     };
   }, []);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || resuming) {
     return <View style={styles.container} />;
   }
 

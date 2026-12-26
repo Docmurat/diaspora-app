@@ -6,7 +6,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Platform,
   StyleSheet,
@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Glass, Tekmet } from "../components/mingi";
+import { useResumeSession } from "../lib/useResumeSession";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { translateAuthError } from "../services/errorService";
 import { getCurrentProfile, signInUser } from "../services/sessionService";
@@ -33,6 +34,7 @@ const glassInputProps = {
 export default function LoginScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   useSmartKeyboard(); // Веха 69: «умная клавиатура» включена на этом экране
+  const resuming = useResumeSession(); // вход уже есть — сразу внутрь
   const [fontsLoaded] = useFonts({
     Philosopher_400Regular,
     Philosopher_700Bold,
@@ -46,16 +48,32 @@ export default function LoginScreen() {
   // Глазик: показать набранный пароль — сразу видно опечатку.
   const [showPass, setShowPass] = useState(false);
 
+  // 26.12.2026, сайт: на iPhone верный пароль один раз не приняли, а со
+  // второго нажатия — приняли. Точная причина не установлена; на случай,
+  // если автозаполнение вписало текст в поля незаметно для страницы,
+  // при входе берём то, что реально стоит в полях.
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const typed = (ref: typeof emailRef, fallback: string): string => {
+    const value =
+      Platform.OS === "web" ? (ref.current as any)?.value : undefined;
+    return typeof value === "string" ? value : fallback;
+  };
+
   const handleLogin = async () => {
     if (busy) return;
-    if (!email.trim() || !password.trim()) {
+    const emailNow = typed(emailRef, email);
+    const passwordNow = typed(passwordRef, password);
+    if (emailNow !== email) setEmail(emailNow);
+    if (passwordNow !== password) setPassword(passwordNow);
+    if (!emailNow.trim() || !passwordNow.trim()) {
       setError(t("login.error.empty"));
       return;
     }
 
     setBusy(true);
     try {
-      await signInUser(email, password);
+      await signInUser(emailNow, passwordNow);
       const profile = await getCurrentProfile();
 
       if (!profile) {
@@ -98,7 +116,7 @@ export default function LoginScreen() {
     }
   };
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || resuming) {
     return <View style={styles.container} />;
   }
 
@@ -126,6 +144,7 @@ export default function LoginScreen() {
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
+              ref={emailRef}
               placeholder={t("login.email")}
               placeholderTextColor="#8FA79A"
               style={styles.input}
@@ -145,6 +164,7 @@ export default function LoginScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <View style={styles.passRow}>
               <TextInput
+                ref={passwordRef}
                 placeholder={t("login.password")}
                 placeholderTextColor="#8FA79A"
                 style={[styles.input, styles.passInput]}
