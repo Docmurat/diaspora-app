@@ -7,6 +7,7 @@
 #      EXPO_PUBLIC_SUPABASE_ANON_KEY=x npx expo export --platform web \
 #        --output-dir /tmp/do
 #   2) снять:      python3 tools/ekrany.py snyat /tmp/do /tmp/do-png
+#      тёмная тема:  … snyat /tmp/do /tmp/do-green green   (или black)
 #   3) после правки собрать в /tmp/posle, снять в /tmp/posle-png
 #   4) сравнить:   python3 tools/ekrany.py sravnit /tmp/do-png /tmp/posle-png
 #
@@ -133,7 +134,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def snyat(build, out, width=409, height=880):
+def snyat(build, out, tema="light", width=409, height=880):
     from playwright.sync_api import sync_playwright
     os.makedirs(out, exist_ok=True)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Site, directory=build))
@@ -146,6 +147,7 @@ def snyat(build, out, width=409, height=880):
             ctx = browser.new_context(viewport={"width": width, "height": height},
                                       reduced_motion="reduce", timezone_id="Europe/Moscow")
             ctx.route("**://example.test/**", route)
+            ctx.add_init_script("localStorage.setItem('mingi-theme','%s')" % tema)
             if logged:
                 ctx.add_init_script("localStorage.setItem('sb-example-auth-token',%s)"
                                     % json.dumps(json.dumps(SESSION)))
@@ -192,4 +194,4 @@ def sravnit(a, b):
 
 
 if __name__ == "__main__":
-    {"snyat": snyat, "sravnit": sravnit}[sys.argv[1]](*sys.argv[2:4])
+    {"snyat": snyat, "sravnit": sravnit}[sys.argv[1]](*sys.argv[2:5])

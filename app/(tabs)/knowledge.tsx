@@ -52,6 +52,7 @@ import {
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import ResourceCard from "../../components/ResourceCard";
 import { ui } from "../../lib/uiScale";
+import { C, barStyle } from "../../lib/theme";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -157,7 +158,7 @@ export default function KnowledgeScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
       <TopBar />
 
       <View style={styles.pillsRow}>
@@ -202,7 +203,7 @@ export default function KnowledgeScreen() {
 
           {loading && resources.length === 0 && (
             <ActivityIndicator
-              color="#69B78D"
+              color={C.accent}
               style={{ marginTop: 40 }}
               size="small"
             />
@@ -262,7 +263,7 @@ export default function KnowledgeScreen() {
                 onPress={() => router.push("/suggest-resource" as any)}
                 style={styles.suggestButton}
               >
-                <Feather name="send" size={15} color="#3F6B5B" />
+                <Feather name="send" size={15} color={C.title} />
                 <Text style={styles.suggestButtonText}>
                   {L(
                     "Предложить ресурс",
@@ -301,12 +302,12 @@ export default function KnowledgeScreen() {
           >
             <Glass
               radius={999}
-              tintColor="rgba(247,205,216,0.55)"
-              borderColor="rgba(219,143,163,0.65)"
+              tintColor={C.pinkFill}
+              borderColor={C.pinkEdge}
               borderWidth={1}
             >
               <View style={styles.supportInner}>
-                <Ionicons name="heart-outline" size={16} color="#A85A72" />
+                <Ionicons name="heart-outline" size={16} color={C.pinkText} />
                 <Text style={styles.supportText}>
                   Помогите проекту в развитии
                 </Text>
@@ -328,11 +329,11 @@ export default function KnowledgeScreen() {
         >
           <Glass
             radius={26}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.fabInner}>
-              <Feather name="plus" size={24} color="#FFFFFF" />
+              <Feather name="plus" size={24} color={C.onColor} />
             </View>
           </Glass>
         </TouchableOpacity>
@@ -344,12 +345,12 @@ export default function KnowledgeScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   pillsRow: {
@@ -365,23 +366,23 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
   },
 
   pillActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(255,255,255,0.85)",
+    backgroundColor: C.accentFill,
+    borderColor: C.glassEdge,
   },
 
   pillText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   pillTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   // Фиксированный верхний отступ вместо вертикального центрирования —
@@ -397,7 +398,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -405,7 +406,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -419,7 +420,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },
@@ -441,7 +442,7 @@ const styles = StyleSheet.create({
   },
 
   supportText: {
-    color: "#A85A72",
+    color: C.pinkText,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
 
   offlineNote: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 10,
   },
@@ -480,7 +481,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },
@@ -493,7 +494,7 @@ const styles = StyleSheet.create({
   suggestHint: {
     fontSize: 13.5,
     lineHeight: 20,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 10,
   },
@@ -508,15 +509,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   suggestButtonText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   footerTekmet: {
@@ -530,7 +531,7 @@ const styles = StyleSheet.create({
     right: 24,
     bottom: 104,
     borderRadius: 26,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },

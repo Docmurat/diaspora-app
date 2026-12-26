@@ -55,6 +55,8 @@ import {
   workplacesProblem,
 } from "../components/workplaces";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -105,8 +107,8 @@ const LOCATION_LABELS = ["Страна", "Город"];
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -529,7 +531,7 @@ export default function RegisterScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: одна прокрутка, которая сама следит за
           клавиатурой (все три шага анкеты). Активное поле всегда видно
@@ -565,7 +567,7 @@ export default function RegisterScreen() {
                 source={
                   avatarUri
                     ? { uri: avatarUri }
-                    : require("../assets/default-avatar.png")
+                    : defaultAvatar
                 }
                 style={styles.avatarImage}
               />
@@ -576,7 +578,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.email")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={email}
                 onChangeText={(text) => {
@@ -593,7 +595,7 @@ export default function RegisterScreen() {
               <View style={styles.passRow}>
                 <TextInput
                   placeholder={t("register.ph.password")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={[styles.input, styles.passInput]}
                   value={password}
                   onChangeText={(text) => {
@@ -615,7 +617,7 @@ export default function RegisterScreen() {
                   <Ionicons
                     name={showPass ? "eye-off-outline" : "eye-outline"}
                     size={21}
-                    color="#719686"
+                    color={C.caption}
                   />
                 </TouchableOpacity>
               </View>
@@ -624,7 +626,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.password2")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={password2}
                 onChangeText={(text) => {
@@ -642,7 +644,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.phone")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={phone}
                 onChangeText={(text) => {
@@ -666,8 +668,8 @@ export default function RegisterScreen() {
                 <Switch
                   value={phoneVisible}
                   onValueChange={setPhoneVisible}
-                  trackColor={{ false: "#D6E4DA", true: "#9FD4B4" }}
-                  thumbColor={phoneVisible ? "#69B78D" : "#FFFFFF"}
+                  trackColor={{ false: C.switchOff, true: C.switchOn }}
+                  thumbColor={phoneVisible ? C.switchThumbOn : C.switchThumbOff}
                 />
               </View>
             </Glass>
@@ -685,8 +687,8 @@ export default function RegisterScreen() {
                 <Switch
                   value={hasWhatsapp}
                   onValueChange={setHasWhatsapp}
-                  trackColor={{ false: "#D6E4DA", true: "#9FD4B4" }}
-                  thumbColor={hasWhatsapp ? "#69B78D" : "#FFFFFF"}
+                  trackColor={{ false: C.switchOff, true: C.switchOn }}
+                  thumbColor={hasWhatsapp ? C.switchThumbOn : C.switchThumbOff}
                 />
               </View>
             </Glass>
@@ -694,7 +696,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.firstName")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={firstName}
                 onChangeText={(text) => {
@@ -707,7 +709,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.lastName")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={lastName}
                 onChangeText={(text) => {
@@ -720,7 +722,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.birthDate")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={birthDateInput}
                 onChangeText={(text) => {
@@ -763,7 +765,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.code.placeholder")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={[styles.input, styles.codeInput]}
                 value={codeInput}
                 onChangeText={(text) => {
@@ -822,7 +824,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.category")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={category}
                 onChangeText={(text) => {
@@ -859,7 +861,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.profession")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={profession}
                 onChangeText={(text) => {
@@ -895,7 +897,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <GrowingInput
                 placeholder={t("register.ph.bio")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={[styles.input, styles.textArea]}
                 value={bio}
                 onChangeText={(text) => {
@@ -910,7 +912,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.telegram")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={telegram}
                 onChangeText={(text) => {
@@ -927,7 +929,7 @@ export default function RegisterScreen() {
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.instagram")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={instagram}
                 onChangeText={(text) => {
@@ -956,7 +958,7 @@ export default function RegisterScreen() {
                 ]}
               >
                 {consentPdn && (
-                  <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={15} color={C.onColor} />
                 )}
               </View>
               <Text style={styles.consentText}>
@@ -987,7 +989,7 @@ export default function RegisterScreen() {
                 ]}
               >
                 {consentTerms && (
-                  <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={15} color={C.onColor} />
                 )}
               </View>
               <Text style={styles.consentText}>
@@ -1032,7 +1034,7 @@ export default function RegisterScreen() {
                 ]}
               >
                 {consentMemo && (
-                  <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={15} color={C.onColor} />
                 )}
               </View>
               <Text style={styles.consentText}>
@@ -1066,8 +1068,8 @@ export default function RegisterScreen() {
               >
                 <Glass
                   radius={18}
-                  tintColor="rgba(255,255,255,0.5)"
-                  borderColor="rgba(93,140,120,0.45)"
+                  tintColor={C.glass50}
+                  borderColor={C.line45}
                   borderWidth={0.75}
                 >
                   <View style={styles.buttonInner}>
@@ -1117,8 +1119,8 @@ export default function RegisterScreen() {
               >
                 <Glass
                   radius={18}
-                  tintColor="rgba(255,255,255,0.5)"
-                  borderColor="rgba(93,140,120,0.45)"
+                  tintColor={C.glass50}
+                  borderColor={C.line45}
                   borderWidth={0.75}
                 >
                   <View style={styles.buttonInner}>
@@ -1176,12 +1178,12 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -1198,7 +1200,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -1206,7 +1208,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -1219,7 +1221,7 @@ const styles = StyleSheet.create({
 
   requiredHint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -1227,13 +1229,13 @@ const styles = StyleSheet.create({
   codeText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 16,
   },
 
   codeEmail: {
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
@@ -1245,13 +1247,13 @@ const styles = StyleSheet.create({
 
   hintCentered: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 12,
   },
 
   link: {
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     fontSize: 14,
     marginTop: 18,
@@ -1271,13 +1273,13 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 52,
     borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.85)",
+    borderColor: C.glassEdge,
   },
 
   avatarHint: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
     marginBottom: 20,
@@ -1306,7 +1308,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web"
       ? ({
           outlineStyle: "none",
@@ -1338,20 +1340,20 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 4,
   },
 
   switchHint: {
     fontSize: 12,
-    color: "#7E988B",
+    color: C.textMuted,
     lineHeight: 17,
   },
 
   label: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 14,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 8,
     marginLeft: 4,
   },
@@ -1367,16 +1369,16 @@ const styles = StyleSheet.create({
   selectFieldText: {
     flex: 1,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   selectPlaceholderText: {
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   selectArrow: {
     fontSize: 12,
-    color: "#719686",
+    color: C.caption,
     marginLeft: 10,
   },
 
@@ -1389,7 +1391,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.2)",
+    borderBottomColor: C.line20,
   },
 
   optionItemLast: {
@@ -1398,11 +1400,11 @@ const styles = StyleSheet.create({
 
   optionText: {
     fontSize: 15,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -1411,7 +1413,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -1427,7 +1429,7 @@ const styles = StyleSheet.create({
   workTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -1435,7 +1437,7 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 21,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
     textAlign: "center",
     marginTop: 8,
   },
@@ -1443,7 +1445,7 @@ const styles = StyleSheet.create({
   workHint: {
     fontSize: 13.5,
     lineHeight: 20,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginTop: 6,
     marginBottom: 20,
@@ -1453,7 +1455,7 @@ const styles = StyleSheet.create({
 
   workBackText: {
     fontSize: 14,
-    color: "#4E7364",
+    color: C.textSoft,
     textDecorationLine: "underline",
   },
 
@@ -1475,13 +1477,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -1502,8 +1504,8 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "rgba(93,140,120,0.55)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line55,
+    backgroundColor: C.field,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
@@ -1511,19 +1513,19 @@ const styles = StyleSheet.create({
   },
 
   consentBoxChecked: {
-    backgroundColor: "#69B78D",
-    borderColor: "#69B78D",
+    backgroundColor: C.accentSolid,
+    borderColor: C.accentSolid,
   },
 
   consentText: {
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   consentLink: {
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 });

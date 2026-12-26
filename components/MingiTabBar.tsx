@@ -38,9 +38,10 @@ import { hasUnseenHelpPosts, onHelpSeen } from "../services/helpService";
 import { subscribeToChanges } from "../services/liveService";
 import { t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
+import { C } from "../lib/theme";
 
-const ACTIVE_COLOR = "#3F6B5B";
-const INACTIVE_COLOR = "#A8BDB1";
+const ACTIVE_COLOR = C.tabActive;
+const INACTIVE_COLOR = C.tabIdle;
 
 type TabDef = {
   name: string;
@@ -164,15 +165,15 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
             <LinearGradient id="mingiTabBarFade" x1="0" y1="0" x2="0" y2="1">
               {/* 24.12.2026: тает плавно, по многим ступеням — без
                   заметного края, о который «обрывались» карточки. */}
-              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-              <Stop offset="0.1" stopColor="#FFFFFF" stopOpacity="0.04" />
-              <Stop offset="0.22" stopColor="#FFFFFF" stopOpacity="0.15" />
-              <Stop offset="0.35" stopColor="#FFFFFF" stopOpacity="0.33" />
-              <Stop offset="0.48" stopColor="#FFFFFF" stopOpacity="0.55" />
-              <Stop offset="0.6" stopColor="#FFFFFF" stopOpacity="0.74" />
-              <Stop offset="0.72" stopColor="#FFFFFF" stopOpacity="0.88" />
-              <Stop offset="0.85" stopColor="#FFFFFF" stopOpacity="0.97" />
-              <Stop offset="1" stopColor="#FFFFFF" stopOpacity="1" />
+              <Stop offset="0" stopColor={C.screen} stopOpacity="0" />
+              <Stop offset="0.1" stopColor={C.screen} stopOpacity="0.04" />
+              <Stop offset="0.22" stopColor={C.screen} stopOpacity="0.15" />
+              <Stop offset="0.35" stopColor={C.screen} stopOpacity="0.33" />
+              <Stop offset="0.48" stopColor={C.screen} stopOpacity="0.55" />
+              <Stop offset="0.6" stopColor={C.screen} stopOpacity="0.74" />
+              <Stop offset="0.72" stopColor={C.screen} stopOpacity="0.88" />
+              <Stop offset="0.85" stopColor={C.screen} stopOpacity="0.97" />
+              <Stop offset="1" stopColor={C.screen} stopOpacity="1" />
             </LinearGradient>
           </Defs>
           <Rect
@@ -276,18 +277,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.panel,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
 
     // Мягкая тень в фирменном зелёном тоне.
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
     ...(Platform.OS === "web"
-      ? ({ boxShadow: "0 8px 24px rgba(63,107,91,0.18)" } as any)
+      ? ({ boxShadow: C.boxShadowPanel } as any)
       : {}),
   },
 
@@ -316,15 +317,15 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
     borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+    borderColor: C.markerEdge,
     alignItems: "center",
     justifyContent: "center",
   },
 
   badgeText: {
-    color: "#FFFFFF",
+    color: C.markerText,
     fontSize: 10,
     fontWeight: "700",
   },
@@ -337,8 +338,8 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
     borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+    borderColor: C.markerEdge,
   },
 });

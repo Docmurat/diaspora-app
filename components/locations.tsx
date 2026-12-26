@@ -27,6 +27,7 @@ import {
 import { getLanguage, t, useLanguage } from "../services/i18nService";
 import FormTitle from "./FormTitle";
 import SuggestField from "./SuggestField";
+import { C } from "../lib/theme";
 
 export type LocationPair = { country: string; city: string };
 
@@ -245,12 +246,12 @@ const s = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
   },
 
   removeText: {
     fontSize: 13,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 
@@ -264,6 +265,6 @@ const s = StyleSheet.create({
   addButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 });

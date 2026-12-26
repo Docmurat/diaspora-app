@@ -61,6 +61,7 @@ import { useOfflineNote, useOnline } from "../../lib/offline";
 import { t, tCategory, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import { ui } from "../../lib/uiScale";
+import { C, barStyle } from "../../lib/theme";
 // Открытые посты (25.12.2026): живут, пока открыто приложение. Раньше
 // список стирался при уходе с вкладки — а открыть пост и есть уход с
 // вкладки, поэтому после возврата метка «новое» загоралась снова.
@@ -376,7 +377,7 @@ export default function HelpScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
       <TopBar />
 
       {/* Ленивая лента (24.12.2026): рисуются только видимые посты и
@@ -413,7 +414,7 @@ export default function HelpScreen() {
                 <Ionicons
                   name={filterOpen ? "options" : "options-outline"}
                   size={17}
-                  color="#3F6B5B"
+                  color={C.title}
                 />
                 <Text style={styles.filterButtonText}>
                   {filter.length === 0
@@ -424,7 +425,7 @@ export default function HelpScreen() {
                 <Ionicons
                   name={filterOpen ? "chevron-up" : "chevron-down"}
                   size={15}
-                  color="#719686"
+                  color={C.caption}
                 />
               </TouchableOpacity>
 
@@ -447,7 +448,7 @@ export default function HelpScreen() {
                       : "notifications-off-outline"
                   }
                   size={18}
-                  color={notifyOpen ? "#FFFFFF" : "#3F6B5B"}
+                  color={notifyOpen ? C.onColor : C.title}
                 />
               </TouchableOpacity>
 
@@ -458,7 +459,7 @@ export default function HelpScreen() {
                 onPress={() => router.push("/help-archive" as any)}
                 accessibilityLabel={t("a11y.wallArchive")}
               >
-                <Ionicons name="search-outline" size={18} color="#3F6B5B" />
+                <Ionicons name="search-outline" size={18} color={C.title} />
               </TouchableOpacity>
             </View>
 
@@ -533,7 +534,7 @@ export default function HelpScreen() {
                         : "notifications-off-outline"
                     }
                     size={18}
-                    color="#3F6B5B"
+                    color={C.title}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.bellTitle}>
@@ -617,7 +618,7 @@ export default function HelpScreen() {
                     категории: hiddenUnseen.map(tCategory).join(" · "),
                   })}
                 </Text>
-                <Ionicons name="arrow-forward" size={15} color="#3F6B5B" />
+                <Ionicons name="arrow-forward" size={15} color={C.title} />
               </TouchableOpacity>
             )}
 
@@ -631,7 +632,7 @@ export default function HelpScreen() {
 
             {loading && (
               <ActivityIndicator
-                color="#69B78D"
+                color={C.accent}
                 style={{ marginTop: 40 }}
                 size="small"
               />
@@ -699,11 +700,11 @@ export default function HelpScreen() {
         >
           <Glass
             radius={26}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.fabInner}>
-              <Feather name="plus" size={24} color="#FFFFFF" />
+              <Feather name="plus" size={24} color={C.onColor} />
             </View>
           </Glass>
         </TouchableOpacity>
@@ -715,12 +716,12 @@ export default function HelpScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   // paddingBottom 120 — правило проекта: контент не должен навсегда
@@ -734,7 +735,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -742,7 +743,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 4,
     marginBottom: 16,
@@ -763,9 +764,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
@@ -775,21 +776,21 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   gearButtonActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   notifyTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 4,
   },
 
@@ -807,12 +808,12 @@ const styles = StyleSheet.create({
   bellTitle: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   bellHint: {
     fontSize: 11.5,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 2,
   },
 
@@ -820,20 +821,20 @@ const styles = StyleSheet.create({
     width: 40,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#D7DCD9",
+    backgroundColor: C.switchTrackOff,
     padding: 2,
     justifyContent: "center",
   },
 
   switchTrackOn: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
   },
 
   switchKnob: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.switchKnob,
   },
 
   switchKnobOn: {
@@ -844,7 +845,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
     marginLeft: 2,
   },
 
@@ -855,13 +856,13 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 4.5,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
     borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+    borderColor: C.markerEdge,
   },
 
   chipDotOnActive: {
-    backgroundColor: "#3F6B5B",
+    backgroundColor: C.markerOnAccent,
   },
 
   newInRow: {
@@ -869,9 +870,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     borderRadius: 16,
-    backgroundColor: "rgba(105,183,141,0.10)",
+    backgroundColor: C.accentTint10,
     borderWidth: 0.75,
-    borderColor: "rgba(105,183,141,0.35)",
+    borderColor: C.accentLine35,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 14,
@@ -882,33 +883,33 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
   },
 
   newInText: {
     flex: 1,
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   filterHint2: {
     fontSize: 11.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 10,
   },
 
   filterButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   filterPanel: {
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line28,
+    backgroundColor: C.menu,
     padding: 14,
     marginBottom: 16,
   },
@@ -916,7 +917,7 @@ const styles = StyleSheet.create({
   filterHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#7E988B",
+    color: C.textMuted,
     marginBottom: 12,
   },
 
@@ -931,24 +932,24 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   chipActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   chipText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   chipTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   emptyWrap: {
@@ -964,7 +965,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },
@@ -980,7 +981,7 @@ const styles = StyleSheet.create({
     right: 24,
     bottom: 104,
     borderRadius: 26,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -998,7 +999,7 @@ const styles = StyleSheet.create({
   // Веха 70: тихая подпись «без сети — показано сохранённое».
   offlineNote: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 10,
   },

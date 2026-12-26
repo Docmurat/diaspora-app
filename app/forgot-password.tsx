@@ -34,11 +34,12 @@ import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { signInUser } from "../services/sessionService";
 import PrimaryButton from "../components/PrimaryButton";
+import { C, barStyle } from "../lib/theme";
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -160,7 +161,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <KeyboardAwareScrollView
         style={styles.keyboardWrap}
@@ -182,7 +183,7 @@ export default function ForgotPasswordScreen() {
               <Glass {...glassInputProps} style={styles.inputWrap}>
                 <TextInput
                   placeholder={t("login.email")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   value={email}
                   onChangeText={(text) => {
@@ -206,7 +207,7 @@ export default function ForgotPasswordScreen() {
               <Glass {...glassInputProps} style={styles.inputWrap}>
                 <TextInput
                   placeholder={t("forgot.code")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   value={code}
                   onChangeText={(text) => {
@@ -224,7 +225,7 @@ export default function ForgotPasswordScreen() {
                 <View style={styles.passRow}>
                 <TextInput
                   placeholder={t("pass.new")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={[styles.input, styles.passInput]}
                   value={pass1}
                   onChangeText={(text) => {
@@ -247,7 +248,7 @@ export default function ForgotPasswordScreen() {
                   <Ionicons
                     name={showPass ? "eye-off-outline" : "eye-outline"}
                     size={21}
-                    color="#719686"
+                    color={C.caption}
                   />
                 </TouchableOpacity>
                 </View>
@@ -256,7 +257,7 @@ export default function ForgotPasswordScreen() {
               <Glass {...glassInputProps} style={styles.inputWrap}>
                 <TextInput
                   placeholder={t("pass.repeat")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   value={pass2}
                   onChangeText={(text) => {
@@ -317,7 +318,7 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 30,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
   },
 
   hint: {
-    color: "#4E7364",
+    color: C.textSoft,
     fontSize: 14.5,
     lineHeight: 21,
     textAlign: "center",
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
   },
 
   emailShown: {
-    color: "#2F4A3C",
+    color: C.text,
     fontSize: 15,
     fontWeight: "600",
     textAlign: "center",
@@ -396,19 +397,19 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
   },
 
   info: {
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -417,7 +418,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -430,13 +431,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   link: {
-    color: "#4E7364",
+    color: C.textSoft,
     textAlign: "center",
     fontSize: 14,
     marginTop: 18,

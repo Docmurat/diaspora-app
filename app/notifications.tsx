@@ -32,6 +32,7 @@ import { getMyProfile } from "../services/profileService";
 import { t, useLanguage } from "../services/i18nService";
 import { localizeNotification } from "../services/notificationI18n";
 import { getSessionUser } from "../lib/authFast";
+import { C, barStyle } from "../lib/theme";
 
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   message: "chatbubble-ellipses-outline",
@@ -277,7 +278,7 @@ export default function NotificationsScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={[
@@ -314,7 +315,7 @@ export default function NotificationsScreen() {
         {loading ? (
           <ActivityIndicator
             size="large"
-            color="#69B78D"
+            color={C.accent}
             style={styles.loader}
           />
         ) : error ? (
@@ -349,10 +350,10 @@ export default function NotificationsScreen() {
                       size={20}
                       color={
                         item.is_read
-                          ? "#A8BDB1"
+                          ? C.iconIdle
                           : ACCENT_TYPES.includes(item.type)
-                            ? "#C05B4D"
-                            : "#69B78D"
+                            ? C.dangerText
+                            : C.accent
                       }
                       style={styles.cardIcon}
                     />
@@ -390,7 +391,7 @@ export default function NotificationsScreen() {
                       style={styles.deleteBtn}
                       accessibilityLabel={t("a11y.deleteNotif")}
                     >
-                      <Ionicons name="close" size={16} color="#A8BDB1" />
+                      <Ionicons name="close" size={16} color={C.iconIdle} />
                     </TouchableOpacity>
                   </TouchableOpacity>
                 );
@@ -406,7 +407,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -422,13 +423,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
 
   markAllText: {
     fontSize: 14,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
     textAlign: "center",
   },
@@ -467,7 +468,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 2,
     textTransform: "uppercase",
-    color: "#719686",
+    color: C.caption,
     marginTop: 10,
     marginBottom: 10,
     marginLeft: 4,
@@ -478,24 +479,24 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
   },
 
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 14,
     marginBottom: 10,
   },
 
   cardUnread: {
-    backgroundColor: "rgba(105,183,141,0.08)",
-    borderColor: "rgba(105,183,141,0.45)",
+    backgroundColor: C.accentTint08,
+    borderColor: C.accentLine45,
   },
 
   cardIcon: {
@@ -516,32 +517,32 @@ const styles = StyleSheet.create({
   cardTitle: {
     flex: 1,
     fontSize: 15,
-    color: "#4E7364",
+    color: C.textSoft,
     marginRight: 10,
   },
 
   cardTitleUnread: {
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
   cardTime: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   cardText: {
     marginTop: 3,
     fontSize: 13.5,
     lineHeight: 19,
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#69B78D",
+    backgroundColor: C.marker,
     marginLeft: 10,
   },
 

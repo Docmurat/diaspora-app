@@ -57,6 +57,8 @@ import CachedImage from "../components/CachedImage";
 import LinkedText from "../components/LinkedText";
 import PhotoViewer from "../components/PhotoViewer";
 import { formatWorkplace, parseWorkplaces } from "../components/workplaces";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 function formatCreatedAt(dateString?: string | null) {
   if (!dateString) return t("profile.unknownDate");
@@ -311,8 +313,8 @@ export default function UserProfileScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -320,7 +322,7 @@ export default function UserProfileScreen() {
   if (!user) {
     return (
       <View style={styles.centerState}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <Text style={styles.stateTitle}>{t("common.notFound.member")}</Text>
 
@@ -679,7 +681,7 @@ export default function UserProfileScreen() {
             onPress={() => setShowMenu((prev) => !prev)}
             activeOpacity={0.8}
           >
-            <Ionicons name="ellipsis-vertical" size={20} color="#4E7364" />
+            <Ionicons name="ellipsis-vertical" size={20} color={C.textSoft} />
           </TouchableOpacity>
 
           {showMenu && (
@@ -716,7 +718,7 @@ export default function UserProfileScreen() {
           onPress={() => setShowMenu((prev) => !prev)}
           activeOpacity={0.8}
         >
-          <Ionicons name="ellipsis-vertical" size={20} color="#4E7364" />
+          <Ionicons name="ellipsis-vertical" size={20} color={C.textSoft} />
         </TouchableOpacity>
 
         {showMenu && (
@@ -878,8 +880,8 @@ export default function UserProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>
@@ -907,8 +909,8 @@ export default function UserProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(255,255,255,0.95)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.field}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.buttonInner}>
@@ -926,8 +928,8 @@ export default function UserProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(255,255,255,0.95)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.field}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.buttonInner}>
@@ -949,8 +951,8 @@ export default function UserProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(255,255,255,0.95)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.field}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.buttonInner}>
@@ -968,8 +970,8 @@ export default function UserProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(255,255,255,0.95)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.field}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.buttonInner}>
@@ -991,8 +993,8 @@ export default function UserProfileScreen() {
           <View style={[styles.actionFlex, styles.disabled]}>
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>
@@ -1024,8 +1026,8 @@ export default function UserProfileScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>{t("profile.write")}</Text>
@@ -1041,7 +1043,7 @@ export default function UserProfileScreen() {
           <Ionicons
             name={isFavorite ? "bookmark" : "bookmark-outline"}
             size={19}
-            color="#69B78D"
+            color={C.accent}
           />
         </TouchableOpacity>
       </View>
@@ -1051,7 +1053,7 @@ export default function UserProfileScreen() {
   return (
     <>
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <ScrollView
           contentContainerStyle={[
@@ -1095,7 +1097,7 @@ export default function UserProfileScreen() {
               source={
                 user.avatar_path
                   ? { uri: user.avatar_path }
-                  : require("../assets/default-avatar.png")
+                  : defaultAvatar
               }
               style={styles.avatar}
             />
@@ -1270,7 +1272,7 @@ export default function UserProfileScreen() {
                     delayLongPress={300}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="paper-plane" size={16} color="#3F6B5B" />
+                    <Ionicons name="paper-plane" size={16} color={C.title} />
                     <Text style={styles.contactButtonText}>Telegram</Text>
                   </TouchableOpacity>
                 )}
@@ -1285,7 +1287,7 @@ export default function UserProfileScreen() {
                     delayLongPress={300}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="logo-instagram" size={16} color="#3F6B5B" />
+                    <Ionicons name="logo-instagram" size={16} color={C.title} />
                     <Text style={styles.contactButtonText}>Instagram</Text>
                   </TouchableOpacity>
                 )}
@@ -1300,7 +1302,7 @@ export default function UserProfileScreen() {
                     delayLongPress={300}
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="logo-whatsapp" size={16} color="#3F6B5B" />
+                    <Ionicons name="logo-whatsapp" size={16} color={C.title} />
                     <Text style={styles.contactButtonText}>WhatsApp</Text>
                   </TouchableOpacity>
                 )}
@@ -1334,7 +1336,7 @@ export default function UserProfileScreen() {
             ? [
                 {
                   uri: user.avatar_path || null,
-                  source: require("../assets/default-avatar.png"),
+                  source: defaultAvatar,
                 },
               ]
             : null
@@ -1359,32 +1361,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 14,
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     borderWidth: 1,
-    borderColor: "rgba(105,183,141,0.55)",
+    borderColor: C.accentLine55,
   },
 
   contactButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   centerState: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 28,
@@ -1393,7 +1395,7 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 14,
     textAlign: "center",
   },
@@ -1414,7 +1416,7 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   menuWrap: {
@@ -1439,13 +1441,13 @@ const styles = StyleSheet.create({
     top: 40,
     right: 0,
     minWidth: 236,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingVertical: 6,
     zIndex: 30,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.14,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
@@ -1461,18 +1463,18 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.3,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 3,
   },
 
   menuInfoText: {
     fontSize: 14,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   menuDivider: {
     height: 0.75,
-    backgroundColor: "rgba(93,140,120,0.18)",
+    backgroundColor: C.line18,
     marginVertical: 6,
   },
 
@@ -1485,16 +1487,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 12,
     lineHeight: 17,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   menuItemText: {
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   dangerText: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   avatarWrap: {
@@ -1506,29 +1508,29 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
   },
 
   name: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 21,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
     marginTop: 10,
   },
 
   subInfo: {
     fontSize: 14,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 4,
     textAlign: "center",
   },
 
   age: {
     fontSize: 13,
-    color: "#69B78D",
+    color: C.accent,
     marginTop: 4,
     fontWeight: "600",
     textAlign: "center",
@@ -1540,13 +1542,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     borderWidth: 1,
-    borderColor: "rgba(105,183,141,0.55)",
+    borderColor: C.accentLine55,
   },
 
   modeBadgeText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.4,
@@ -1558,13 +1560,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(192,91,77,0.08)",
+    backgroundColor: C.dangerTint08,
     borderWidth: 1,
-    borderColor: "rgba(192,91,77,0.45)",
+    borderColor: C.dangerLine45,
   },
 
   deletedBadgeText: {
-    color: "#C05B4D",
+    color: C.dangerText,
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.4,
@@ -1576,13 +1578,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "rgba(192,91,77,0.08)",
+    backgroundColor: C.dangerTint08,
     borderWidth: 1,
-    borderColor: "rgba(192,91,77,0.45)",
+    borderColor: C.dangerLine45,
   },
 
   blockLineText: {
-    color: "#C05B4D",
+    color: C.dangerText,
     fontSize: 12.5,
     fontWeight: "600",
   },
@@ -1606,7 +1608,7 @@ const styles = StyleSheet.create({
 
   primaryShadow: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -1622,13 +1624,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 14.5,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 14.5,
     fontWeight: "600",
   },
@@ -1642,24 +1644,24 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
     alignItems: "center",
     justifyContent: "center",
   },
 
   infoBlock: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 10,
   },
 
   demoHiddenText: {
     fontSize: 14.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     fontStyle: "italic",
   },
 
@@ -1668,27 +1670,27 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 1.4,
     marginBottom: 8,
-    color: "#719686",
+    color: C.caption,
   },
 
   infoText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   linkText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#3F6B5B",
+    color: C.title,
     textDecorationLine: "underline",
   },
 
   quoteBlock: {
-    backgroundColor: "rgba(105,183,141,0.08)",
+    backgroundColor: C.accentTint08,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(105,183,141,0.35)",
+    borderColor: C.accentLine35,
     paddingHorizontal: 18,
     paddingTop: 6,
     paddingBottom: 18,
@@ -1699,20 +1701,20 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_700Bold",
     fontSize: 40,
     lineHeight: 46,
-    color: "#9FC5AF",
+    color: C.quoteMark,
   },
 
   quoteText: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 16,
     lineHeight: 24,
-    color: "#3F6B5B",
+    color: C.title,
     marginTop: -8,
   },
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(31,58,47,0.88)",
+    backgroundColor: C.overlay88,
     alignItems: "center",
     justifyContent: "center",
     padding: 20,

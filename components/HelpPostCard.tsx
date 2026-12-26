@@ -14,6 +14,8 @@ import { splitLinks } from "../lib/links";
 import CachedImage from "./CachedImage";
 import ChatPhoto from "./ChatPhoto";
 import { openLink } from "./LinkedText";
+import { C } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 // Живые ссылки в тексте (Веха 67, решение владельца 10.09): адресные
 // куски — нажимаемые и подчёркнутые. Что считать адресом — общее правило
@@ -104,7 +106,7 @@ export default function HelpPostCard({
       >
         <View style={styles.announceTopRow}>
           <View style={styles.announceChip}>
-            <Ionicons name="megaphone-outline" size={12} color="#A2543F" />
+            <Ionicons name="megaphone-outline" size={12} color={C.dangerTextDeep} />
             {/* ⚠️ По-русски на всех языках — ключ в сводную таблицу
                 переводов при следующей правке (как заглушки демо). */}
             <Text style={styles.announceChipText}>Важно</Text>
@@ -133,7 +135,7 @@ export default function HelpPostCard({
             source={
               post.author?.avatar_path
                 ? { uri: post.author.avatar_path }
-                : require("../assets/default-avatar.png")
+                : defaultAvatar
             }
             style={styles.cardAvatar}
           />
@@ -153,12 +155,12 @@ export default function HelpPostCard({
 
         {isBlocked ? (
           <View style={styles.blockedChip}>
-            <Ionicons name="hand-left" size={12} color="#A2543F" />
+            <Ionicons name="hand-left" size={12} color={C.dangerTextDeep} />
             <Text style={styles.blockedChipText}>{t("card.blocked")}</Text>
           </View>
         ) : isClosed ? (
           <View style={styles.closedChip}>
-            <Ionicons name="checkmark-circle" size={13} color="#7E988B" />
+            <Ionicons name="checkmark-circle" size={13} color={C.textMuted} />
             <Text style={styles.closedChipText}>{t("card.done")}</Text>
           </View>
         ) : (
@@ -197,7 +199,7 @@ export default function HelpPostCard({
 
         {post.hasHidden && (
           <View style={styles.hiddenMark}>
-            <Ionicons name="lock-closed" size={11} color="#719686" />
+            <Ionicons name="lock-closed" size={11} color={C.caption} />
             <Text style={styles.hiddenMarkText}>{t("card.hiddenMark")}</Text>
           </View>
         )}
@@ -240,13 +242,13 @@ export default function HelpPostCard({
 
       <View style={styles.cardFooter}>
         <View style={styles.footerItem}>
-          <Ionicons name="chatbubble-outline" size={14} color="#96AC9E" />
+          <Ionicons name="chatbubble-outline" size={14} color={C.textFaint} />
           <Text style={styles.footerText}>{post.commentCount}</Text>
         </View>
 
         {post.photoCount > 0 && (
           <View style={styles.footerItem}>
-            <Ionicons name="image-outline" size={14} color="#96AC9E" />
+            <Ionicons name="image-outline" size={14} color={C.textFaint} />
             <Text style={styles.footerText}>{post.photoCount}</Text>
           </View>
         )}
@@ -260,8 +262,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line28,
+    backgroundColor: C.card,
     padding: 14,
     marginBottom: 12,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -269,21 +271,21 @@ const styles = StyleSheet.create({
 
   // Закрытый пост: чисто серый, без желтизны.
   cardClosed: {
-    backgroundColor: "#F3F4F4",
-    borderColor: "rgba(134,142,138,0.32)",
+    backgroundColor: C.closedFill,
+    borderColor: C.closedLine32,
   },
 
   // Заблокированный пост — виден только автору, красным (Веха 57)
   cardBlocked: {
-    backgroundColor: "rgba(192,91,77,0.06)",
-    borderColor: "rgba(192,91,77,0.35)",
+    backgroundColor: C.dangerTint06,
+    borderColor: C.dangerLine35,
   },
 
   // Объявление от основателя — красноватая карточка у всех (Веха 67);
   // рамка заметнее блокировки, чтобы не путались.
   cardAnnouncement: {
-    backgroundColor: "rgba(192,91,77,0.08)",
-    borderColor: "rgba(192,91,77,0.55)",
+    backgroundColor: C.dangerTint08,
+    borderColor: C.dangerLine55,
   },
 
   announceChip: {
@@ -293,13 +295,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: "rgba(192,91,77,0.14)",
+    backgroundColor: C.dangerTint14,
   },
 
   announceChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   // Верх объявления: чип «Важно» слева, дата справа.
@@ -311,7 +313,7 @@ const styles = StyleSheet.create({
 
   // Живая ссылка в тексте объявления.
   linkText: {
-    color: "#3F6B5B",
+    color: C.title,
     textDecorationLine: "underline",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
@@ -323,13 +325,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: "rgba(192,91,77,0.12)",
+    backgroundColor: C.dangerTint12,
   },
 
   blockedChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   closedChip: {
@@ -339,13 +341,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: "rgba(126,152,139,0.14)",
+    backgroundColor: C.closedTint14,
   },
 
   closedChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   cardTop: {
@@ -365,7 +367,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 13,
     marginRight: 10,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   cardTopInfo: {
@@ -376,18 +378,18 @@ const styles = StyleSheet.create({
   cardName: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   cardProfession: {
     fontSize: 12,
-    color: "#719686",
+    color: C.caption,
     marginTop: 1,
   },
 
   cardDate: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 1,
   },
 
@@ -395,21 +397,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.14)",
+    backgroundColor: C.accentTint14,
   },
 
   typeChipOffer: {
-    backgroundColor: "rgba(224,163,62,0.14)",
+    backgroundColor: C.warnTint14,
   },
 
   typeChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   typeChipTextOffer: {
-    color: "#A87A2A",
+    color: C.warnText,
   },
 
   categoryRow: {
@@ -424,13 +426,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 11,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
   },
 
   categoryChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   newMark: {
@@ -443,13 +445,13 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "rgba(105,183,141,1)",
+    backgroundColor: C.marker,
   },
 
   newMarkText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   hiddenMark: {
@@ -460,13 +462,13 @@ const styles = StyleSheet.create({
 
   hiddenMarkText: {
     fontSize: 11,
-    color: "#719686",
+    color: C.caption,
   },
 
   cardBody: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
     marginTop: 9,
   },
 
@@ -481,7 +483,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     maxWidth: "33%",
   },
 
@@ -501,13 +503,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(47,74,60,0.45)",
+    backgroundColor: C.photoShade45,
     alignItems: "center",
     justifyContent: "center",
   },
 
   thumbMoreText: {
-    color: "#FFFFFF",
+    color: C.onPhoto,
     fontSize: 16,
     fontWeight: "700",
   },
@@ -527,6 +529,6 @@ const styles = StyleSheet.create({
 
   footerText: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 });

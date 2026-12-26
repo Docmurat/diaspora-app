@@ -25,6 +25,8 @@ import {
 import { getAgeFromBirthDate } from "../../store/user";
 
 import { t, useLanguage } from "../../services/i18nService";
+import { C, barStyle } from "../../lib/theme";
+import { defaultAvatar } from "../../lib/defaultAvatar";
 export default function FavoritesScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const [fontsLoaded] = useFonts({
@@ -72,15 +74,15 @@ export default function FavoritesScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -132,7 +134,7 @@ export default function FavoritesScreen() {
                       source={
                         user.avatar_path
                           ? { uri: user.avatar_path }
-                          : require("../../assets/default-avatar.png")
+                          : defaultAvatar
                       }
                       style={styles.avatar}
                     />
@@ -160,7 +162,7 @@ export default function FavoritesScreen() {
                     onPress={() => handleRemove(user.id)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="close" size={16} color="#7E988B" />
+                    <Ionicons name="close" size={16} color={C.textMuted} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -175,19 +177,19 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -222,10 +224,10 @@ const styles = StyleSheet.create({
 
   card: {
     marginTop: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     overflow: "hidden",
   },
 
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
     height: 66,
     borderRadius: 20,
     marginRight: 14,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   info: {
@@ -257,24 +259,24 @@ const styles = StyleSheet.create({
   name: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 17.5,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   age: {
-    color: "#69B78D",
+    color: C.accent,
     fontSize: 13,
     marginTop: 2,
     fontWeight: "600",
   },
 
   profession: {
-    color: "#4E7364",
+    color: C.textSoft,
     fontSize: 14,
     marginTop: 2,
   },
 
   location: {
-    color: "#8FA79A",
+    color: C.textHint,
     fontSize: 12.5,
     marginTop: 2,
   },
@@ -283,13 +285,13 @@ const styles = StyleSheet.create({
     padding: 8,
     marginLeft: 8,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.10)",
+    backgroundColor: C.accentTint10,
   },
 
   emptyText: {
     textAlign: "center",
     marginTop: 20,
-    color: "#7E988B",
+    color: C.textMuted,
     fontSize: 15,
     lineHeight: 22,
   },

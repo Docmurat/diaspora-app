@@ -79,6 +79,7 @@ import { readDraft, saveDraft } from "../lib/chatDrafts";
 import { copyText } from "../lib/copyText";
 import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 import { ui } from "../lib/uiScale";
+import { C, barStyle } from "../lib/theme";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -1345,7 +1346,7 @@ export default function ChatScreen() {
                     <Ionicons
                       name="document-text-outline"
                       size={22}
-                      color={message.mine ? "#FFFFFF" : "#3F6B5B"}
+                      color={message.mine ? C.onColor : C.title}
                     />
                   </View>
                   <View style={styles.fileInfo}>
@@ -1422,8 +1423,8 @@ export default function ChatScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -1431,7 +1432,7 @@ export default function ChatScreen() {
   if (screenError) {
     return (
       <View style={styles.errorContainer}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
         <Text style={styles.errorTitle}>{t("chat.error.open")}</Text>
         <Text style={styles.errorText}>{screenError}</Text>
 
@@ -1452,7 +1453,7 @@ export default function ChatScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" && (
@@ -1626,14 +1627,14 @@ export default function ChatScreen() {
                   сдвигом в шахматном порядке (выбор владельца) */}
                   <Path
                     d="M0 40 L14 22 L23 31 L34 18 L48 40 L90 40"
-                    stroke="#5D8C78"
+                    stroke={C.chatPattern}
                     strokeOpacity="0.11"
                     strokeWidth="1.1"
                     fill="none"
                   />
                   <Path
                     d="M-45 72 L-31 54 L-22 63 L-11 50 L3 72 L45 72 M45 72 L59 54 L68 63 L79 50 L93 72 L135 72"
-                    stroke="#5D8C78"
+                    stroke={C.chatPattern}
                     strokeOpacity="0.11"
                     strokeWidth="1.1"
                     fill="none"
@@ -1708,7 +1709,7 @@ export default function ChatScreen() {
               >
               {loadingOlder && (
                 <View style={styles.olderLoader}>
-                  <ActivityIndicator size="small" color="#69B78D" />
+                  <ActivityIndicator size="small" color={C.accent} />
                 </View>
               )}
 
@@ -1752,43 +1753,43 @@ export default function ChatScreen() {
                       x2="0"
                       y2="0"
                     >
-                      <Stop offset="0" stopColor="#F4FAF4" stopOpacity="1" />
+                      <Stop offset="0" stopColor={C.chatBg} stopOpacity="1" />
                       <Stop
                         offset="0.3"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.97"
                       />
                       <Stop
                         offset="0.45"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.88"
                       />
                       <Stop
                         offset="0.58"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.72"
                       />
                       <Stop
                         offset="0.7"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.52"
                       />
                       <Stop
                         offset="0.8"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.32"
                       />
                       <Stop
                         offset="0.89"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.15"
                       />
                       <Stop
                         offset="0.96"
-                        stopColor="#F4FAF4"
+                        stopColor={C.chatBg}
                         stopOpacity="0.04"
                       />
-                      <Stop offset="1" stopColor="#F4FAF4" stopOpacity="0" />
+                      <Stop offset="1" stopColor={C.chatBg} stopOpacity="0" />
                     </LinearGradient>
                   </Defs>
                   <Rect
@@ -1819,7 +1820,7 @@ export default function ChatScreen() {
                     activeOpacity={0.7}
                     onPress={handlePickImage}
                   >
-                    <Ionicons name="image-outline" size={20} color="#3F6B5B" />
+                    <Ionicons name="image-outline" size={20} color={C.title} />
                     <Text style={styles.attachMenuItemText}>
                       {t("chat.attach.photo")}
                     </Text>
@@ -1835,7 +1836,7 @@ export default function ChatScreen() {
                     <Ionicons
                       name="document-text-outline"
                       size={20}
-                      color="#3F6B5B"
+                      color={C.title}
                     />
                     <Text style={styles.attachMenuItemText}>
                       {t("chat.attach.doc")}
@@ -1855,7 +1856,7 @@ export default function ChatScreen() {
                   <Ionicons
                     name="return-down-forward-outline"
                     size={18}
-                    color="#69B78D"
+                    color={C.accent}
                   />
                   <View style={styles.replyBarInfo}>
                     <Text style={styles.quoteName} numberOfLines={1}>
@@ -1869,7 +1870,7 @@ export default function ChatScreen() {
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     onPress={() => setReplyTo(null)}
                   >
-                    <Ionicons name="close" size={20} color="#96AC9E" />
+                    <Ionicons name="close" size={20} color={C.textFaint} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -1877,7 +1878,7 @@ export default function ChatScreen() {
               {/* Правим сообщение: крестик — оставить как было. */}
               {editing && (
                 <View style={styles.replyBar}>
-                  <Ionicons name="pencil-outline" size={18} color="#69B78D" />
+                  <Ionicons name="pencil-outline" size={18} color={C.accent} />
                   <View style={styles.replyBarInfo}>
                     <Text style={styles.quoteName} numberOfLines={1}>
                       {t("chat.edit.title")}
@@ -1890,7 +1891,7 @@ export default function ChatScreen() {
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     onPress={stopEdit}
                   >
-                    <Ionicons name="close" size={20} color="#96AC9E" />
+                    <Ionicons name="close" size={20} color={C.textFaint} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -1908,16 +1909,16 @@ export default function ChatScreen() {
                   }
                 >
                   {uploading ? (
-                    <ActivityIndicator size="small" color="#69B78D" />
+                    <ActivityIndicator size="small" color={C.accent} />
                   ) : (
-                    <Ionicons name="attach" size={24} color="#4E7364" />
+                    <Ionicons name="attach" size={24} color={C.textSoft} />
                   )}
                 </TouchableOpacity>
 
                 <TextInput
                   ref={textInputRef}
                   placeholder={t("chat.inputPh")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   {...oneRow}
                   value={input}
@@ -2002,7 +2003,7 @@ export default function ChatScreen() {
                 activeOpacity={0.7}
                 onPress={() => startReply(messageMenu.message)}
               >
-                <Ionicons name="arrow-undo-outline" size={19} color="#3F6B5B" />
+                <Ionicons name="arrow-undo-outline" size={19} color={C.title} />
                 <Text style={styles.menuItemText}>{t("post.reply")}</Text>
               </TouchableOpacity>
             )}
@@ -2017,7 +2018,7 @@ export default function ChatScreen() {
                     setMessageMenu(null);
                   }}
                 >
-                  <Ionicons name="copy-outline" size={19} color="#3F6B5B" />
+                  <Ionicons name="copy-outline" size={19} color={C.title} />
                   <Text style={styles.menuItemText}>{t("inv.copy")}</Text>
                 </TouchableOpacity>
               </>
@@ -2030,7 +2031,7 @@ export default function ChatScreen() {
                   activeOpacity={0.7}
                   onPress={() => startEdit(messageMenu.message)}
                 >
-                  <Ionicons name="pencil-outline" size={19} color="#3F6B5B" />
+                  <Ionicons name="pencil-outline" size={19} color={C.title} />
                   <Text style={styles.menuItemText}>{t("chat.msg.edit")}</Text>
                 </TouchableOpacity>
               </>
@@ -2049,7 +2050,7 @@ export default function ChatScreen() {
                     : setDeleteArmed(true)
                 }
               >
-                <Ionicons name="trash-outline" size={19} color="#C05B4D" />
+                <Ionicons name="trash-outline" size={19} color={C.dangerText} />
                 <Text style={[styles.menuItemText, styles.menuItemDanger]}>
                   {deleteArmed
                     ? t("post.deleteCommentConfirm")
@@ -2069,51 +2070,51 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   errorContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     paddingHorizontal: 28,
   },
 
   errorTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
     textAlign: "center",
   },
 
   errorText: {
     fontSize: 14.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 20,
   },
 
   errorButton: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingHorizontal: 26,
     paddingVertical: 13,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -2121,7 +2122,7 @@ const styles = StyleSheet.create({
   },
 
   errorButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15,
     fontWeight: "600",
   },
@@ -2129,9 +2130,9 @@ const styles = StyleSheet.create({
   header: {
     paddingBottom: 12,
     paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.header,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.28)",
+    borderBottomColor: C.line28,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -2147,7 +2148,7 @@ const styles = StyleSheet.create({
 
   backButtonText: {
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
@@ -2155,14 +2156,14 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10,
   },
 
   headerAvatarMuted: {
-    backgroundColor: "#B9C8BF",
+    backgroundColor: C.avatarOff,
   },
 
   headerAvatarImage: {
@@ -2170,11 +2171,11 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     marginRight: 10,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   headerAvatarText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontWeight: "700",
     fontSize: 18,
   },
@@ -2189,12 +2190,12 @@ const styles = StyleSheet.create({
   headerName: {
     fontSize: 16.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   headerStatus: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
     marginTop: 2,
   },
 
@@ -2209,7 +2210,7 @@ const styles = StyleSheet.create({
 
   menuButtonText: {
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
@@ -2223,13 +2224,13 @@ const styles = StyleSheet.create({
     top: 96,
     right: 14,
     zIndex: 21,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingVertical: 4,
     minWidth: 200,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -2243,23 +2244,23 @@ const styles = StyleSheet.create({
 
   menuItemText: {
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
     fontWeight: "600",
   },
 
   menuItemDanger: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   menuDivider: {
     height: 0.75,
-    backgroundColor: "rgba(93,140,120,0.18)",
+    backgroundColor: C.line18,
     marginHorizontal: 12,
   },
 
   messagesArea: {
     flex: 1,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.chatBg,
     // Узор постоянного размера — лишнее обрезаем.
     overflow: "hidden",
   },
@@ -2302,14 +2303,14 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 20,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 8,
     textAlign: "center",
   },
 
   emptySubtext: {
     fontSize: 14,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 20,
   },
@@ -2329,37 +2330,37 @@ const styles = StyleSheet.create({
 
   // Нажали на цитату — исходное сообщение на миг подсвечено.
   messageFlash: {
-    backgroundColor: "rgba(105,183,141,0.22)",
+    backgroundColor: C.accentTint22,
     borderRadius: 16,
   },
 
   // Цитата внутри пузыря.
   quote: {
     borderLeftWidth: 3,
-    borderLeftColor: "#69B78D",
+    borderLeftColor: C.accentSolid,
     borderRadius: 8,
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     paddingVertical: 5,
     paddingHorizontal: 9,
     marginBottom: 6,
   },
 
   quoteMine: {
-    borderLeftColor: "#FFFFFF",
-    backgroundColor: "rgba(255,255,255,0.2)",
+    borderLeftColor: C.onColor,
+    backgroundColor: C.onAccentTint20,
   },
 
   quoteName: {
     fontSize: 12.5,
     lineHeight: 17,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   quoteText: {
     fontSize: 13,
     lineHeight: 18,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   // Цитата над полем ввода.
@@ -2371,9 +2372,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 14,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.panel,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
   },
 
   replyBarInfo: {
@@ -2389,12 +2390,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     minWidth: 190,
     zIndex: 21,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingVertical: 2,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.18,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -2416,7 +2417,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginRight: 6,
     fontSize: 11.5,
-    color: "#7A8F84",
+    color: C.chatSeenText,
   },
 
   messageBubble: {
@@ -2428,25 +2429,25 @@ const styles = StyleSheet.create({
   },
 
   myMessage: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.bubbleMine,
     borderBottomRightRadius: 6,
   },
 
   otherMessage: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.bubbleTheirs,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     borderBottomLeftRadius: 6,
   },
 
   messageText: {
-    color: "#2F4A3C",
+    color: C.text,
     fontSize: 15,
     lineHeight: 20,
   },
 
   myMessageText: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   deletedText: {
@@ -2456,13 +2457,13 @@ const styles = StyleSheet.create({
 
   messageTime: {
     fontSize: 11,
-    color: "#8FA79A",
+    color: C.textHint,
     marginTop: 6,
     alignSelf: "flex-end",
   },
 
   myMessageTime: {
-    color: "rgba(255,255,255,0.85)",
+    color: C.onColorSoft,
   },
 
   // Фото в пузырьке: скруглённый предпросмотр, нажатие — полный размер.
@@ -2474,7 +2475,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   // Документ в пузырьке: иконка + имя + размер.
@@ -2488,14 +2489,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(105,183,141,0.18)",
+    backgroundColor: C.accentTint18,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10,
   },
 
   fileIconMine: {
-    backgroundColor: "rgba(255,255,255,0.25)",
+    backgroundColor: C.onAccentTint25,
   },
 
   fileInfo: {
@@ -2509,12 +2510,12 @@ const styles = StyleSheet.create({
 
   fileMeta: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
     marginTop: 2,
   },
 
   fileMetaMine: {
-    color: "rgba(255,255,255,0.85)",
+    color: C.onColorSoft,
   },
 
   // Ошибка отправки вложения над капсулой (нажатие — скрыть).
@@ -2524,10 +2525,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.panel,
     borderWidth: 0.75,
-    borderColor: "rgba(192,91,77,0.45)",
-    color: "#C05B4D",
+    borderColor: C.dangerLine45,
+    color: C.dangerText,
     fontSize: 13,
     overflow: "hidden",
   },
@@ -2537,13 +2538,13 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     marginLeft: 4,
     marginBottom: 8,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingVertical: 4,
     minWidth: 170,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -2561,14 +2562,14 @@ const styles = StyleSheet.create({
     maxWidth: 210,
     fontSize: 12,
     lineHeight: 16,
-    color: "#7E988B",
+    color: C.textMuted,
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
 
   attachMenuItemText: {
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
     fontWeight: "600",
     marginLeft: 10,
   },
@@ -2602,7 +2603,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: "100%",
     height: 600,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.chatBg,
   },
 
   // Дымка под капсулой: строго на всю ширину экрана (без отступов).
@@ -2622,14 +2623,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     // Поле растёт вверх — скрепка и кнопка остаются внизу.
     alignItems: "flex-end",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.panel,
     borderRadius: 30,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
     paddingVertical: 7,
     paddingLeft: 8,
     paddingRight: 7,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -2649,7 +2650,7 @@ const styles = StyleSheet.create({
     paddingBottom: 11,
     fontSize: 15,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "center",
   },
 
@@ -2657,11 +2658,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 10,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.35,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
@@ -2673,7 +2674,7 @@ const styles = StyleSheet.create({
   },
 
   sendButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 20,
     fontWeight: "700",
   },

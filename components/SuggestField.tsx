@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { C } from "../lib/theme";
 
 export default function SuggestField({
   value,
@@ -49,7 +50,7 @@ export default function SuggestField({
       <TextInput
         ref={inputRef}
         placeholder={placeholder}
-        placeholderTextColor="#8FA79A"
+        placeholderTextColor={C.placeholder}
         style={styles.input}
         value={value}
         maxLength={maxLength}
@@ -103,12 +104,12 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 52,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     paddingHorizontal: 16,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -116,12 +117,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line35,
+    backgroundColor: C.menu,
     overflow: "hidden",
   },
 
   option: { paddingHorizontal: 16, paddingVertical: 12 },
-  divider: { borderTopWidth: 0.75, borderTopColor: "rgba(93,140,120,0.18)" },
-  optionText: { fontSize: 15, color: "#2F4A3C" },
+  divider: { borderTopWidth: 0.75, borderTopColor: C.line18 },
+  optionText: { fontSize: 15, color: C.text },
 });

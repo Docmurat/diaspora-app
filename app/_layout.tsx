@@ -1,4 +1,8 @@
-import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from "@react-navigation/native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Platform, StyleSheet, Text, TextInput, View } from "react-native";
@@ -9,6 +13,18 @@ import AccountGuard from "../components/AccountGuard";
 import CopyToast from "../components/CopyToast";
 import OfflineBanner from "../components/OfflineBanner";
 import PushBridge from "../components/PushBridge";
+import { C, barStyle, isDark } from "../lib/theme";
+import { paintWindowOnStart } from "../lib/windowColor";
+
+paintWindowOnStart();
+
+// Подложка экранов у навигации: в тёмной теме — наш тёмный фон.
+const navTheme = isDark
+  ? {
+      ...DarkTheme,
+      colors: { ...DarkTheme.colors, background: C.screen, card: C.screen },
+    }
+  : DefaultTheme;
 
 // Иммунитет к системному увеличению шрифта («режим для слабовидящих»):
 // вёрстка остаётся как нарисована (решение владельца, Веха 66).
@@ -50,7 +66,7 @@ export default function RootLayout() {
   // useSmartKeyboard() в экранах остались, но помощник теперь пустой.
   return (
     <KeyboardProvider>
-      <ThemeProvider value={DefaultTheme}>
+      <ThemeProvider value={navTheme}>
         <AccountGuard />
         <PushBridge />
         <AppFrame>
@@ -106,7 +122,7 @@ export default function RootLayout() {
         {/* Веха 70: плашка «Нет соединения» поверх всех экранов */}
         <OfflineBanner />
         <CopyToast />
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
       </ThemeProvider>
     </KeyboardProvider>
   );
@@ -116,15 +132,15 @@ const styles = StyleSheet.create({
   webOuter: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: "#E9EDEB",
+    backgroundColor: C.pageOutside,
   },
   webFrame: {
     flex: 1,
     width: "100%",
     maxWidth: 768,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     ...(Platform.OS === "web"
-      ? { boxShadow: "0 0 24px rgba(27, 67, 50, 0.10)" }
+      ? { boxShadow: C.boxShadowFrame }
       : {}),
   },
 });

@@ -15,6 +15,7 @@ import {
     useWindowDimensions,
     View,
 } from "react-native";
+import { C } from "../lib/theme";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
@@ -380,7 +381,7 @@ export default function AvatarCropModal({
               activeOpacity={0.85}
             >
               {processing ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={C.onColor} />
               ) : (
                 <Text style={styles.primaryButtonText}>Готово</Text>
               )}
@@ -395,14 +396,14 @@ export default function AvatarCropModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(31,52,42,0.45)",
+    backgroundColor: C.overlay45,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 24,
     padding: 20,
     alignItems: "center",
@@ -413,14 +414,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
   hint: {
     fontSize: 13,
     lineHeight: 19,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginTop: 6,
     marginBottom: 16,
@@ -439,29 +440,29 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
   },
 
   shapePillActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(255,255,255,0.85)",
+    backgroundColor: C.accentFill,
+    borderColor: C.glassEdge,
   },
 
   shapePillText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   shapePillTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   viewport: {
     borderRadius: 20,
     overflow: "hidden",
-    backgroundColor: "#EDF5EF",
+    backgroundColor: C.cropBack,
     alignSelf: "center",
   },
 
@@ -470,7 +471,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.9)",
+    borderColor: C.cropEdge,
   },
 
   zoomRow: {
@@ -483,9 +484,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#EDF5EF",
+    backgroundColor: C.cropBack,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 8,
@@ -493,7 +494,7 @@ const styles = StyleSheet.create({
 
   zoomButtonText: {
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     lineHeight: 26,
   },
 
@@ -507,8 +508,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
     paddingVertical: 14,
     alignItems: "center",
     justifyContent: "center",
@@ -516,7 +517,7 @@ const styles = StyleSheet.create({
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -524,7 +525,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     flex: 1,
     borderRadius: 18,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 14,
     alignItems: "center",
     justifyContent: "center",
@@ -533,7 +534,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },

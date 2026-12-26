@@ -28,6 +28,7 @@ import { subscribeToChanges } from "../../services/liveService";
 import { dateLocale, t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import CachedImage from "../../components/CachedImage";
+import { C, barStyle } from "../../lib/theme";
 
 function formatChatTime(dateString?: string | null) {
   if (!dateString) return "";
@@ -213,15 +214,15 @@ export default function ChatsScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
       <TopBar />
 
       <View style={styles.header}>
@@ -242,8 +243,8 @@ export default function ChatsScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>{t("chats.retry")}</Text>
@@ -341,19 +342,19 @@ export default function ChatsScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -366,7 +367,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -396,14 +397,14 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
     textAlign: "center",
   },
 
   stateText: {
     fontSize: 14.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 21,
     maxWidth: 320,
@@ -412,7 +413,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 20,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -428,7 +429,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -442,17 +443,17 @@ const styles = StyleSheet.create({
 
   chatCard: {
     marginBottom: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     overflow: "hidden",
   },
 
   // Непрочитанный чат: мягкая фирменная зелень всего контейнера.
   chatCardUnread: {
-    backgroundColor: "rgba(105,183,141,0.10)",
-    borderColor: "rgba(93,140,120,0.45)",
+    backgroundColor: C.accentTint10,
+    borderColor: C.line45,
   },
 
   chatCardInner: {
@@ -465,14 +466,14 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
   },
 
   avatarMuted: {
-    backgroundColor: "#B9C8BF",
+    backgroundColor: C.avatarOff,
   },
 
   avatarImage: {
@@ -480,11 +481,11 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     marginRight: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   avatarText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 20,
     fontWeight: "700",
   },
@@ -505,13 +506,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     marginRight: 10,
   },
 
   time: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   bottomRow: {
@@ -522,7 +523,7 @@ const styles = StyleSheet.create({
   lastMessage: {
     flex: 1,
     fontSize: 14,
-    color: "#4E7364",
+    color: C.textSoft,
     marginRight: 8,
   },
 
@@ -530,14 +531,14 @@ const styles = StyleSheet.create({
     minWidth: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.badgeCount,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 6,
   },
 
   unreadBadgeText: {
-    color: "#FFFFFF",
+    color: C.markerText,
     fontSize: 12,
     fontWeight: "700",
   },

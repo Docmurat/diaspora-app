@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { onCopied } from "../lib/copyText";
 import { t, useLanguage } from "../services/i18nService";
+import { C } from "../lib/theme";
 
 export default function CopyToast() {
   useLanguage(); // перерисовка при смене языка
@@ -30,7 +31,7 @@ export default function CopyToast() {
         <Ionicons
           name={shown.ok ? "copy-outline" : "alert-circle-outline"}
           size={14}
-          color="#FFFFFF"
+          color={C.onToast}
         />
         <Text style={styles.text}>
           {t(shown.ok ? "profile.copy.done" : "cab.copy.fail")}
@@ -57,11 +58,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: "rgba(63,107,91,0.94)",
+    backgroundColor: C.toast94,
   },
 
   text: {
-    color: "#FFFFFF",
+    color: C.onToast,
     fontSize: 13,
     fontWeight: "600",
   },

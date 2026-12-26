@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import { Platform, RefreshControl } from "react-native";
 
 import WebPullRefresh from "../components/WebPullRefresh";
+import { C } from "./theme";
 
 export function usePullRefresh(load: () => Promise<unknown> | void) {
   const [refreshing, setRefreshing] = useState(false);
@@ -30,9 +31,9 @@ export function usePullRefresh(load: () => Promise<unknown> | void) {
     <RefreshControl
       refreshing={refreshing}
       onRefresh={onRefresh}
-      tintColor="#69B78D"
-      colors={["#69B78D"]}
-      progressBackgroundColor="#FFFFFF"
+      tintColor={C.accent}
+      colors={[C.accent]}
+      progressBackgroundColor={C.panel}
     />
   );
 }

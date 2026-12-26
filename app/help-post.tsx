@@ -72,6 +72,8 @@ import CachedImage from "../components/CachedImage";
 import PhotoViewer from "../components/PhotoViewer";
 import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
@@ -158,14 +160,14 @@ function FileRow({ file }: { file: HelpAttachmentItem }) {
         if (file.signedUrl) openDocument(file.signedUrl, file.fileName);
       }}
     >
-      <Ionicons name="document-text-outline" size={18} color="#4E7364" />
+      <Ionicons name="document-text-outline" size={18} color={C.textSoft} />
       <Text style={styles.docName} numberOfLines={1}>
         {file.fileName || t("chat.attach.file")}
       </Text>
       {!!file.fileSize && (
         <Text style={styles.docSize}>{formatSize(file.fileSize)}</Text>
       )}
-      <Ionicons name="download-outline" size={16} color="#96AC9E" />
+      <Ionicons name="download-outline" size={16} color={C.textFaint} />
     </TouchableOpacity>
   );
 }
@@ -556,7 +558,7 @@ export default function HelpPostScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" ? (
@@ -565,7 +567,7 @@ export default function HelpPostScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#3F6B5B" />
+            <Ionicons name="chevron-back" size={26} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -585,7 +587,7 @@ export default function HelpPostScreen() {
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             accessibilityLabel={t("a11y.postMenu")}
           >
-            <Ionicons name="ellipsis-vertical" size={22} color="#3F6B5B" />
+            <Ionicons name="ellipsis-vertical" size={22} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -615,7 +617,7 @@ export default function HelpPostScreen() {
                   <Ionicons
                     name="hand-left-outline"
                     size={17}
-                    color="#3F6B5B"
+                    color={C.title}
                   />
                   <Text style={styles.modMenuText}>Заблокировать пост</Text>
                 </TouchableOpacity>
@@ -626,7 +628,7 @@ export default function HelpPostScreen() {
                       style={styles.reportInput}
                       multiline
                       placeholder="Причина блокировки — автор её увидит…"
-                      placeholderTextColor="#8FA79A"
+                      placeholderTextColor={C.placeholder}
                       value={blockReason}
                       onChangeText={setBlockReason}
                       editable={!modBusy}
@@ -667,7 +669,7 @@ export default function HelpPostScreen() {
                 disabled={modBusy}
                 onPress={() => runModeration(() => unblockHelpPost(post.id))}
               >
-                <Ionicons name="lock-open-outline" size={17} color="#3F6B5B" />
+                <Ionicons name="lock-open-outline" size={17} color={C.title} />
                 <Text style={styles.modMenuText}>{t("profile.unblock")}</Text>
               </TouchableOpacity>
             ))}
@@ -688,7 +690,7 @@ export default function HelpPostScreen() {
                 )
               }
             >
-              <Ionicons name="archive-outline" size={17} color="#3F6B5B" />
+              <Ionicons name="archive-outline" size={17} color={C.title} />
               <Text style={styles.modMenuText}>{t("post.toArchive")}</Text>
             </TouchableOpacity>
           )}
@@ -699,7 +701,7 @@ export default function HelpPostScreen() {
               disabled={modBusy}
               onPress={() => runModeration(() => reopenHelpPost(post.id))}
             >
-              <Ionicons name="refresh-outline" size={17} color="#3F6B5B" />
+              <Ionicons name="refresh-outline" size={17} color={C.title} />
               <Text style={styles.modMenuText}>{t("post.unarchive")}</Text>
             </TouchableOpacity>
           )}
@@ -722,7 +724,7 @@ export default function HelpPostScreen() {
               <Ionicons
                 name="trash-outline"
                 size={17}
-                color={deleteArmed ? "#C05B4D" : "#3F6B5B"}
+                color={deleteArmed ? C.dangerText : C.title}
               />
               <Text
                 style={[
@@ -747,10 +749,10 @@ export default function HelpPostScreen() {
               <Ionicons
                 name="flag-outline"
                 size={17}
-                color={reportDone ? "#96AC9E" : "#3F6B5B"}
+                color={reportDone ? C.textFaint : C.title}
               />
               <Text
-                style={[styles.modMenuText, reportDone && { color: "#96AC9E" }]}
+                style={[styles.modMenuText, reportDone && { color: C.textFaint }]}
               >
                 {reportDone ? t("report.success.title") : t("post.report")}
               </Text>
@@ -763,7 +765,7 @@ export default function HelpPostScreen() {
                 style={styles.reportInput}
                 multiline
                 placeholder={t("post.reportPh")}
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 value={reportText}
                 onChangeText={setReportText}
                 editable={!reportSending}
@@ -798,7 +800,7 @@ export default function HelpPostScreen() {
           {modBusy && (
             <ActivityIndicator
               size="small"
-              color="#69B78D"
+              color={C.accent}
               style={{ marginTop: 6 }}
             />
           )}
@@ -818,7 +820,7 @@ export default function HelpPostScreen() {
 
       {loading && (
         <ActivityIndicator
-          color="#69B78D"
+          color={C.accent}
           style={{ marginTop: 60 }}
           size="small"
         />
@@ -869,7 +871,7 @@ export default function HelpPostScreen() {
                   source={
                     post.author?.avatar_path
                       ? { uri: post.author.avatar_path }
-                      : require("../assets/default-avatar.png")
+                      : defaultAvatar
                   }
                   style={styles.avatar}
                 />
@@ -922,14 +924,14 @@ export default function HelpPostScreen() {
             {/* Плашки состояния поста */}
             {post.status === "archived" && (
               <View style={styles.statusBanner}>
-                <Ionicons name="archive-outline" size={16} color="#6B7570" />
+                <Ionicons name="archive-outline" size={16} color={C.closedText} />
                 <Text style={styles.statusBannerText}>{t("post.archivedNote")}</Text>
               </View>
             )}
 
             {post.status === "blocked" && (
               <View style={[styles.statusBanner, styles.statusBannerBlocked]}>
-                <Ionicons name="hand-left-outline" size={16} color="#A2543F" />
+                <Ionicons name="hand-left-outline" size={16} color={C.dangerTextDeep} />
                 <Text
                   style={[
                     styles.statusBannerText,
@@ -964,7 +966,7 @@ export default function HelpPostScreen() {
 
             {openExpired > 0 && (
               <View style={styles.expiredRow}>
-                <Ionicons name="time-outline" size={15} color="#96AC9E" />
+                <Ionicons name="time-outline" size={15} color={C.textFaint} />
                 <Text style={styles.expiredText}>
                   {t("post.attachExpired", { N: openExpired })}
                 </Text>
@@ -975,7 +977,7 @@ export default function HelpPostScreen() {
             {post.hasHidden && post.hiddenVisible && (
               <View style={styles.hiddenBlock}>
                 <View style={styles.hiddenHeader}>
-                  <Ionicons name="lock-open" size={15} color="#3F6B5B" />
+                  <Ionicons name="lock-open" size={15} color={C.title} />
                   <Text style={styles.hiddenTitle}>{t("post.hiddenTitle")}</Text>
                 </View>
 
@@ -1000,7 +1002,7 @@ export default function HelpPostScreen() {
 
                 {hiddenExpired > 0 && (
                   <View style={styles.expiredRow}>
-                    <Ionicons name="time-outline" size={15} color="#96AC9E" />
+                    <Ionicons name="time-outline" size={15} color={C.textFaint} />
                     <Text style={styles.expiredText}>
                       {t("post.attachExpired", { N: hiddenExpired })}
                     </Text>
@@ -1011,7 +1013,7 @@ export default function HelpPostScreen() {
 
             {post.hasHidden && !post.hiddenVisible && (
               <View style={styles.hiddenLockedBlock}>
-                <Ionicons name="lock-closed" size={16} color="#719686" />
+                <Ionicons name="lock-closed" size={16} color={C.caption} />
                 <Text style={styles.hiddenLockedText}>
                   {t("post.hiddenNote", { категория: tCategory(post.category) })}
                 </Text>
@@ -1032,7 +1034,7 @@ export default function HelpPostScreen() {
                 onPress={handleToggleStatus}
               >
                 {statusBusy ? (
-                  <ActivityIndicator size="small" color="#4E7364" />
+                  <ActivityIndicator size="small" color={C.textSoft} />
                 ) : (
                   <>
                     <Ionicons
@@ -1042,7 +1044,7 @@ export default function HelpPostScreen() {
                           : "refresh-outline"
                       }
                       size={17}
-                      color={closeArmed ? "#A2543F" : "#4E7364"}
+                      color={closeArmed ? C.dangerTextDeep : C.textSoft}
                     />
                     <Text
                       style={[
@@ -1075,7 +1077,7 @@ export default function HelpPostScreen() {
               )}
               {post.commentsHidden && discussionAllowed && (
                 <View style={styles.hiddenTag}>
-                  <Ionicons name="lock-closed" size={11} color="#719686" />
+                  <Ionicons name="lock-closed" size={11} color={C.caption} />
                   <Text style={styles.hiddenTagText}>{t("post.hiddenTag")}</Text>
                 </View>
               )}
@@ -1087,7 +1089,7 @@ export default function HelpPostScreen() {
                 <Ionicons
                   name="chatbubbles-outline"
                   size={16}
-                  color="#719686"
+                  color={C.caption}
                 />
                 <Text style={styles.hiddenLockedText}>
                   {t("post.commentsHiddenNote", { категория: tCategory(post.category) })}
@@ -1133,7 +1135,7 @@ export default function HelpPostScreen() {
                         source={
                           comment.author?.avatar_path
                             ? { uri: comment.author.avatar_path }
-                            : require("../assets/default-avatar.png")
+                            : defaultAvatar
                         }
                         style={styles.commentAvatar}
                       />
@@ -1156,7 +1158,7 @@ export default function HelpPostScreen() {
                           <Ionicons
                             name="return-down-forward-outline"
                             size={13}
-                            color="#719686"
+                            color={C.caption}
                           />
                           <Text style={styles.replyTagText} numberOfLines={1}>
                             {shortName(parent.author)}: {parent.body}
@@ -1211,7 +1213,7 @@ export default function HelpPostScreen() {
                             <Text
                               style={[
                                 styles.commentActionText,
-                                reportedHere && { color: "#96AC9E" },
+                                reportedHere && { color: C.textFaint },
                               ]}
                             >
                               {reportedHere
@@ -1228,7 +1230,7 @@ export default function HelpPostScreen() {
                             style={styles.reportInput}
                             multiline
                             placeholder={t("post.reportCommentPh")}
-                            placeholderTextColor="#8FA79A"
+                            placeholderTextColor={C.placeholder}
                             value={commentReportText}
                             onChangeText={setCommentReportText}
                             editable={!commentReportSending}
@@ -1296,7 +1298,7 @@ export default function HelpPostScreen() {
                   <Ionicons
                     name="return-down-forward-outline"
                     size={15}
-                    color="#4E7364"
+                    color={C.textSoft}
                   />
                   <Text style={styles.replyBarText} numberOfLines={1}>
                     {t("post.replyTo", { имя: shortName(replyTo.author), текст: replyTo.body })}
@@ -1305,7 +1307,7 @@ export default function HelpPostScreen() {
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     onPress={() => setReplyTo(null)}
                   >
-                    <Ionicons name="close" size={18} color="#96AC9E" />
+                    <Ionicons name="close" size={18} color={C.textFaint} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -1314,7 +1316,7 @@ export default function HelpPostScreen() {
                 <TextInput
                   ref={inputRef}
                   placeholder={replyTo ? t("post.replyPh") : t("post.commentPh")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   {...oneRow}
                   value={input}
@@ -1352,7 +1354,7 @@ export default function HelpPostScreen() {
                   <Ionicons
                     name={sending ? "ellipsis-horizontal" : "arrow-forward"}
                     size={22}
-                    color="#FFFFFF"
+                    color={C.onColor}
                   />
                 </TouchableOpacity>
               </View>
@@ -1383,12 +1385,12 @@ export default function HelpPostScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -1408,7 +1410,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -1424,8 +1426,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line28,
+    backgroundColor: C.soft,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -1433,7 +1435,7 @@ const styles = StyleSheet.create({
   modMenuTitle: {
     fontSize: 11,
     letterSpacing: 2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 4,
   },
 
@@ -1448,11 +1450,11 @@ const styles = StyleSheet.create({
   modMenuText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   modMenuTextDanger: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   reportBox: {
@@ -1463,13 +1465,13 @@ const styles = StyleSheet.create({
     minHeight: 72,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.fieldSolid,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
   },
 
@@ -1484,12 +1486,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 14,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   reportSendDanger: {
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
   },
 
   appealButton: {
@@ -1500,8 +1502,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line35,
+    backgroundColor: C.buttonPlain,
     paddingVertical: 11,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
@@ -1509,32 +1511,32 @@ const styles = StyleSheet.create({
   appealButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   reportSendText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   reportCancel: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#96AC9E",
+    color: C.textFaint,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   modMenuHint: {
     fontSize: 11.5,
     lineHeight: 16,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 8,
   },
 
   errorText: {
     fontSize: 14,
-    color: "#C05B4D",
+    color: C.dangerText,
     textAlign: "center",
     marginTop: 40,
     paddingHorizontal: 30,
@@ -1542,11 +1544,11 @@ const styles = StyleSheet.create({
 
   // Чип «Объявление» — красноватый, как карточка в ленте (Веха 67).
   typeChipAnnouncement: {
-    backgroundColor: "rgba(192,91,77,0.14)",
+    backgroundColor: C.dangerTint14,
   },
 
   typeChipTextAnnouncement: {
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   authorRow: {
@@ -1567,18 +1569,18 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 15,
     marginRight: 10,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   authorName: {
     fontSize: 15.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   authorProfession: {
     fontSize: 12.5,
-    color: "#719686",
+    color: C.caption,
     marginTop: 1,
   },
 
@@ -1586,29 +1588,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.14)",
+    backgroundColor: C.accentTint14,
   },
 
   typeChipOffer: {
-    backgroundColor: "rgba(224,163,62,0.14)",
+    backgroundColor: C.warnTint14,
   },
 
   typeChipDone: {
-    backgroundColor: "#F3F4F4",
+    backgroundColor: C.closedFill,
   },
 
   typeChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   typeChipTextOffer: {
-    color: "#A87A2A",
+    color: C.warnText,
   },
 
   typeChipTextDone: {
-    color: "#6B7570",
+    color: C.closedText,
   },
 
   chipRow: {
@@ -1624,18 +1626,18 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 11,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
   },
 
   categoryChipText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   dateText: {
     fontSize: 11.5,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   statusBanner: {
@@ -1644,9 +1646,9 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 12,
     borderRadius: 16,
-    backgroundColor: "#F3F4F4",
+    backgroundColor: C.closedFill,
     borderWidth: 0.75,
-    borderColor: "#D7DCD9",
+    borderColor: C.closedEdge,
     padding: 12,
   },
 
@@ -1654,27 +1656,27 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#6B7570",
+    color: C.closedText,
   },
 
   statusBannerReason: {
     fontWeight: "600",
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   statusBannerBlocked: {
-    backgroundColor: "rgba(192,91,77,0.08)",
-    borderColor: "rgba(192,91,77,0.25)",
+    backgroundColor: C.dangerTint08,
+    borderColor: C.dangerLine25,
   },
 
   statusBannerTextBlocked: {
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   body: {
     fontSize: 15,
     lineHeight: 23,
-    color: "#2F4A3C",
+    color: C.text,
     marginTop: 12,
   },
 
@@ -1689,7 +1691,7 @@ const styles = StyleSheet.create({
     marginBottom: GRID_GAP,
     borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
@@ -1701,7 +1703,7 @@ const styles = StyleSheet.create({
   // Просмотрщик
   viewerBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.94)",
+    backgroundColor: C.photoBack,
     justifyContent: "center",
   },
 
@@ -1720,14 +1722,14 @@ const styles = StyleSheet.create({
   viewerCounter: {
     fontSize: 14,
     fontWeight: "600",
-    color: "rgba(255,255,255,0.85)",
+    color: C.onPhotoSoft,
   },
 
   viewerClose: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: C.photoButton,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -1740,7 +1742,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: C.photoButton,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -1756,7 +1758,7 @@ const styles = StyleSheet.create({
 
   docSize: {
     fontSize: 11.5,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   expiredRow: {
@@ -1770,15 +1772,15 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     lineHeight: 17,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   hiddenBlock: {
     marginTop: 16,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line35,
+    backgroundColor: C.soft,
     padding: 14,
   },
 
@@ -1791,13 +1793,13 @@ const styles = StyleSheet.create({
   hiddenTitle: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   hiddenBody: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
     marginTop: 8,
   },
 
@@ -1807,8 +1809,8 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line35,
+    backgroundColor: C.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginTop: 10,
@@ -1818,7 +1820,7 @@ const styles = StyleSheet.create({
   docName: {
     flex: 1,
     fontSize: 13,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   hiddenLockedBlock: {
@@ -1828,8 +1830,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line28,
+    backgroundColor: C.soft,
     padding: 14,
   },
 
@@ -1837,7 +1839,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   statusButton: {
@@ -1848,30 +1850,30 @@ const styles = StyleSheet.create({
     marginTop: 16,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line35,
+    backgroundColor: C.soft,
     paddingVertical: 12,
     paddingHorizontal: 14,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   statusButtonReopen: {
-    backgroundColor: "rgba(105,183,141,0.10)",
+    backgroundColor: C.accentTint10,
   },
 
   statusButtonArmed: {
-    borderColor: "rgba(192,91,77,0.4)",
-    backgroundColor: "rgba(192,91,77,0.07)",
+    borderColor: C.dangerLine40,
+    backgroundColor: C.dangerTint07,
   },
 
   statusButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   statusButtonTextArmed: {
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   commentsHeader: {
@@ -1881,19 +1883,19 @@ const styles = StyleSheet.create({
     marginTop: 26,
     paddingTop: 16,
     borderTopWidth: 0.75,
-    borderTopColor: "rgba(93,140,120,0.18)",
+    borderTopColor: C.line18,
   },
 
   commentsTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 18,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   commentsCount: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   hiddenTag: {
@@ -1903,20 +1905,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.soft,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
   },
 
   hiddenTagText: {
     fontSize: 10.5,
     fontWeight: "600",
-    color: "#719686",
+    color: C.caption,
   },
 
   noComments: {
     fontSize: 13,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 14,
   },
 
@@ -1931,7 +1933,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 12,
     marginRight: 10,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
@@ -1939,9 +1941,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     borderRadius: 16,
-    backgroundColor: "#F7FAF7",
+    backgroundColor: C.commentFill,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.18)",
+    borderColor: C.line18,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -1957,12 +1959,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   commentTime: {
     fontSize: 10.5,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   replyTag: {
@@ -1973,19 +1975,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 9,
-    backgroundColor: "rgba(105,183,141,0.10)",
+    backgroundColor: C.accentTint10,
   },
 
   replyTagText: {
     flex: 1,
     fontSize: 11.5,
-    color: "#719686",
+    color: C.caption,
   },
 
   commentBody: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
     marginTop: 5,
   },
 
@@ -1999,21 +2001,21 @@ const styles = StyleSheet.create({
   commentActionText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#5D8C78",
+    color: C.actionText,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   commentDeleteText: {
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   commentDeleteArmed: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   actionErrorText: {
     fontSize: 12.5,
-    color: "#C05B4D",
+    color: C.dangerText,
     textAlign: "center",
     marginTop: 14,
   },
@@ -2023,7 +2025,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     // Ниже — прокладка под системную полоску.
     paddingBottom: 6,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   dockUnderlay: {
@@ -2032,7 +2034,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: "100%",
     height: 600,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   replyBar: {
@@ -2040,9 +2042,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     borderRadius: 14,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.soft,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 8,
@@ -2051,21 +2053,21 @@ const styles = StyleSheet.create({
   replyBarText: {
     flex: 1,
     fontSize: 12,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   inputCapsule: {
     flexDirection: "row",
     // Поле растёт вверх — кнопка остаётся внизу, у последней строки.
     alignItems: "flex-end",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.panel,
     borderRadius: 30,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
     paddingVertical: 7,
     paddingLeft: 8,
     paddingRight: 7,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -2085,7 +2087,7 @@ const styles = StyleSheet.create({
     paddingBottom: 11,
     fontSize: 15,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "center",
   },
 
@@ -2093,11 +2095,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 10,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.35,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
@@ -2109,7 +2111,7 @@ const styles = StyleSheet.create({
   },
 
   sendButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 20,
     fontWeight: "700",
   },

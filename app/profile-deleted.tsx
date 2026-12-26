@@ -14,6 +14,7 @@ import { signOutUser } from "../services/sessionService";
 
 import { t, useLanguage } from "../services/i18nService";
 import { useStackRoot } from "../lib/useStackRoot";
+import { C } from "../lib/theme";
 export default function ProfileDeletedScreen() {
   useStackRoot("all"); // «Назад» телефона — на рабочий стол
   const lang = useLanguage(); // перерисовка при смене языка
@@ -106,8 +107,8 @@ export default function ProfileDeletedScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>{t("deleted.contactAdmin")}</Text>
@@ -122,8 +123,8 @@ export default function ProfileDeletedScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(255,255,255,0.5)"
-            borderColor="rgba(93,140,120,0.45)"
+            tintColor={C.glass50}
+            borderColor={C.line45}
             borderWidth={0.75}
           >
             <View style={styles.buttonInner}>
@@ -139,7 +140,7 @@ export default function ProfileDeletedScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.screenLive,
   },
 
   content: {
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 15.5,
     lineHeight: 23,
-    color: "#4E7364",
+    color: C.textSoft,
     textAlign: "center",
     marginBottom: 12,
   },
@@ -181,14 +182,14 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 14,
     lineHeight: 21,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 26,
   },
 
   primaryShadow: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -208,13 +209,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15.5,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 15.5,
     fontWeight: "600",
   },

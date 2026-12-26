@@ -29,6 +29,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { Tekmet } from "../components/mingi";
 import { t, useLanguage } from "../services/i18nService";
+import { C, barStyle } from "../lib/theme";
 
 const SUPPORT_URL = "https://tbank.ru/cf/7na5DSL69LB";
 
@@ -83,7 +84,7 @@ export default function AboutProjectScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" ? (
@@ -92,7 +93,7 @@ export default function AboutProjectScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#3F6B5B" />
+            <Ionicons name="chevron-back" size={26} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -141,7 +142,7 @@ export default function AboutProjectScreen() {
                 <Ionicons
                   name="paper-plane-outline"
                   size={15}
-                  color="#69B78D"
+                  color={C.accent}
                 />
                 <Text style={styles.teamTg}>@{m.telegram}</Text>
               </View>
@@ -162,7 +163,7 @@ export default function AboutProjectScreen() {
           activeOpacity={0.85}
           onPress={() => router.push("/contact-admin" as any)}
         >
-          <Ionicons name="bulb-outline" size={16} color="#3F6B5B" />
+          <Ionicons name="bulb-outline" size={16} color={C.title} />
           <Text style={styles.secondaryButtonText}>{t("about.writeIdea")}</Text>
         </TouchableOpacity>
 
@@ -171,7 +172,7 @@ export default function AboutProjectScreen() {
           activeOpacity={0.85}
           onPress={() => router.push("/invites" as any)}
         >
-          <Ionicons name="mail-open-outline" size={16} color="#3F6B5B" />
+          <Ionicons name="mail-open-outline" size={16} color={C.title} />
           <Text style={styles.secondaryButtonText}>{t("about.inviteOwn")}</Text>
         </TouchableOpacity>
 
@@ -189,7 +190,7 @@ export default function AboutProjectScreen() {
               height={172}
               viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
             >
-              <Path d={QR_PATH} fill="#1F3A2E" />
+              <Path d={QR_PATH} fill={C.qrInk} />
             </Svg>
           </View>
           <Text style={styles.qrHint}>{t("about.qrHint")}</Text>
@@ -200,7 +201,7 @@ export default function AboutProjectScreen() {
           activeOpacity={0.85}
           onPress={() => Linking.openURL(SUPPORT_URL)}
         >
-          <Ionicons name="heart-outline" size={17} color="#FFFFFF" />
+          <Ionicons name="heart-outline" size={17} color={C.onColor} />
           <Text style={styles.primaryButtonText}>{t("about.openLink")}</Text>
         </TouchableOpacity>
 
@@ -212,7 +213,7 @@ export default function AboutProjectScreen() {
           <Ionicons
             name={copied ? "checkmark-outline" : "copy-outline"}
             size={16}
-            color="#3F6B5B"
+            color={C.title}
           />
           <Text style={styles.secondaryButtonText}>
             {copied ? t("about.copied") : t("about.copyLink")}
@@ -228,12 +229,12 @@ export default function AboutProjectScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -267,14 +268,14 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_700Bold",
     fontSize: 18,
     lineHeight: 26,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 12,
   },
 
   paragraph: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#2F4A3C",
+    color: C.text,
     marginBottom: 12,
   },
 
@@ -286,8 +287,8 @@ const styles = StyleSheet.create({
   teamCard: {
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line28,
+    backgroundColor: C.card,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 10,
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     marginRight: 14,
-    backgroundColor: "#EEF5F1",
+    backgroundColor: C.imageStubSoft,
   },
 
   teamBody: {
@@ -311,20 +312,20 @@ const styles = StyleSheet.create({
   teamName: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 17,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   teamRole: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 15,
-    color: "#719686",
+    color: C.caption,
     marginTop: 1,
   },
 
   teamLine: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 3,
   },
 
@@ -338,13 +339,13 @@ const styles = StyleSheet.create({
   teamTg: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#69B78D",
+    color: C.accent,
   },
 
   supportTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 20,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
   },
 
@@ -352,8 +353,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line28,
+    backgroundColor: C.soft,
     paddingVertical: 18,
     paddingHorizontal: 16,
     marginTop: 4,
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
   },
 
   qrBox: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.qrBox,
     borderRadius: 14,
     padding: 12,
   },
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
   qrHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginTop: 10,
     maxWidth: 240,
@@ -381,7 +382,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     borderRadius: 16,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 14,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
@@ -389,7 +390,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   secondaryButton: {
@@ -399,8 +400,8 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
     paddingVertical: 13,
     marginTop: 8,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -409,13 +410,13 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   footerNote: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 14,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 22,
   },

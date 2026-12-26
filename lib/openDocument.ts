@@ -5,6 +5,7 @@
 
 import * as WebBrowser from "expo-web-browser";
 import { Linking, Platform } from "react-native";
+import { C } from "./theme";
 
 // name — настоящее имя документа: файл сохранится под ним, а не под
 // служебным набором цифр (26.12.2026).
@@ -24,8 +25,8 @@ export async function openDocument(
 
   try {
     await WebBrowser.openBrowserAsync(url, {
-      toolbarColor: "#FFFFFF",
-      controlsColor: "#3F6B5B",
+      toolbarColor: C.browserBar,
+      controlsColor: C.browserControls,
       showTitle: true,
     });
   } catch (e) {

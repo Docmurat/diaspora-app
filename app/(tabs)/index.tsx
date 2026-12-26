@@ -57,6 +57,8 @@ import { parseWorkplaces } from "../../components/workplaces";
 import { searchLocally } from "../../lib/peopleSearch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ui } from "../../lib/uiScale";
+import { C } from "../../lib/theme";
+import { defaultAvatar } from "../../lib/defaultAvatar";
 
 type PreparedUser = DirectoryUser & {
   fullName: string;
@@ -451,7 +453,7 @@ export default function HomeScreen() {
     return (
       <MingiBackground idPrefix="pplload">
         <View style={styles.loader}>
-          <ActivityIndicator size="large" color="#69B78D" />
+          <ActivityIndicator size="large" color={C.accent} />
         </View>
       </MingiBackground>
     );
@@ -466,7 +468,7 @@ export default function HomeScreen() {
           <View style={styles.inputInner}>
             <TextInput
               placeholder={t("people.searchPh")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={query}
               onChangeText={setQuery}
@@ -482,7 +484,7 @@ export default function HomeScreen() {
                 style={styles.clearButton}
                 hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
               >
-                <Ionicons name="close" size={18} color="#8FA79A" />
+                <Ionicons name="close" size={18} color={C.textHint} />
               </TouchableOpacity>
             )}
           </View>
@@ -496,7 +498,7 @@ export default function HomeScreen() {
           >
             <View style={styles.searchButtonPlain}>
               <View style={styles.searchButtonInner}>
-                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                <Ionicons name="arrow-forward" size={18} color={C.onColor} />
               </View>
             </View>
           </TouchableOpacity>
@@ -570,12 +572,12 @@ export default function HomeScreen() {
         >
           <Glass
             radius={999}
-            tintColor="rgba(247,205,216,0.55)"
-            borderColor="rgba(219,143,163,0.65)"
+            tintColor={C.pinkFill}
+            borderColor={C.pinkEdge}
             borderWidth={1}
           >
             <View style={styles.supportInner}>
-              <Ionicons name="heart-outline" size={16} color="#A85A72" />
+              <Ionicons name="heart-outline" size={16} color={C.pinkText} />
               <Text style={styles.supportText}>{t("people.support")}</Text>
             </View>
           </Glass>
@@ -671,7 +673,7 @@ export default function HomeScreen() {
                     activeOpacity={0.7}
                     hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
                   >
-                    <Ionicons name="close" size={18} color="#7E988B" />
+                    <Ionicons name="close" size={18} color={C.textMuted} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -679,7 +681,7 @@ export default function HomeScreen() {
           }
           ListEmptyComponent={
             finding || loading ? (
-              <ActivityIndicator style={{ marginTop: 40 }} color="#69B78D" />
+              <ActivityIndicator style={{ marginTop: 40 }} color={C.accent} />
             ) : (
               <Text style={styles.emptyText}>
                 {mode === "saved" && !activeQuery
@@ -690,7 +692,7 @@ export default function HomeScreen() {
           }
           ListFooterComponent={
             loadingMore ? (
-              <ActivityIndicator style={{ marginTop: 20 }} color="#69B78D" />
+              <ActivityIndicator style={{ marginTop: 20 }} color={C.accent} />
             ) : (
               <Tekmet style={styles.footerTekmet} />
             )
@@ -721,7 +723,7 @@ export default function HomeScreen() {
                         source={
                           user.avatar_path
                             ? { uri: user.avatar_path }
-                            : require("../../assets/default-avatar.png")
+                            : defaultAvatar
                         }
                         style={styles.avatar}
                       />
@@ -746,7 +748,7 @@ export default function HomeScreen() {
                             <Ionicons
                               name="briefcase-outline"
                               size={13}
-                              color="#7E988B"
+                              color={C.textMuted}
                             />
                             <Text style={styles.workText} numberOfLines={2}>
                               {work}
@@ -769,7 +771,7 @@ export default function HomeScreen() {
                             : "bookmark-outline"
                         }
                         size={20}
-                        color="#69B78D"
+                        color={C.accent}
                       />
                     </TouchableOpacity>
                   </View>
@@ -788,11 +790,11 @@ export default function HomeScreen() {
         >
           <Glass
             radius={26}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.fabInner}>
-              <Feather name="user-plus" size={22} color="#FFFFFF" />
+              <Feather name="user-plus" size={22} color={C.onColor} />
             </View>
           </Glass>
         </TouchableOpacity>
@@ -804,7 +806,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   whiteScreen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
@@ -829,7 +831,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -837,7 +839,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -883,7 +885,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 14,
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -897,7 +899,7 @@ const styles = StyleSheet.create({
   searchButtonShadow: {
     marginLeft: 10,
     borderRadius: 16,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -924,11 +926,11 @@ const styles = StyleSheet.create({
 
   modeTabText: {
     fontSize: 14,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   modeTabTextActive: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   modeUnderline: {
@@ -938,12 +940,12 @@ const styles = StyleSheet.create({
     width: 80,
     height: 2,
     borderRadius: 1,
-    backgroundColor: "rgba(105,183,141,0.9)",
+    backgroundColor: C.tabUnderline,
   },
 
   card: {
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.18)",
+    borderBottomColor: C.line18,
   },
 
   cardContent: {
@@ -963,7 +965,7 @@ const styles = StyleSheet.create({
     height: 66,
     borderRadius: 20,
     marginRight: 14,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   info: {
@@ -974,24 +976,24 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   age: {
-    color: "#69B78D",
+    color: C.accent,
     fontSize: 13,
     marginTop: 2,
     fontWeight: "600",
   },
 
   profession: {
-    color: "#4E7364",
+    color: C.textSoft,
     fontSize: 14,
     marginTop: 2,
   },
 
   location: {
-    color: "#8FA79A",
+    color: C.textHint,
     fontSize: 12.5,
     marginTop: 2,
   },
@@ -1004,22 +1006,22 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: "center",
     marginTop: 24,
-    color: "#7E988B",
+    color: C.textMuted,
     fontSize: 15,
   },
 
   // Обычное (не стеклянное) белое поле поиска — форма прежняя.
   inputPlain: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.fieldSolid,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     overflow: "hidden",
   },
 
   // Обычная зелёная кнопка-стрелка поиска.
   searchButtonPlain: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     borderRadius: 16,
     overflow: "hidden",
   },
@@ -1040,13 +1042,13 @@ const styles = StyleSheet.create({
   counterLabel: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 16,
-    color: "#719686",
+    color: C.caption,
   },
 
   counterValue: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   halfTop: {
@@ -1068,7 +1070,7 @@ const styles = StyleSheet.create({
   },
 
   supportText: {
-    color: "#A85A72",
+    color: C.pinkText,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -1079,7 +1081,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginBottom: 4,
     fontSize: 11,
-    color: "#BC93A2",
+    color: C.pinkTextSoft,
     textAlign: "center",
     paddingHorizontal: 24,
   },
@@ -1091,7 +1093,7 @@ const styles = StyleSheet.create({
     right: 24,
     bottom: 104,
     borderRadius: 26,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -1118,12 +1120,12 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
-  workText: { flex: 1, minWidth: 0, fontSize: 13, color: "#4E7364" },
+  workText: { flex: 1, minWidth: 0, fontSize: 13, color: C.textSoft },
 
   maybeTitle: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 14,
     marginBottom: 10,
   },
@@ -1136,7 +1138,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     marginBottom: 12,
     borderRadius: 16,
-    backgroundColor: "rgba(105,183,141,0.13)",
+    backgroundColor: C.accentTint13,
   },
 
   workBannerText: {
@@ -1144,14 +1146,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: 13.5,
     lineHeight: 19,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
-  workBannerAdd: { fontSize: 14, fontWeight: "700", color: "#3F6B5B" },
+  workBannerAdd: { fontSize: 14, fontWeight: "700", color: C.title },
 
   offlineNote: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 10,
   },

@@ -26,10 +26,11 @@ import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -83,7 +84,7 @@ export default function RequestInviteScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: прокрутка сама следит за клавиатурой —
           активное поле видно целиком с рамкой; клавиатура не прячется
@@ -105,7 +106,7 @@ export default function RequestInviteScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("request.name")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={fullName}
               onChangeText={(text) => {
@@ -118,7 +119,7 @@ export default function RequestInviteScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("request.contact")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={contact}
               onChangeText={(text) => {
@@ -132,7 +133,7 @@ export default function RequestInviteScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <GrowingInput
               placeholder={t("request.about")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, styles.textArea]}
               value={about}
               onChangeText={(text) => {
@@ -170,12 +171,12 @@ export default function RequestInviteScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 21,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 20,
   },
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -263,13 +264,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   link: {
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     fontSize: 14,
     marginTop: 20,

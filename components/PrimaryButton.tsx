@@ -18,6 +18,7 @@ import {
 } from "react-native";
 
 import { Glass } from "./mingi";
+import { C } from "../lib/theme";
 
 type Props = {
   children: ReactNode; // подпись
@@ -46,8 +47,8 @@ export default function PrimaryButton({
     >
       <Glass
         radius={18}
-        tintColor={active ? "rgba(105,183,141,0.92)" : "#E1E8E4"}
-        borderColor={active ? "rgba(255,255,255,0.85)" : "#D3DDD7"}
+        tintColor={active ? C.accentFill : C.disabledFill}
+        borderColor={active ? C.glassEdge : C.disabledEdge}
       >
         <View style={styles.inner}>
           <Text style={[styles.text, !active && styles.textIdle]}>
@@ -68,14 +69,14 @@ const styles = StyleSheet.create({
   },
 
   text: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
     textAlign: "center",
   },
 
   textIdle: {
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   // Серая кнопка — плоская, без тени.

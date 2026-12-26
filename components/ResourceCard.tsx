@@ -19,6 +19,7 @@ import { hostOf, LinkKind, linksForDevice } from "../lib/resourceLinks";
 import { isWideImage, ResourceItem } from "../services/resourcesService";
 import CachedImage from "./CachedImage";
 import { openLink } from "./LinkedText";
+import { C } from "../lib/theme";
 
 type Props = {
   item: ResourceItem;
@@ -74,7 +75,7 @@ export default function ResourceCard({ item, lang, onEdit }: Props) {
       onPress={onEdit}
       style={styles.edit}
     >
-      <Feather name="edit-2" size={15} color="#96AC9E" />
+      <Feather name="edit-2" size={15} color={C.textFaint} />
     </TouchableOpacity>
   );
 
@@ -133,7 +134,7 @@ export default function ResourceCard({ item, lang, onEdit }: Props) {
           <Feather
             name={open ? "chevron-up" : "chevron-down"}
             size={15}
-            color="#69B78D"
+            color={C.accent}
           />
         </TouchableOpacity>
       )}
@@ -154,7 +155,7 @@ export default function ResourceCard({ item, lang, onEdit }: Props) {
             onPress={() => openLink(link.url)}
             style={styles.link}
           >
-            <Ionicons name={ICONS[link.kind]} size={16} color="#3F6B5B" />
+            <Ionicons name={ICONS[link.kind]} size={16} color={C.title} />
             <Text style={styles.linkText} numberOfLines={1}>
               {NAMES[link.kind] || hostOf(link.url)}
             </Text>
@@ -170,13 +171,13 @@ const pointer =
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 20,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.2)",
+    borderColor: C.line20,
     padding: 16,
     marginBottom: 14,
-    shadowColor: "#3F6B5B",
+    shadowColor: C.shadowDeep,
     shadowOpacity: 0.07,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 14,
     marginRight: 14,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   iconEmpty: {
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   iconLetter: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#69B78D",
+    color: C.accent,
   },
 
   wideRow: {
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
     width: 156,
     height: 52,
     borderRadius: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   title: {
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
     fontSize: 16.5,
     lineHeight: 22,
     fontWeight: "700",
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   edit: {
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 12,
   },
 
@@ -256,12 +257,12 @@ const styles = StyleSheet.create({
   moreText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#69B78D",
+    color: C.accent,
   },
 
   onlyFor: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 12,
   },
 
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
     paddingHorizontal: 13,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.13)",
+    backgroundColor: C.accentTint13,
     ...pointer,
   },
 
@@ -288,6 +289,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 });

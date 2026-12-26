@@ -25,6 +25,7 @@ import {
 } from "../services/moderationFiles";
 import CachedImage from "./CachedImage";
 import PhotoViewer from "./PhotoViewer";
+import { C } from "../lib/theme";
 
 export function FilesPicker({
   files,
@@ -62,7 +63,7 @@ export function FilesPicker({
                   <Ionicons
                     name="document-text-outline"
                     size={22}
-                    color="#3F6B5B"
+                    color={C.title}
                   />
                   <Text style={styles.pickedName} numberOfLines={2}>
                     {file.name}
@@ -77,7 +78,7 @@ export function FilesPicker({
                 }
                 style={styles.remove}
               >
-                <Ionicons name="close" size={14} color="#FFFFFF" />
+                <Ionicons name="close" size={14} color={C.onColor} />
               </TouchableOpacity>
             </View>
           ))}
@@ -92,7 +93,7 @@ export function FilesPicker({
             disabled={disabled}
             onPress={() => add(pickImages)}
           >
-            <Ionicons name="image-outline" size={17} color="#3F6B5B" />
+            <Ionicons name="image-outline" size={17} color={C.title} />
             <Text style={styles.buttonText}>{t("chat.attach.photo")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -101,7 +102,7 @@ export function FilesPicker({
             disabled={disabled}
             onPress={() => add(pickDocuments)}
           >
-            <Ionicons name="attach-outline" size={18} color="#3F6B5B" />
+            <Ionicons name="attach-outline" size={18} color={C.title} />
             <Text style={styles.buttonText}>{t("chat.attach.doc")}</Text>
           </TouchableOpacity>
         </View>
@@ -187,12 +188,12 @@ export function FilesList({ files }: { files?: ModerationFile[] | null }) {
               openDocument(await signModerationFile(file.path), file.name)
             }
           >
-            <Ionicons name="document-text-outline" size={18} color="#3F6B5B" />
+            <Ionicons name="document-text-outline" size={18} color={C.title} />
             <Text style={styles.docName} numberOfLines={1}>
               {file.name}
             </Text>
             <Text style={styles.docSize}>{formatSize(file.size)}</Text>
-            <Ionicons name="download-outline" size={16} color="#69B78D" />
+            <Ionicons name="download-outline" size={16} color={C.accent} />
           </TouchableOpacity>
         ))}
 
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   picked: { marginBottom: 4 },
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   pickedName: {
     fontSize: 10.5,
     lineHeight: 13,
-    color: "#4E7364",
+    color: C.textSoft,
     textAlign: "center",
     marginTop: 4,
   },
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(47,74,60,0.7)",
+    backgroundColor: C.photoShade70,
     ...pointer,
   },
 
@@ -267,13 +268,13 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 13,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.13)",
+    backgroundColor: C.accentTint13,
     ...pointer,
   },
 
-  buttonText: { fontSize: 13.5, fontWeight: "600", color: "#3F6B5B" },
-  note: { fontSize: 12, lineHeight: 16, color: "#7E988B", marginTop: 8 },
-  error: { fontSize: 12.5, color: "#C05B4D", marginTop: 8 },
+  buttonText: { fontSize: 13.5, fontWeight: "600", color: C.title },
+  note: { fontSize: 12, lineHeight: 16, color: C.textMuted, marginTop: 8 },
+  error: { fontSize: 12.5, color: C.dangerText, marginTop: 8 },
 
   doc: {
     flexDirection: "row",
@@ -282,12 +283,12 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 11,
     borderRadius: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     ...pointer,
   },
 
-  docName: { flex: 1, minWidth: 0, fontSize: 13.5, color: "#2F4A3C" },
-  docSize: { fontSize: 11.5, color: "#8FA79A" },
+  docName: { flex: 1, minWidth: 0, fontSize: 13.5, color: C.text },
+  docSize: { fontSize: 11.5, color: C.textHint },
 });

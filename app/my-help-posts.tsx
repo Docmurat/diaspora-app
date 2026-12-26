@@ -27,6 +27,7 @@ import { Tekmet } from "../components/mingi";
 import { HelpFeedItem, getMyHelpPosts } from "../services/helpService";
 
 import { t, useLanguage } from "../services/i18nService";
+import { C, barStyle } from "../lib/theme";
 export default function MyHelpPostsScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const insets = useSafeAreaInsets();
@@ -74,7 +75,7 @@ export default function MyHelpPostsScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" ? (
@@ -83,7 +84,7 @@ export default function MyHelpPostsScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#3F6B5B" />
+            <Ionicons name="chevron-back" size={26} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -125,7 +126,7 @@ export default function MyHelpPostsScreen() {
       >
         {loading && (
           <ActivityIndicator
-            color="#69B78D"
+            color={C.accent}
             style={{ marginTop: 30 }}
             size="small"
           />
@@ -167,12 +168,12 @@ export default function MyHelpPostsScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -210,24 +211,24 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   tabActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   tabText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   tabTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   container: {
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
 
   errorText: {
     fontSize: 13,
-    color: "#C05B4D",
+    color: C.dangerText,
     textAlign: "center",
     marginTop: 30,
   },
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },

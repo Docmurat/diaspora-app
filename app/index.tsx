@@ -37,6 +37,7 @@ import {
 } from "../lib/offline";
 import { getMyProfile } from "../services/profileService";
 import { useLanguage } from "../services/i18nService";
+import { C } from "../lib/theme";
 
 type Route = LaunchRoute | "welcome" | "offline";
 
@@ -132,7 +133,7 @@ export default function Index() {
   if (!ready) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#69B78D" />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -141,7 +142,7 @@ export default function Index() {
     const en = lang === "en";
     return (
       <View style={styles.offline}>
-        <Ionicons name="cloud-offline-outline" size={44} color="#719686" />
+        <Ionicons name="cloud-offline-outline" size={44} color={C.caption} />
 
         {fontsLoaded && (
           <Text style={styles.offlineTitle}>
@@ -192,21 +193,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: C.screen,
   },
 
   offline: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     paddingHorizontal: 32,
   },
 
   offlineTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
     marginTop: 14,
   },
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
   offlineText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 24,
   },
@@ -228,8 +229,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 14,
     borderRadius: 18,
-    backgroundColor: "rgba(105,183,141,0.92)",
-    shadowColor: "#69B78D",
+    backgroundColor: C.accentFill,
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
   },
 
   retryText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },

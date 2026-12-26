@@ -46,6 +46,8 @@ import PhotoViewer from "../../components/PhotoViewer";
 import CachedImage from "../../components/CachedImage";
 import { firstCity, formatLocations } from "../../components/locations";
 import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
+import { C, barStyle } from "../../lib/theme";
+import { defaultAvatar } from "../../lib/defaultAvatar";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -65,7 +67,7 @@ function SectionRow({ icon, label, badge, onPress, last, danger }: RowProps) {
       <Ionicons
         name={icon}
         size={20}
-        color={danger ? "#C05B4D" : "#69B78D"}
+        color={danger ? C.dangerText : C.accent}
         style={styles.rowIcon}
       />
 
@@ -79,7 +81,7 @@ function SectionRow({ icon, label, badge, onPress, last, danger }: RowProps) {
         </View>
       )}
 
-      <Ionicons name="chevron-forward" size={18} color="#A8BDB1" />
+      <Ionicons name="chevron-forward" size={18} color={C.iconIdle} />
     </TouchableOpacity>
   );
 }
@@ -302,8 +304,8 @@ export default function ProfileScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -311,7 +313,7 @@ export default function ProfileScreen() {
   if (!user) {
     return (
       <View style={styles.centerState}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <Text style={styles.stateTitle}>{t("common.notFound.member")}</Text>
         <Text style={styles.stateText}>{t("cab.notFoundHint")}</Text>
@@ -323,8 +325,8 @@ export default function ProfileScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>{t("cab.toHome")}</Text>
@@ -373,7 +375,7 @@ export default function ProfileScreen() {
   return (
     <>
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <ScrollView
           contentContainerStyle={[
@@ -401,7 +403,7 @@ export default function ProfileScreen() {
               source={
                 user.avatar_path
                   ? { uri: user.avatar_path }
-                  : require("../../assets/default-avatar.png")
+                  : defaultAvatar
               }
               style={styles.avatar}
             />
@@ -433,8 +435,8 @@ export default function ProfileScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(255,255,255,0.95)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.field}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.buttonInner}>
@@ -482,7 +484,7 @@ export default function ProfileScreen() {
                 <Ionicons
                   name="key-outline"
                   size={20}
-                  color="#69B78D"
+                  color={C.accent}
                   style={styles.demoIcon}
                 />
                 <View style={styles.demoInfo}>
@@ -502,7 +504,7 @@ export default function ProfileScreen() {
                   <Ionicons
                     name={demoCopied ? "checkmark-outline" : "copy-outline"}
                     size={18}
-                    color={demoPass ? "#3F6B5B" : "#B9C8BF"}
+                    color={demoPass ? C.title : C.iconOff}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -511,7 +513,7 @@ export default function ProfileScreen() {
                   style={styles.demoBtn}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="refresh-outline" size={18} color="#3F6B5B" />
+                  <Ionicons name="refresh-outline" size={18} color={C.title} />
                 </TouchableOpacity>
               </View>
             )}
@@ -571,7 +573,7 @@ export default function ProfileScreen() {
               SENSITIVE_CATEGORIES.includes(user.category) &&
               ((user as any).qualification_confirmed_at ? (
                 <View style={styles.qualRow}>
-                  <Ionicons name="shield-checkmark" size={15} color="#69B78D" />
+                  <Ionicons name="shield-checkmark" size={15} color={C.accent} />
                   <Text style={styles.qualOkText}>{t("qual.confirmed")}</Text>
                 </View>
               ) : (
@@ -755,7 +757,7 @@ export default function ProfileScreen() {
             ? [
                 {
                   uri: user.avatar_path || null,
-                  source: require("../../assets/default-avatar.png"),
+                  source: defaultAvatar,
                 },
               ]
             : null
@@ -769,19 +771,19 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   centerState: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 28,
@@ -790,14 +792,14 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
     textAlign: "center",
   },
 
   stateText: {
     fontSize: 14.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 4,
@@ -818,7 +820,7 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   avatarWrap: {
@@ -829,29 +831,29 @@ const styles = StyleSheet.create({
     width: 128,
     height: 128,
     borderRadius: 64,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
   },
 
   name: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
     marginTop: 14,
   },
 
   subInfo: {
     fontSize: 14,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 4,
     textAlign: "center",
   },
 
   age: {
     fontSize: 13,
-    color: "#69B78D",
+    color: C.accent,
     marginTop: 4,
     fontWeight: "600",
     textAlign: "center",
@@ -859,9 +861,9 @@ const styles = StyleSheet.create({
 
   roleBadge: {
     alignSelf: "center",
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     borderWidth: 1,
-    borderColor: "rgba(105,183,141,0.55)",
+    borderColor: C.accentLine55,
     paddingHorizontal: 14,
     paddingVertical: 3,
     borderRadius: 999,
@@ -869,7 +871,7 @@ const styles = StyleSheet.create({
   },
 
   roleBadgeText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.4,
@@ -888,7 +890,7 @@ const styles = StyleSheet.create({
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 15.5,
     fontWeight: "600",
   },
@@ -896,7 +898,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 20,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -904,7 +906,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15.5,
     fontWeight: "600",
   },
@@ -916,10 +918,10 @@ const styles = StyleSheet.create({
   },
 
   sectionCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     overflow: "hidden",
     marginBottom: 26,
   },
@@ -930,7 +932,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 13,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.18)",
+    borderBottomColor: C.line18,
     gap: 10,
   },
 
@@ -944,7 +946,7 @@ const styles = StyleSheet.create({
 
   demoLabel: {
     fontSize: 12,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 3,
   },
 
@@ -952,7 +954,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     letterSpacing: 0.5,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   demoBtn: {
@@ -962,8 +964,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
@@ -973,7 +975,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 15,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.18)",
+    borderBottomColor: C.line18,
   },
 
   rowLast: {
@@ -987,11 +989,11 @@ const styles = StyleSheet.create({
   rowLabel: {
     flex: 1,
     fontSize: 15,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   rowLabelDanger: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   rowBadge: {
@@ -1000,13 +1002,13 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     paddingHorizontal: 6,
     marginRight: 8,
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     alignItems: "center",
     justifyContent: "center",
   },
 
   rowBadgeText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 12,
     fontWeight: "600",
   },
@@ -1015,15 +1017,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 1.6,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 12,
   },
 
   infoBlock: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 10,
   },
@@ -1033,7 +1035,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 1.4,
     marginBottom: 8,
-    color: "#719686",
+    color: C.caption,
   },
 
   // Квалификация (Веха 57)
@@ -1048,13 +1050,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12.5,
     lineHeight: 17,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   qualHintText: {
     fontSize: 12,
     lineHeight: 17,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 8,
   },
 
@@ -1064,39 +1066,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 14,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
   },
 
   qualButtonDone: {
-    backgroundColor: "rgba(105,183,141,0.14)",
+    backgroundColor: C.accentTint14,
   },
 
   qualButtonText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   qualButtonTextDone: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   qualErrorText: {
     fontSize: 12,
-    color: "#C05B4D",
+    color: C.dangerText,
     marginTop: 6,
   },
 
   infoText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   linkText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#3F6B5B",
+    color: C.title,
     textDecorationLine: "underline",
   },
 
@@ -1104,12 +1106,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 12,
     lineHeight: 17,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(31,58,47,0.88)",
+    backgroundColor: C.overlay88,
     alignItems: "center",
     justifyContent: "center",
     padding: 20,

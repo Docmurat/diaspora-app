@@ -25,11 +25,12 @@ import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -111,8 +112,8 @@ export default function RequestNameChangeScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -120,7 +121,7 @@ export default function RequestNameChangeScreen() {
   if (!user) {
     return (
       <View style={styles.centerState}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <Text style={styles.stateTitle}>{t("common.notFound.member")}</Text>
         <Text style={styles.stateText}>{t("name.signInRetry")}</Text>
@@ -133,8 +134,8 @@ export default function RequestNameChangeScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>{t("common.back")}</Text>
@@ -149,7 +150,7 @@ export default function RequestNameChangeScreen() {
   if (success) {
     return (
       <View style={styles.centerState}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <Text style={styles.stateTitle}>{t("name.sentTitle")}</Text>
 
@@ -164,8 +165,8 @@ export default function RequestNameChangeScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>{t("name.backToProfile")}</Text>
@@ -181,7 +182,7 @@ export default function RequestNameChangeScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: прокрутка сама следит за клавиатурой —
           активное поле видно целиком с рамкой; клавиатура не прячется
@@ -218,7 +219,7 @@ export default function RequestNameChangeScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("name.first")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={requestedFirstName}
               onChangeText={(text) => {
@@ -231,7 +232,7 @@ export default function RequestNameChangeScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("name.last")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={requestedLastName}
               onChangeText={(text) => {
@@ -244,7 +245,7 @@ export default function RequestNameChangeScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <GrowingInput
               placeholder={t("name.reasonPh")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, styles.textArea]}
               value={reason}
               onChangeText={(text) => {
@@ -265,8 +266,8 @@ export default function RequestNameChangeScreen() {
             >
               <Glass
                 radius={18}
-                tintColor="rgba(255,255,255,0.95)"
-                borderColor="rgba(93,140,120,0.45)"
+                tintColor={C.field}
+                borderColor={C.line45}
                 borderWidth={0.75}
               >
                 <View style={styles.buttonInner}>
@@ -292,7 +293,7 @@ export default function RequestNameChangeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   flex: {
@@ -303,12 +304,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   centerState: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 28,
@@ -317,14 +318,14 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
     textAlign: "center",
   },
 
   stateText: {
     fontSize: 14.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 4,
@@ -343,13 +344,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -375,10 +376,10 @@ const styles = StyleSheet.create({
   },
 
   infoBlock: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 12,
   },
@@ -388,19 +389,19 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 1.4,
     marginBottom: 8,
-    color: "#719686",
+    color: C.caption,
   },
 
   infoText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   hint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 14,
     marginLeft: 4,
   },
@@ -413,7 +414,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     fontSize: 13.5,
     marginBottom: 12,
     marginLeft: 4,
@@ -448,7 +449,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 20,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -457,7 +458,7 @@ const styles = StyleSheet.create({
 
   primaryShadowFlat: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -473,13 +474,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15.5,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 15.5,
     fontWeight: "600",
   },

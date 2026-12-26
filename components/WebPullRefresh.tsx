@@ -14,6 +14,7 @@
 
 import { ReactNode, useEffect, useRef } from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
+import { C } from "../lib/theme";
 
 const TRIGGER = 58; // столько надо вытянуть, чтобы обновить
 const MAX = 96;
@@ -200,10 +201,10 @@ const spinnerStyle: any = {
   borderRadius: 16,
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: "#FFFFFF",
+  backgroundColor: C.panel,
   opacity: 0,
   zIndex: 5,
-  boxShadow: "0 3px 10px rgba(63,107,91,0.18)",
+  boxShadow: C.boxShadowSpinner,
 };
 
 const ringStyle: any = {
@@ -211,8 +212,8 @@ const ringStyle: any = {
   height: 18,
   borderRadius: 9,
   borderWidth: 2.5,
-  borderColor: "rgba(105,183,141,0.25)",
-  borderTopColor: "#69B78D",
+  borderColor: C.accentLine25,
+  borderTopColor: C.accentSolid,
 };
 
 const spinStyle: any = {

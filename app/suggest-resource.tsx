@@ -45,11 +45,12 @@ import PrimaryButton from "../components/PrimaryButton";
 import { FilesPicker } from "../components/ModerationFiles";
 import type { PickedFile } from "../services/moderationFiles";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -129,7 +130,7 @@ export default function SuggestResourceScreen() {
   if (success) {
     return (
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <View style={styles.successContent}>
           <Text style={styles.title}>{t("feedback.sent.title")}</Text>
@@ -152,8 +153,8 @@ export default function SuggestResourceScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>
@@ -169,7 +170,7 @@ export default function SuggestResourceScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* «Назад» сверху, на одном уровне со всеми экранами (Веха 65);
           в приложении скрыта — там системная кнопка (Веха 66). */}
@@ -216,7 +217,7 @@ export default function SuggestResourceScreen() {
               setError("");
             }}
             placeholder={L("Название *", "Name *", "Аты *")}
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             maxLength={RESOURCE_TITLE_MAX}
           />
         </Glass>
@@ -234,7 +235,7 @@ export default function SuggestResourceScreen() {
               "Link, if any",
               "Ссылка, бар эсе",
             )}
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
@@ -254,7 +255,7 @@ export default function SuggestResourceScreen() {
               "What it is and why it is useful *",
               "Бу неди эмда не хайыры барды *",
             )}
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             multiline
             textAlignVertical="top"
             maxLength={1000}
@@ -291,12 +292,12 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 20,
   },
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -367,13 +368,13 @@ const styles = StyleSheet.create({
 
   requiredHint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 12,
     marginLeft: 4,
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -382,7 +383,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -397,7 +398,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },

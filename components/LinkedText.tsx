@@ -7,6 +7,7 @@ import { Alert, Linking, StyleProp, StyleSheet, Text, TextStyle } from "react-na
 import { copyText } from "../lib/copyText";
 import { splitLinks } from "../lib/links";
 import { t } from "../services/i18nService";
+import { C } from "../lib/theme";
 
 type Props = {
   text?: string | null;
@@ -48,7 +49,7 @@ export default function LinkedText({ text, style, linkStyle }: Props) {
 
 const styles = StyleSheet.create({
   link: {
-    color: "#3F6B5B",
+    color: C.title,
     textDecorationLine: "underline",
   },
 });

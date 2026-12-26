@@ -49,11 +49,12 @@ import {
 } from "../services/resourcesService";
 import PrimaryButton from "../components/PrimaryButton";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -251,9 +252,9 @@ export default function ResourceEditScreen() {
   if (!ready) {
     return (
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
         <View style={styles.loaderWrap}>
-          <ActivityIndicator size="large" color="#69B78D" />
+          <ActivityIndicator size="large" color={C.accent} />
         </View>
       </View>
     );
@@ -274,7 +275,7 @@ export default function ResourceEditScreen() {
   if (!allowed) {
     return (
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
         {backLink}
 
         <View style={styles.loaderWrap}>
@@ -289,7 +290,7 @@ export default function ResourceEditScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
       {backLink}
 
       {/* Образец Вехи 69: центрированная форма, прокрутка сама следит
@@ -331,7 +332,7 @@ export default function ResourceEditScreen() {
                 }
               />
             ) : (
-              <Feather name="image" size={26} color="#8FA79A" />
+              <Feather name="image" size={26} color={C.textHint} />
             )}
           </TouchableOpacity>
 
@@ -370,7 +371,7 @@ export default function ResourceEditScreen() {
               setError("");
             }}
             placeholder="Название *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             maxLength={RESOURCE_TITLE_MAX}
           />
         </Glass>
@@ -384,7 +385,7 @@ export default function ResourceEditScreen() {
               setError("");
             }}
             placeholder="Описание: что это и чем полезно *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             multiline
             textAlignVertical="top"
             maxLength={RESOURCE_DESCRIPTION_MAX}
@@ -417,7 +418,7 @@ export default function ResourceEditScreen() {
                 setError("");
               }}
               placeholder={field.hint}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
@@ -499,12 +500,12 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -528,7 +529,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -536,7 +537,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -550,7 +551,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 20,
   },
@@ -567,8 +568,8 @@ const styles = StyleSheet.create({
     height: 84,
     borderRadius: 20,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line45,
+    backgroundColor: C.soft,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -601,7 +602,7 @@ const styles = StyleSheet.create({
   imageLinkText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   imageRemove: {
@@ -611,13 +612,13 @@ const styles = StyleSheet.create({
 
   imageRemoveText: {
     fontSize: 14,
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   imageHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 4,
   },
 
@@ -629,7 +630,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -643,7 +644,7 @@ const styles = StyleSheet.create({
   linksTitle: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     marginTop: 6,
     marginBottom: 10,
     marginLeft: 4,
@@ -652,20 +653,20 @@ const styles = StyleSheet.create({
   linksHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#7E988B",
+    color: C.textMuted,
     marginBottom: 12,
     marginLeft: 4,
   },
 
   requiredHint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 12,
     marginLeft: 4,
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -674,7 +675,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -689,7 +690,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -707,7 +708,7 @@ const styles = StyleSheet.create({
   deleteLinkText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   cancelLink: {
@@ -718,6 +719,6 @@ const styles = StyleSheet.create({
 
   cancelLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 });

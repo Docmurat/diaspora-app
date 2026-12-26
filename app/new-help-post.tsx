@@ -46,6 +46,7 @@ import {
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 
 // Размер файла человеческим языком: «2,4 МБ» / «310 КБ».
 function formatSize(bytes: number | null): string {
@@ -370,7 +371,7 @@ export default function NewHelpPostScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" ? (
@@ -379,7 +380,7 @@ export default function NewHelpPostScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#3F6B5B" />
+            <Ionicons name="chevron-back" size={26} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -464,7 +465,7 @@ export default function NewHelpPostScreen() {
               <Ionicons
                 name="megaphone-outline"
                 size={16}
-                color={isAnnouncement ? "#FFFFFF" : "#A2543F"}
+                color={isAnnouncement ? C.onColor : C.dangerTextDeep}
               />
               <Text
                 style={[
@@ -504,7 +505,7 @@ export default function NewHelpPostScreen() {
           <Ionicons
             name={categoryOpen ? "chevron-up" : "chevron-down"}
             size={16}
-            color="#4E7364"
+            color={C.textSoft}
           />
         </TouchableOpacity>
 
@@ -543,7 +544,7 @@ export default function NewHelpPostScreen() {
           style={styles.bodyInput}
           multiline
           placeholder={t("newPost.textPh")}
-          placeholderTextColor="#8FA79A"
+          placeholderTextColor={C.placeholder}
           value={body}
           onChangeText={(v) => {
             setBody(v);
@@ -571,7 +572,7 @@ export default function NewHelpPostScreen() {
                 onPress={() => removeFile(file.uri)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="close" size={13} color="#FFFFFF" />
+                <Ionicons name="close" size={13} color={C.onColor} />
               </TouchableOpacity>
             </View>
           ))}
@@ -582,7 +583,7 @@ export default function NewHelpPostScreen() {
               activeOpacity={0.75}
               onPress={() => pickPhoto(false)}
             >
-              <Ionicons name="image-outline" size={22} color="#719686" />
+              <Ionicons name="image-outline" size={22} color={C.caption} />
               <Text style={styles.addTileText}>{t("newPost.photosLabel")}</Text>
             </TouchableOpacity>
           )}
@@ -597,7 +598,7 @@ export default function NewHelpPostScreen() {
 
         {openDocs.map((file) => (
           <View key={file.uri} style={styles.docRow}>
-            <Ionicons name="document-text-outline" size={18} color="#4E7364" />
+            <Ionicons name="document-text-outline" size={18} color={C.textSoft} />
             <Text style={styles.docRowName} numberOfLines={1}>
               {file.name}
             </Text>
@@ -608,7 +609,7 @@ export default function NewHelpPostScreen() {
               onPress={() => removeFile(file.uri)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close" size={18} color="#96AC9E" />
+              <Ionicons name="close" size={18} color={C.textFaint} />
             </TouchableOpacity>
           </View>
         ))}
@@ -619,7 +620,7 @@ export default function NewHelpPostScreen() {
             activeOpacity={0.75}
             onPress={() => pickDocument(false)}
           >
-            <Ionicons name="attach-outline" size={16} color="#3F6B5B" />
+            <Ionicons name="attach-outline" size={16} color={C.title} />
             <Text style={styles.hiddenAddText}>{t("newPost.addFile")}</Text>
             <Text style={styles.addDocHint}>
               {t("newPost.upToMb", { N: MAX_FILE_MB })}
@@ -639,7 +640,7 @@ export default function NewHelpPostScreen() {
             <Ionicons
               name={hiddenEnabled ? "checkbox" : "square-outline"}
               size={20}
-              color={hiddenEnabled ? "#69B78D" : "#8FA79A"}
+              color={hiddenEnabled ? C.accent : C.textHint}
             />
             <View style={{ flex: 1 }}>
               <Text style={styles.hiddenToggleTitle}>
@@ -655,7 +656,7 @@ export default function NewHelpPostScreen() {
         {isSensitive && hiddenEnabled && (
           <View style={styles.hiddenBlock}>
             <View style={styles.hiddenHeader}>
-              <Ionicons name="lock-closed" size={15} color="#3F6B5B" />
+              <Ionicons name="lock-closed" size={15} color={C.title} />
               <Text style={styles.hiddenTitle}>{t("post.hiddenTitle")}</Text>
             </View>
 
@@ -667,7 +668,7 @@ export default function NewHelpPostScreen() {
               style={styles.hiddenInput}
               multiline
               placeholder={t("newPost.hiddenTextPh")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               value={hiddenBody}
               onChangeText={setHiddenBody}
             />
@@ -690,7 +691,7 @@ export default function NewHelpPostScreen() {
                     onPress={() => removeFile(file.uri)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="close" size={13} color="#FFFFFF" />
+                    <Ionicons name="close" size={13} color={C.onColor} />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -701,7 +702,7 @@ export default function NewHelpPostScreen() {
                   activeOpacity={0.75}
                   onPress={() => pickPhoto(true)}
                 >
-                  <Ionicons name="image-outline" size={22} color="#719686" />
+                  <Ionicons name="image-outline" size={22} color={C.caption} />
                   <Text style={styles.addTileText}>
                     {t("newPost.photosLabel")}
                   </Text>
@@ -723,7 +724,7 @@ export default function NewHelpPostScreen() {
                 <Ionicons
                   name="document-text-outline"
                   size={18}
-                  color="#4E7364"
+                  color={C.textSoft}
                 />
                 <Text style={styles.docRowName} numberOfLines={1}>
                   {file.name}
@@ -735,7 +736,7 @@ export default function NewHelpPostScreen() {
                   onPress={() => removeFile(file.uri)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="close" size={18} color="#96AC9E" />
+                  <Ionicons name="close" size={18} color={C.textFaint} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -746,7 +747,7 @@ export default function NewHelpPostScreen() {
                 activeOpacity={0.75}
                 onPress={() => pickDocument(true)}
               >
-                <Ionicons name="attach-outline" size={16} color="#3F6B5B" />
+                <Ionicons name="attach-outline" size={16} color={C.title} />
                 <Text style={styles.hiddenAddText}>{t("newPost.addFile")}</Text>
                 <Text style={styles.addDocHint}>
                   {t("newPost.upToMb", { N: MAX_FILE_MB })}
@@ -775,7 +776,7 @@ export default function NewHelpPostScreen() {
           onPress={submit}
         >
           {submitting ? (
-            <ActivityIndicator color="#FFFFFF" size="small" />
+            <ActivityIndicator color={C.onColor} size="small" />
           ) : (
             <Text
               style={[styles.submitText, !canSubmit && styles.submitIdleText]}
@@ -794,12 +795,12 @@ export default function NewHelpPostScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -819,7 +820,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -832,7 +833,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 18,
     marginBottom: 8,
   },
@@ -846,45 +847,45 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     paddingVertical: 12,
     paddingHorizontal: 12,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   typeCardActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   typeCardTitle: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   typeCardTitleActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   typeCardHint: {
     fontSize: 11.5,
     lineHeight: 15,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 3,
   },
 
   typeCardHintActive: {
-    color: "rgba(255,255,255,0.9)",
+    color: C.onColorSoft90,
   },
 
   // «Объявление» — широкая красноватая карточка (только у основателя).
   announceCard: {
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(192,91,77,0.5)",
-    backgroundColor: "rgba(192,91,77,0.07)",
+    borderColor: C.dangerLine50,
+    backgroundColor: C.dangerTint07,
     paddingVertical: 12,
     paddingHorizontal: 12,
     marginTop: 10,
@@ -892,8 +893,8 @@ const styles = StyleSheet.create({
   },
 
   announceCardActive: {
-    backgroundColor: "rgba(192,91,77,0.9)",
-    borderColor: "rgba(192,91,77,0.9)",
+    backgroundColor: C.dangerFill90,
+    borderColor: C.dangerLine90,
   },
 
   announceTitleRow: {
@@ -903,7 +904,7 @@ const styles = StyleSheet.create({
   },
 
   announceTitle: {
-    color: "#A2543F",
+    color: C.dangerTextDeep,
   },
 
   catSelect: {
@@ -913,25 +914,25 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     paddingHorizontal: 14,
     paddingVertical: 12,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   catSelectOpen: {
-    borderColor: "rgba(105,183,141,0.92)",
+    borderColor: C.accentLine92,
   },
 
   catSelectText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   catSelectPh: {
-    color: "#8FA79A",
+    color: C.textHint,
     fontWeight: "400",
   },
 
@@ -947,37 +948,37 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   chipActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   chipText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   chipTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   bodyInput: {
     minHeight: 120,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
   },
 
@@ -996,7 +997,7 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 14,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   photoRemove: {
@@ -1006,9 +1007,9 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+    borderColor: C.photoRemoveEdge,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -1020,7 +1021,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 0.75,
     borderStyle: "dashed",
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
@@ -1029,15 +1030,15 @@ const styles = StyleSheet.create({
 
   addTileText: {
     fontSize: 11,
-    color: "#719686",
+    color: C.caption,
   },
 
   hiddenBlock: {
     marginTop: 12,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#F4FAF4",
+    borderColor: C.line35,
+    backgroundColor: C.soft,
     padding: 14,
   },
 
@@ -1050,13 +1051,13 @@ const styles = StyleSheet.create({
   hiddenTitle: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   hiddenHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 6,
     marginBottom: 10,
   },
@@ -1065,13 +1066,13 @@ const styles = StyleSheet.create({
     minHeight: 80,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
     marginBottom: 10,
   },
@@ -1086,15 +1087,15 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     marginTop: 4,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   addDocHint: {
     fontSize: 11,
-    color: "#8FA79A",
+    color: C.textHint,
     marginLeft: 2,
   },
 
@@ -1107,14 +1108,14 @@ const styles = StyleSheet.create({
 
   counter: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 8,
   },
 
   hiddenSubLabel: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 4,
     marginBottom: 8,
   },
@@ -1126,8 +1127,8 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.35)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line35,
+    backgroundColor: C.card,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 8,
@@ -1136,18 +1137,18 @@ const styles = StyleSheet.create({
   docRowName: {
     flex: 1,
     fontSize: 13,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   docRowSize: {
     fontSize: 11.5,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   hiddenAddText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   // Галочка «Добавить скрытый блок» — снаружи, до раскрытия блока.
@@ -1162,19 +1163,19 @@ const styles = StyleSheet.create({
   hiddenToggleTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   hiddenToggleHint: {
     fontSize: 12,
     lineHeight: 17,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 2,
   },
 
   errorText: {
     fontSize: 13,
-    color: "#C05B4D",
+    color: C.dangerText,
     textAlign: "center",
     marginTop: 16,
   },
@@ -1182,11 +1183,11 @@ const styles = StyleSheet.create({
   submitButton: {
     height: 52,
     borderRadius: 18,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 22,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.4,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -1196,13 +1197,13 @@ const styles = StyleSheet.create({
 
   // Не всё заполнено: серая и плоская (как components/PrimaryButton).
   submitIdle: {
-    backgroundColor: "#E1E8E4",
+    backgroundColor: C.disabledFill,
     shadowOpacity: 0,
     elevation: 0,
   },
 
   submitIdleText: {
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   submitBusy: {
@@ -1212,13 +1213,13 @@ const styles = StyleSheet.create({
   submitText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   hiddenEmptyHint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#E0A33E",
+    color: C.warnIcon,
     textAlign: "center",
     marginTop: 14,
     paddingHorizontal: 10,
@@ -1226,7 +1227,7 @@ const styles = StyleSheet.create({
 
   requiredHint: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
     textAlign: "center",
     marginTop: 12,
   },

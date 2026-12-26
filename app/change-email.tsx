@@ -21,11 +21,12 @@ import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
+import { C, barStyle } from "../lib/theme";
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -123,7 +124,7 @@ export default function ChangeEmailScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* «Назад» сверху, на одном уровне со всеми экранами (Веха 65) */}
       {Platform.OS === "web" && (
@@ -158,7 +159,7 @@ export default function ChangeEmailScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("mail.ph")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={newEmail}
               onChangeText={(text) => {
@@ -181,7 +182,7 @@ export default function ChangeEmailScreen() {
               <Glass {...glassInputProps} style={styles.inputWrap}>
                 <TextInput
                   placeholder={t("mail.codePh")}
-                  placeholderTextColor="#8FA79A"
+                  placeholderTextColor={C.placeholder}
                   style={styles.input}
                   value={code}
                   onChangeText={(text) => {
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
 
   secondaryLinkText: {
     fontSize: 14.5,
-    color: "#719686",
+    color: C.caption,
     textDecorationLine: "underline",
   },
 
@@ -253,12 +254,12 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 20,
   },
@@ -313,19 +314,19 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
   },
 
   success: {
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 12,
     fontSize: 14,
     lineHeight: 21,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -350,7 +351,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },

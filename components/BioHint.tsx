@@ -5,6 +5,7 @@ import { StyleSheet, Text } from "react-native";
 
 import { BIO_MIN, bioIsNoise, bioLeft } from "../lib/profileRules";
 import { useLanguage } from "../services/i18nService";
+import { C } from "../lib/theme";
 
 export default function BioHint({ value }: { value: string }) {
   const en = useLanguage() === "en";
@@ -45,14 +46,14 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: -4,
     marginBottom: 14,
     paddingHorizontal: 6,
   },
 
   done: {
-    color: "#69B78D",
+    color: C.accent,
     fontWeight: "600",
   },
 });

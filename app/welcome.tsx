@@ -33,6 +33,7 @@ import { setLanguage, t, useLanguage } from "../services/i18nService";
 import { useResumeSession } from "../lib/useResumeSession";
 import { useStackRoot } from "../lib/useStackRoot";
 import { ui } from "../lib/uiScale";
+import { C, barStyle, blurTint } from "../lib/theme";
 
 function useDrift(duration: number, delay = 0) {
   const v = useRef(new Animated.Value(0)).current;
@@ -144,7 +145,7 @@ function Glass({
         style,
       ]}
     >
-      <BlurView intensity={22} tint="light" style={StyleSheet.absoluteFill} />
+      <BlurView intensity={22} tint={blurTint} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: tintColor }]} />
       {children}
     </View>
@@ -232,12 +233,12 @@ export default function WelcomeScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <Blob
         id="b1"
         size={760}
-        color="#A8D8C0"
+        color={C.blob1}
         style={{ top: -300, left: -310 }}
         driftX={x1}
         driftY={y1}
@@ -248,7 +249,7 @@ export default function WelcomeScreen() {
       <Blob
         id="b2"
         size={840}
-        color="#C2E3CF"
+        color={C.blob2}
         style={{ top: -90, right: -360 }}
         driftX={x2}
         driftY={y2}
@@ -259,7 +260,7 @@ export default function WelcomeScreen() {
       <Blob
         id="b3"
         size={800}
-        color="#DFEFE3"
+        color={C.blob3}
         style={{ bottom: -330, left: -300 }}
         driftX={x3}
         driftY={y3}
@@ -270,7 +271,7 @@ export default function WelcomeScreen() {
       <Blob
         id="b4"
         size={680}
-        color="#B7DEC8"
+        color={C.blob4}
         style={{ top: 160, left: -310 }}
         driftX={x4}
         driftY={y4}
@@ -281,7 +282,7 @@ export default function WelcomeScreen() {
       <Blob
         id="b5"
         size={720}
-        color="#CDE8D6"
+        color={C.blob5}
         style={{ bottom: -120, right: -330 }}
         driftX={x5}
         driftY={y5}
@@ -310,37 +311,37 @@ export default function WelcomeScreen() {
           viewBox="0 0 120 24"
           style={styles.tekmet}
         >
-          <Path d="M4 12 L44 12" stroke="#CBE2D3" strokeWidth={1.5} />
+          <Path d="M4 12 L44 12" stroke={C.tekmetLine} strokeWidth={1.5} />
           <Circle
             cx={60}
             cy={12}
             r={9}
             fill="none"
-            stroke="#9FC5AF"
+            stroke={C.tekmet}
             strokeWidth={1.6}
           />
           <Path
             d="M60 6 L66 12 L60 18 L54 12 Z"
             fill="none"
-            stroke="#9FC5AF"
+            stroke={C.tekmet}
             strokeWidth={1.6}
             strokeLinejoin="round"
           />
-          <Circle cx={60} cy={12} r={1.6} fill="#9FC5AF" />
-          <Path d="M76 12 L116 12" stroke="#CBE2D3" strokeWidth={1.5} />
+          <Circle cx={60} cy={12} r={1.6} fill={C.tekmet} />
+          <Path d="M76 12 L116 12" stroke={C.tekmetLine} strokeWidth={1.5} />
         </Svg>
 
         <View style={styles.chipsArea}>
           <View style={styles.chipsTopRow}>
             <Glass
               radius={999}
-              tintColor="rgba(255,255,255,0.55)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.glass55}
+              borderColor={C.line45}
               borderWidth={0.75}
               style={styles.chipFlex}
             >
               <View style={styles.chipInner}>
-                <Ionicons name="people-outline" size={16} color="#4E7364" />
+                <Ionicons name="people-outline" size={16} color={C.textSoft} />
                 <Text
                   style={styles.chipText}
                   numberOfLines={1}
@@ -353,8 +354,8 @@ export default function WelcomeScreen() {
             </Glass>
             <Glass
               radius={999}
-              tintColor="rgba(255,255,255,0.55)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.glass55}
+              borderColor={C.line45}
               borderWidth={0.75}
               style={styles.chipFlex}
             >
@@ -362,7 +363,7 @@ export default function WelcomeScreen() {
                 <MaterialCommunityIcons
                   name="handshake-outline"
                   size={16}
-                  color="#4E7364"
+                  color={C.textSoft}
                 />
                 <Text
                   style={styles.chipText}
@@ -378,15 +379,15 @@ export default function WelcomeScreen() {
           <View style={styles.chipCenterRow}>
             <Glass
               radius={999}
-              tintColor="rgba(255,255,255,0.55)"
-              borderColor="rgba(93,140,120,0.45)"
+              tintColor={C.glass55}
+              borderColor={C.line45}
               borderWidth={0.75}
             >
               <View style={styles.chipInner}>
                 <Ionicons
                   name="lock-closed-outline"
                   size={16}
-                  color="#4E7364"
+                  color={C.textSoft}
                 />
                 <Text
                   style={styles.chipText}
@@ -410,8 +411,8 @@ export default function WelcomeScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>
@@ -428,8 +429,8 @@ export default function WelcomeScreen() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(255,255,255,0.5)"
-            borderColor="rgba(93,140,120,0.45)"
+            tintColor={C.glass50}
+            borderColor={C.line45}
             borderWidth={0.75}
           >
             <View style={styles.buttonInner}>
@@ -506,7 +507,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.screenLive,
     overflow: "hidden",
   },
 
@@ -524,7 +525,7 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: "500",
     letterSpacing: 0.3,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   tagline: {
@@ -532,7 +533,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
   },
 
   taglineSecond: {
@@ -540,7 +541,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
   },
 
   tekmet: {
@@ -578,7 +579,7 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 14.5,
-    color: "#4E7364",
+    color: C.textSoft,
     flexShrink: 1,
     textAlign: "center",
   },
@@ -590,7 +591,7 @@ const styles = StyleSheet.create({
 
   primaryShadow: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -603,7 +604,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -613,14 +614,14 @@ const styles = StyleSheet.create({
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },
 
   footer: {
     textAlign: "center",
-    color: "#7E988B",
+    color: C.textMuted,
     fontSize: 12.5,
     marginTop: 12,
   },
@@ -634,20 +635,20 @@ const styles = StyleSheet.create({
 
   linkText: {
     fontSize: 11.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 
   dot: {
     marginHorizontal: 6,
-    color: "#96AC9E",
+    color: C.textFaint,
     fontSize: 11.5,
   },
 
   ageBadge: {
     fontSize: 11.5,
     fontWeight: "700",
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   // Обратная связь для гостей (Веха 67): тихая строка-ссылка.
@@ -658,7 +659,7 @@ const styles = StyleSheet.create({
 
   contactMail: {
     fontSize: 11.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textDecorationLine: "underline",
   },
 
@@ -672,18 +673,18 @@ const styles = StyleSheet.create({
 
   langText: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   langTextActive: {
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "700",
   },
 
   founder: {
     marginTop: 10,
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
     textAlign: "center",
   },
 });

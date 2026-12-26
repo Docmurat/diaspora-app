@@ -56,6 +56,8 @@ import {
   workplacesProblem,
 } from "../components/workplaces";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 const categories = [
   "Медицина",
@@ -303,7 +305,7 @@ export default function ModerationEditProfileScreen() {
 
   const displayedAvatarSource =
     avatarMarkedForRemoval || !avatarUri
-      ? require("../assets/default-avatar.png")
+      ? defaultAvatar
       : { uri: avatarUri };
 
   const showRemoveButton = !!avatarUri && !avatarMarkedForRemoval;
@@ -315,15 +317,15 @@ export default function ModerationEditProfileScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: прокрутка сама следит за клавиатурой —
           активное поле видно целиком с рамкой; клавиатура не прячется
@@ -373,7 +375,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Имя *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={firstName}
             onChangeText={(text) => {
@@ -384,7 +386,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Фамилия *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={lastName}
             onChangeText={(text) => {
@@ -405,7 +407,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Номер телефона *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={phone}
             onChangeText={(text) => {
@@ -427,8 +429,8 @@ export default function ModerationEditProfileScreen() {
             <Switch
               value={phoneVisible}
               onValueChange={setPhoneVisible}
-              trackColor={{ false: "#DCE7E0", true: "#A8D8C0" }}
-              thumbColor={phoneVisible ? "#69B78D" : "#F4FAF4"}
+              trackColor={{ false: C.switchOffAlt, true: C.switchOnAlt }}
+              thumbColor={phoneVisible ? C.switchThumbOn : C.switchThumbOffAlt}
             />
           </View>
 
@@ -442,14 +444,14 @@ export default function ModerationEditProfileScreen() {
             <Switch
               value={hasWhatsapp}
               onValueChange={setHasWhatsapp}
-              trackColor={{ false: "#DCE7E0", true: "#A8D8C0" }}
-              thumbColor={hasWhatsapp ? "#69B78D" : "#F4FAF4"}
+              trackColor={{ false: C.switchOffAlt, true: C.switchOnAlt }}
+              thumbColor={hasWhatsapp ? C.switchThumbOn : C.switchThumbOffAlt}
             />
           </View>
 
           <TextInput
             placeholder="Дата рождения (ДД.ММ.ГГГГ) *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={birthDateInput}
             onChangeText={(text) => {
@@ -506,7 +508,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Профессия *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={profession}
             onChangeText={(text) => {
@@ -527,7 +529,7 @@ export default function ModerationEditProfileScreen() {
 
           <GrowingInput
             placeholder="Чем я могу быть полезен сообществу? *"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={[styles.input, styles.textArea]}
             value={bio}
             onChangeText={(text) => {
@@ -540,7 +542,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Telegram, например @murat123"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={telegram}
             onChangeText={(text) => {
@@ -555,7 +557,7 @@ export default function ModerationEditProfileScreen() {
 
           <TextInput
             placeholder="Instagram, например @murat123"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={instagram}
             onChangeText={(text) => {
@@ -570,7 +572,7 @@ export default function ModerationEditProfileScreen() {
 
           <GrowingInput
             placeholder="Дополнительные сведения (портфолио, отзывы, ссылки)"
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={[styles.input, styles.textArea]}
             value={extraInfo}
             onChangeText={(text) => {
@@ -643,7 +645,7 @@ export default function ModerationEditProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -654,7 +656,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -666,7 +668,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -674,7 +676,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -687,7 +689,7 @@ const styles = StyleSheet.create({
 
   requiredNote: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 18,
   },
@@ -707,7 +709,7 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   removeAvatarButton: {
@@ -718,9 +720,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -728,12 +730,12 @@ const styles = StyleSheet.create({
   removeAvatarText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   avatarHint: {
     textAlign: "center",
-    color: "#96AC9E",
+    color: C.textFaint,
     fontSize: 12.5,
     marginBottom: 18,
   },
@@ -741,24 +743,24 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 52,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   disabledInput: {
-    backgroundColor: "rgba(93,140,120,0.06)",
+    backgroundColor: C.neutralTint06,
     justifyContent: "center",
   },
 
   disabledInputText: {
     fontSize: 15.5,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   switchRow: {
@@ -766,11 +768,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     marginBottom: 12,
   },
 
@@ -782,24 +784,24 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
     marginBottom: 4,
   },
 
   switchHint: {
     fontSize: 12.5,
-    color: "#8FA79A",
+    color: C.textHint,
     lineHeight: 17,
   },
 
   selectField: {
     minHeight: 52,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -808,24 +810,24 @@ const styles = StyleSheet.create({
   selectFieldText: {
     flex: 1,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   selectPlaceholderText: {
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   selectArrow: {
     fontSize: 12,
-    color: "#719686",
+    color: C.caption,
     marginLeft: 10,
   },
 
   optionsBox: {
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     marginTop: -4,
     marginBottom: 12,
     overflow: "hidden",
@@ -835,12 +837,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.14)",
+    borderBottomColor: C.line14,
   },
 
   optionText: {
     fontSize: 15,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   textArea: {
@@ -852,7 +854,7 @@ const styles = StyleSheet.create({
 
   hint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: -4,
     marginBottom: 12,
     marginLeft: 4,
@@ -860,14 +862,14 @@ const styles = StyleSheet.create({
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
   },
 
   primaryButton: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 16,
     borderRadius: 18,
     alignItems: "center",
@@ -877,7 +879,7 @@ const styles = StyleSheet.create({
   },
 
   primaryShadow: {
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -885,15 +887,15 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   secondaryButton: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     paddingVertical: 16,
     borderRadius: 18,
     alignItems: "center",
@@ -903,20 +905,20 @@ const styles = StyleSheet.create({
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },
 
   // Не всё заполнено: серая и плоская (как components/PrimaryButton).
   primaryIdle: {
-    backgroundColor: "#E1E8E4",
+    backgroundColor: C.disabledFill,
     shadowOpacity: 0,
     elevation: 0,
   },
 
   primaryIdleText: {
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   disabled: {

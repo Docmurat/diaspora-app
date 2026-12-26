@@ -1768,6 +1768,37 @@ export const STRINGS: Record<string, Entry> = {
     en: "Couldn't delete the profile",
     kb: "Профиль кетерилмеди",
   },
+  // Тема (27.12.2026). Карачаевский — от владельца.
+  "set.block.theme": {
+    ru: "ТЕМА",
+    en: "THEME",
+    kb: null,
+  },
+  "set.theme.light": {
+    ru: "Светлая",
+    en: "Light",
+    kb: null,
+  },
+  "set.theme.green": {
+    ru: "Тёмно-зелёная",
+    en: "Dark green",
+    kb: null,
+  },
+  "set.theme.black": {
+    ru: "Чёрная",
+    en: "Black",
+    kb: null,
+  },
+  "set.theme.system": {
+    ru: "Как в телефоне",
+    en: "Same as phone",
+    kb: null,
+  },
+  "set.theme.restart": {
+    ru: "Чтобы тема изменилась, закройте приложение и откройте снова",
+    en: "Close and reopen the app to apply the theme",
+    kb: null,
+  },
   // Размер интерфейса (27.12.2026). Карачаевский — от владельца.
   "set.block.size": {
     ru: "РАЗМЕР ТЕКСТА И КНОПОК",

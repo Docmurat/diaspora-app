@@ -22,6 +22,8 @@ import {
 import { t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
 import CachedImage from "./CachedImage";
+import { C } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 export default function TopBar({
   transparent = false,
@@ -131,7 +133,7 @@ export default function TopBar({
           source={
             avatarPath
               ? { uri: avatarPath }
-              : require("../assets/default-avatar.png")
+              : defaultAvatar
           }
           style={styles.avatar}
         />
@@ -147,7 +149,7 @@ export default function TopBar({
         style={styles.bellButton}
         accessibilityLabel={t("a11y.bell")}
       >
-        <Ionicons name="notifications-outline" size={24} color="#3F6B5B" />
+        <Ionicons name="notifications-outline" size={24} color={C.title} />
 
         {unreadCount > 0 && (
           <View style={styles.badge}>
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingBottom: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.topBar,
   },
 
   barTransparent: {
@@ -179,9 +181,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.35)",
+    borderColor: C.line35,
   },
 
   center: {
@@ -207,13 +209,13 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     alignItems: "center",
     justifyContent: "center",
   },
 
   badgeText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 11,
     fontWeight: "600",
   },

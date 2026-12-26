@@ -31,6 +31,8 @@ import {
   markInviteAsSent,
 } from "../services/inviteService";
 import CachedImage from "../components/CachedImage";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 type TabType = "created" | "sent" | "invited";
 
@@ -217,8 +219,8 @@ export default function Invites() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -320,7 +322,7 @@ export default function Invites() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={[
@@ -378,8 +380,8 @@ export default function Invites() {
         >
           <Glass
             radius={18}
-            tintColor="rgba(105,183,141,0.92)"
-            borderColor="rgba(255,255,255,0.85)"
+            tintColor={C.accentFill}
+            borderColor={C.glassEdge}
           >
             <View style={styles.buttonInner}>
               <Text style={styles.primaryButtonText}>
@@ -443,7 +445,7 @@ export default function Invites() {
                   source={
                     item.avatar_path
                       ? { uri: item.avatar_path }
-                      : require("../assets/default-avatar.png")
+                      : defaultAvatar
                   }
                   style={styles.invitedAvatar}
                 />
@@ -473,14 +475,14 @@ export default function Invites() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -496,13 +498,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -510,7 +512,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -529,39 +531,39 @@ const styles = StyleSheet.create({
 
   statCard: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingVertical: 14,
     alignItems: "center",
   },
 
   statCardActive: {
-    backgroundColor: "rgba(105,183,141,0.12)",
-    borderColor: "rgba(105,183,141,0.55)",
+    backgroundColor: C.accentTint12,
+    borderColor: C.accentLine55,
   },
 
   statNumber: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   statLabel: {
     fontSize: 12,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 2,
   },
 
   statTextActive: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   primaryShadow: {
     borderRadius: 18,
     marginBottom: 26,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -577,7 +579,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15.5,
     fontWeight: "600",
   },
@@ -586,15 +588,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 1.6,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 12,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 10,
   },
@@ -609,29 +611,29 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
     letterSpacing: 2,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   badge: {
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     borderWidth: 1,
-    borderColor: "rgba(105,183,141,0.55)",
+    borderColor: C.accentLine55,
   },
 
   badgeText: {
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   meta: {
     marginTop: 6,
     fontSize: 12.5,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   cardActions: {
@@ -646,29 +648,29 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
   },
 
   smallButtonText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   dangerButton: {
-    borderColor: "rgba(192,91,77,0.45)",
-    backgroundColor: "rgba(192,91,77,0.06)",
+    borderColor: C.dangerLine45,
+    backgroundColor: C.dangerTint06,
   },
 
   dangerButtonText: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   cancelLink: {
     marginTop: 10,
     fontSize: 14,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 
@@ -679,10 +681,10 @@ const styles = StyleSheet.create({
   invitedRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     paddingHorizontal: 14,
     paddingVertical: 11,
     marginBottom: 8,
@@ -694,7 +696,7 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 14,
     marginRight: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   invitedInfo: {
@@ -705,25 +707,25 @@ const styles = StyleSheet.create({
   invitedName: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   invitedDate: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 1,
   },
 
   invitedArrow: {
     fontSize: 22,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginLeft: 8,
   },
 
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginTop: 12,
   },

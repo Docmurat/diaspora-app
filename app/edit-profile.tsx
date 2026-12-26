@@ -68,6 +68,8 @@ import {
   workplacesProblem,
 } from "../components/workplaces";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 const categories = [
   "Медицина",
@@ -91,8 +93,8 @@ const LOCATION_LABELS = ["Страна", "Город"];
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -393,7 +395,7 @@ export default function EditProfileScreen() {
 
   const displayedAvatarSource =
     avatarMarkedForRemoval || !avatarUri
-      ? require("../assets/default-avatar.png")
+      ? defaultAvatar
       : { uri: avatarUri };
 
   const showRemoveButton = !!avatarUri && !avatarMarkedForRemoval;
@@ -401,7 +403,7 @@ export default function EditProfileScreen() {
   if (!fontsLoaded || loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#69B78D" />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -418,7 +420,7 @@ export default function EditProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: прокрутка сама следит за клавиатурой —
           активное поле видно целиком с рамкой; клавиатура НЕ прячется
@@ -471,7 +473,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={canEditNameDirectly ? t("register.ph.firstName") : "Имя"}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, !canEditNameDirectly && styles.inputMuted]}
               value={firstName}
               onChangeText={(text) => {
@@ -485,7 +487,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={canEditNameDirectly ? t("register.ph.lastName") : "Фамилия"}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, !canEditNameDirectly && styles.inputMuted]}
               value={lastName}
               onChangeText={(text) => {
@@ -507,8 +509,8 @@ export default function EditProfileScreen() {
               >
                 <Glass
                   radius={16}
-                  tintColor="rgba(255,255,255,0.5)"
-                  borderColor="rgba(93,140,120,0.45)"
+                  tintColor={C.glass50}
+                  borderColor={C.line45}
                   borderWidth={0.75}
                 >
                   <View style={styles.smallButtonInner}>
@@ -522,7 +524,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("login.email")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, styles.inputMuted]}
               value={email}
               editable={false}
@@ -539,8 +541,8 @@ export default function EditProfileScreen() {
             >
               <Glass
                 radius={16}
-                tintColor="rgba(255,255,255,0.5)"
-                borderColor="rgba(93,140,120,0.45)"
+                tintColor={C.glass50}
+                borderColor={C.line45}
                 borderWidth={0.75}
               >
                 <View style={styles.smallButtonInner}>
@@ -556,8 +558,8 @@ export default function EditProfileScreen() {
             >
               <Glass
                 radius={16}
-                tintColor="rgba(255,255,255,0.5)"
-                borderColor="rgba(93,140,120,0.45)"
+                tintColor={C.glass50}
+                borderColor={C.line45}
                 borderWidth={0.75}
               >
                 <View style={styles.smallButtonInner}>
@@ -570,7 +572,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("register.ph.phone")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={phone}
               onChangeText={(text) => {
@@ -590,8 +592,8 @@ export default function EditProfileScreen() {
               <Switch
                 value={phoneVisible}
                 onValueChange={setPhoneVisible}
-                trackColor={{ false: "#D6E4DA", true: "#9FD4B4" }}
-                thumbColor={phoneVisible ? "#69B78D" : "#FFFFFF"}
+                trackColor={{ false: C.switchOff, true: C.switchOn }}
+                thumbColor={phoneVisible ? C.switchThumbOn : C.switchThumbOff}
               />
             </View>
           </Glass>
@@ -605,8 +607,8 @@ export default function EditProfileScreen() {
               <Switch
                 value={hasWhatsapp}
                 onValueChange={setHasWhatsapp}
-                trackColor={{ false: "#D6E4DA", true: "#9FD4B4" }}
-                thumbColor={hasWhatsapp ? "#69B78D" : "#FFFFFF"}
+                trackColor={{ false: C.switchOff, true: C.switchOn }}
+                thumbColor={hasWhatsapp ? C.switchThumbOn : C.switchThumbOff}
               />
             </View>
           </Glass>
@@ -614,7 +616,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("register.ph.birthDate")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={birthDateInput}
               onChangeText={(text) => {
@@ -694,7 +696,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("register.ph.profession")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={profession}
               onChangeText={(text) => {
@@ -717,7 +719,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <GrowingInput
               placeholder={t("register.ph.bio")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, styles.textArea]}
               value={bio}
               onChangeText={(text) => {
@@ -732,7 +734,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("register.ph.telegram")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={telegram}
               onChangeText={(text) => {
@@ -749,7 +751,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
               placeholder={t("register.ph.instagram")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={styles.input}
               value={instagram}
               onChangeText={(text) => {
@@ -766,7 +768,7 @@ export default function EditProfileScreen() {
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <GrowingInput
               placeholder={t("edit.ph.extra")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               style={[styles.input, styles.textArea]}
               value={extraInfo}
               onChangeText={(text) => {
@@ -787,8 +789,8 @@ export default function EditProfileScreen() {
             >
               <Glass
                 radius={18}
-                tintColor="rgba(255,255,255,0.5)"
-                borderColor="rgba(93,140,120,0.45)"
+                tintColor={C.glass50}
+                borderColor={C.line45}
                 borderWidth={0.75}
               >
                 <View style={styles.buttonInner}>
@@ -830,14 +832,14 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   emptyContainer: {
@@ -863,13 +865,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -877,7 +879,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -890,7 +892,7 @@ const styles = StyleSheet.create({
 
   requiredHint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -904,7 +906,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 52,
     borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.85)",
+    borderColor: C.glassEdge,
   },
 
   removeAvatarButton: {
@@ -914,13 +916,13 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     alignItems: "center",
     justifyContent: "center",
   },
 
   removeAvatarText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 14,
     lineHeight: 16,
   },
@@ -928,7 +930,7 @@ const styles = StyleSheet.create({
   avatarHint: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
     marginBottom: 20,
@@ -942,12 +944,12 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 16,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   inputMuted: {
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   textArea: {
@@ -958,7 +960,7 @@ const styles = StyleSheet.create({
 
   hint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 10,
     marginLeft: 4,
   },
@@ -987,7 +989,7 @@ const styles = StyleSheet.create({
   },
 
   smallButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -1008,13 +1010,13 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 4,
   },
 
   switchHint: {
     fontSize: 12,
-    color: "#7E988B",
+    color: C.textMuted,
     lineHeight: 17,
   },
 
@@ -1030,17 +1032,17 @@ const styles = StyleSheet.create({
   },
 
   selectPlaceholder: {
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   selectChevron: {
     fontSize: 14,
-    color: "#719686",
+    color: C.caption,
     paddingRight: 14,
   },
 
   optionTextActive: {
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
@@ -1053,7 +1055,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.2)",
+    borderBottomColor: C.line20,
   },
 
   optionItemLast: {
@@ -1062,11 +1064,11 @@ const styles = StyleSheet.create({
 
   optionText: {
     fontSize: 15,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -1084,7 +1086,7 @@ const styles = StyleSheet.create({
 
   primaryShadow: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -1104,13 +1106,13 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },

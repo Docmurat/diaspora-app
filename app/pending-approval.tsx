@@ -23,17 +23,18 @@ import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { getSessionUser } from "../lib/authFast";
 import { useStackRoot } from "../lib/useStackRoot";
 import GrowingInput from "../components/GrowingInput";
+import { C } from "../lib/theme";
 const glassCardProps = {
   radius: 18,
-  tintColor: "rgba(255,255,255,0.55)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.glass55,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.85)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.glass85,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -309,7 +310,7 @@ export default function PendingApprovalScreen() {
   if (!fontsLoaded || loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#69B78D" />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -374,8 +375,8 @@ export default function PendingApprovalScreen() {
             >
               <Glass
                 radius={18}
-                tintColor="rgba(255,255,255,0.5)"
-                borderColor="rgba(93,140,120,0.45)"
+                tintColor={C.glass50}
+                borderColor={C.line45}
                 borderWidth={0.75}
               >
                 <View style={styles.buttonInner}>
@@ -396,7 +397,7 @@ export default function PendingApprovalScreen() {
                     ? t("pending.msgPh.rejected")
                     : t("pending.msgPh.revision")
                 }
-                placeholderTextColor="#8FA79A"
+                placeholderTextColor={C.placeholder}
                 multiline
                 textAlignVertical="top"
               />
@@ -414,8 +415,8 @@ export default function PendingApprovalScreen() {
             >
               <Glass
                 radius={18}
-                tintColor="rgba(105,183,141,0.92)"
-                borderColor="rgba(255,255,255,0.85)"
+                tintColor={C.accentFill}
+                borderColor={C.glassEdge}
               >
                 <View style={styles.buttonInner}>
                   <Text style={styles.primaryButtonText}>
@@ -437,8 +438,8 @@ export default function PendingApprovalScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>{t("pending.contactAdmin")}</Text>
@@ -466,7 +467,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.screenLive,
   },
 
   container: {
@@ -479,7 +480,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -487,7 +488,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -501,14 +502,14 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#4E7364",
+    color: C.textSoft,
     textAlign: "center",
     marginBottom: 8,
   },
 
   autoHint: {
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -527,14 +528,14 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 11.5,
     letterSpacing: 2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 6,
   },
 
   messageText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   secondaryWrap: {
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: "Philosopher_400Regular",
     fontSize: 14,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 8,
     marginLeft: 4,
   },
@@ -560,14 +561,14 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 14,
     fontSize: 15,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
   },
 
   primaryShadow: {
     marginTop: 8,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -582,19 +583,19 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 16,
     fontWeight: "600",
   },
 
   secondaryButtonText: {
-    color: "#3F6B5B",
+    color: C.title,
     fontSize: 16,
     fontWeight: "600",
   },
 
   link: {
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     fontSize: 14,
     marginTop: 22,
@@ -602,7 +603,7 @@ const styles = StyleSheet.create({
   },
 
   submitError: {
-    color: "#C05B4D",
+    color: C.dangerText,
     fontSize: 14,
     textAlign: "center",
     marginBottom: 10,

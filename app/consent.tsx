@@ -21,6 +21,7 @@ import {
 
 import { Tekmet } from "../components/mingi";
 import { useLanguage } from "../services/i18nService";
+import { C, barStyle } from "../lib/theme";
 
 export default function ConsentScreen() {
   // Язык: en — английский текст (справочный перевод, вычитан владельцем
@@ -38,7 +39,7 @@ export default function ConsentScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -193,7 +194,7 @@ export default function ConsentScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -209,13 +210,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -236,16 +237,16 @@ const styles = StyleSheet.create({
 
   updated: {
     fontSize: 12.5,
-    color: "#8FA79A",
+    color: C.textHint,
     textAlign: "center",
     marginBottom: 18,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 12,
   },
@@ -253,20 +254,20 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 16.5,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 6,
   },
 
   text: {
     fontSize: 14,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   note: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#8FA79A",
+    color: C.textHint,
     fontStyle: "italic",
   },
 
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
 
   backButtonText: {
     fontSize: 14.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 });

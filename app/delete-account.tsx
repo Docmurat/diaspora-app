@@ -15,6 +15,7 @@ import {
 } from "react-native";
 
 import { Tekmet } from "../components/mingi";
+import { C, barStyle } from "../lib/theme";
 
 // Веха 73 (Google Play): публичная страница https://mingi-tau.ru/delete-account.
 // Google требует ссылку, по которой человек может запросить удаление
@@ -52,7 +53,7 @@ export default function DeleteAccountScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -172,7 +173,7 @@ export default function DeleteAccountScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -189,20 +190,20 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 30,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
   titleEn: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 26,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -223,10 +224,10 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 10,
   },
@@ -234,24 +235,24 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 17,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 8,
   },
 
   text: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   link: {
-    color: "#3F6B5B",
+    color: C.title,
     textDecorationLine: "underline",
   },
 
   divider: {
     height: 1,
-    backgroundColor: "rgba(93,140,120,0.22)",
+    backgroundColor: C.line22,
     marginVertical: 22,
   },
 
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
 
   backButtonText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 });

@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { startSignOutWatcher, useOnline } from "../lib/offline";
 import { useLanguage } from "../services/i18nService";
+import { C } from "../lib/theme";
 
 export default function OfflineBanner() {
   const isOnline = useOnline();
@@ -33,7 +34,7 @@ export default function OfflineBanner() {
       style={[styles.wrap, { top: insets.top + 6 }]}
     >
       <View style={styles.pill}>
-        <Ionicons name="cloud-offline-outline" size={14} color="#FFFFFF" />
+        <Ionicons name="cloud-offline-outline" size={14} color={C.onToast} />
         <Text style={styles.text}>{text}</Text>
       </View>
     </View>
@@ -57,11 +58,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
-    backgroundColor: "rgba(63,107,91,0.92)",
+    backgroundColor: C.toast92,
   },
 
   text: {
-    color: "#FFFFFF",
+    color: C.onToast,
     fontSize: 12.5,
     fontWeight: "600",
   },

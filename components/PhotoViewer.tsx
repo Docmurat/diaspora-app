@@ -48,6 +48,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../services/i18nService";
 import CachedImage from "./CachedImage";
+import { C } from "../lib/theme";
 
 export type ViewerPhoto = {
   // Адрес фото или картинка из приложения (require) — для аватарки
@@ -455,7 +456,7 @@ export default function PhotoViewer({
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessibilityLabel={t("viewer.save")}
               >
-                <Ionicons name="download-outline" size={23} color="#FFFFFF" />
+                <Ionicons name="download-outline" size={23} color={C.onPhoto} />
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -464,7 +465,7 @@ export default function PhotoViewer({
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               accessibilityLabel={t("common.close")}
             >
-              <Ionicons name="close" size={26} color="#FFFFFF" />
+              <Ionicons name="close" size={26} color={C.onPhoto} />
             </TouchableOpacity>
           </View>
         </View>
@@ -475,7 +476,7 @@ export default function PhotoViewer({
             style={[styles.arrow, styles.arrowLeft]}
             onPress={() => goTo(index - 1)}
           >
-            <Ionicons name="chevron-back" size={30} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={30} color={C.onPhoto} />
           </TouchableOpacity>
         )}
         {many && Platform.OS === "web" && index < photos!.length - 1 && (
@@ -483,7 +484,7 @@ export default function PhotoViewer({
             style={[styles.arrow, styles.arrowRight]}
             onPress={() => goTo(index + 1)}
           >
-            <Ionicons name="chevron-forward" size={30} color="#FFFFFF" />
+            <Ionicons name="chevron-forward" size={30} color={C.onPhoto} />
           </TouchableOpacity>
         )}
 
@@ -503,7 +504,7 @@ export default function PhotoViewer({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.94)",
+    backgroundColor: C.photoBack,
     justifyContent: "center",
   },
 
@@ -534,7 +535,7 @@ const styles = StyleSheet.create({
   counter: {
     fontSize: 14,
     fontWeight: "600",
-    color: "rgba(255,255,255,0.85)",
+    color: C.onPhotoSoft,
   },
 
   topButtons: {
@@ -546,7 +547,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: C.photoButton,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: C.photoButton,
     alignItems: "center",
     justifyContent: "center",
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -576,14 +577,14 @@ const styles = StyleSheet.create({
   toast: {
     position: "absolute",
     alignSelf: "center",
-    backgroundColor: "rgba(255,255,255,0.92)",
+    backgroundColor: C.photoToast,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 14,
   },
 
   toastText: {
-    color: "#2F4A3C",
+    color: C.text,
     fontSize: 14,
     fontWeight: "600",
   },

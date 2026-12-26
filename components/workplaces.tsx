@@ -23,6 +23,7 @@ import {
 } from "../lib/geo";
 import { t, useLanguage } from "../services/i18nService";
 import SuggestField from "./SuggestField";
+import { C } from "../lib/theme";
 
 export type Workplace = { org: string; city: string };
 // В форме: other — город не из анкеты («Другой город»).
@@ -144,7 +145,7 @@ export function WorkplaceFields({
 
           <TextInput
             placeholder={t("work.ph.org")}
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             style={styles.input}
             value={row.org}
             maxLength={120}
@@ -228,13 +229,13 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 52,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     fontSize: 15.5,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
@@ -251,17 +252,17 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
   },
 
   remove: {
     fontSize: 13,
-    color: "#7E988B",
+    color: C.textMuted,
     textDecorationLine: "underline",
   },
 
   cityBlock: { marginTop: -2, marginBottom: 12, paddingHorizontal: 4 },
-  cityLabel: { fontSize: 13, color: "#7E988B", marginBottom: 8 },
+  cityLabel: { fontSize: 13, color: C.textMuted, marginBottom: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 
   chip: {
@@ -269,18 +270,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
   },
 
-  chipChosen: { backgroundColor: "#69B78D", borderColor: "#69B78D" },
-  chipText: { fontSize: 14, color: "#4E7364" },
-  chipTextChosen: { color: "#FFFFFF", fontWeight: "600" },
+  chipChosen: { backgroundColor: C.accentSolid, borderColor: C.accentSolid },
+  chipText: { fontSize: 14, color: C.textSoft },
+  chipTextChosen: { color: C.onColor, fontWeight: "600" },
 
   hint: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 8,
   },
 
@@ -293,5 +294,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
 
-  addText: { fontSize: 13.5, fontWeight: "600", color: "#3F6B5B" },
+  addText: { fontSize: 13.5, fontWeight: "600", color: C.title },
 });

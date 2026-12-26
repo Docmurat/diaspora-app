@@ -57,6 +57,8 @@ import { FilesList, FilesPicker } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
 import type { PickedFile } from "../services/moderationFiles";
 import GrowingInput from "../components/GrowingInput";
+import { C } from "../lib/theme";
+import { defaultAvatar } from "../lib/defaultAvatar";
 
 type QueueTab = "new" | "in_progress" | "needs_revision" | "done";
 type OwnershipFilter = "all" | "mine";
@@ -99,45 +101,45 @@ type UnifiedItem = {
 const KIND_CHIP: Record<string, { box: object; text: object }> = {
   registration: {
     box: {
-      backgroundColor: "rgba(105,183,141,0.12)",
-      borderColor: "rgba(105,183,141,0.55)",
+      backgroundColor: C.accentTint12,
+      borderColor: C.accentLine55,
     },
-    text: { color: "#3F6B5B" },
+    text: { color: C.title },
   },
   invite_request: {
     box: {
-      backgroundColor: "rgba(93,140,120,0.10)",
-      borderColor: "rgba(93,140,120,0.45)",
+      backgroundColor: C.neutralTint10,
+      borderColor: C.line45,
     },
-    text: { color: "#4E7364" },
+    text: { color: C.textSoft },
   },
   name_change: {
     box: {
-      backgroundColor: "rgba(224,163,62,0.12)",
-      borderColor: "rgba(224,163,62,0.55)",
+      backgroundColor: C.warnTint12,
+      borderColor: C.warnLine55,
     },
-    text: { color: "#9A6C16" },
+    text: { color: C.warnTextDeep },
   },
   complaint: {
     box: {
-      backgroundColor: "rgba(192,91,77,0.10)",
-      borderColor: "rgba(192,91,77,0.55)",
+      backgroundColor: C.dangerTint10,
+      borderColor: C.dangerLine55,
     },
-    text: { color: "#C05B4D" },
+    text: { color: C.dangerText },
   },
   appeal: {
     box: {
-      backgroundColor: "rgba(113,150,134,0.12)",
-      borderColor: "rgba(113,150,134,0.55)",
+      backgroundColor: C.grayTint12,
+      borderColor: C.grayLine55,
     },
-    text: { color: "#4E7364" },
+    text: { color: C.textSoft },
   },
   blocked: {
     box: {
-      backgroundColor: "rgba(47,74,60,0.10)",
-      borderColor: "rgba(47,74,60,0.45)",
+      backgroundColor: C.darkTint10,
+      borderColor: C.darkLine45,
     },
-    text: { color: "#2F4A3C" },
+    text: { color: C.text },
   },
 };
 
@@ -1750,7 +1752,7 @@ export default function ModerationScreen() {
           source={
             person.avatar_path
               ? { uri: person.avatar_path }
-              : require("../assets/default-avatar.png")
+              : defaultAvatar
           }
           style={styles.personAvatar}
         />
@@ -1807,7 +1809,7 @@ export default function ModerationScreen() {
               <Ionicons
                 name={isExpanded ? "chevron-up" : "chevron-down"}
                 size={18}
-                color="#A8BDB1"
+                color={C.iconIdle}
               />
             </View>
 
@@ -2208,7 +2210,7 @@ export default function ModerationScreen() {
                           <Ionicons
                             name="document-text-outline"
                             size={18}
-                            color="#3F6B5B"
+                            color={C.title}
                           />
                         </View>
                         <View style={styles.personInfo}>
@@ -2379,7 +2381,7 @@ export default function ModerationScreen() {
                                 }))
                               }
                               placeholder="Написать ответ участнику..."
-                              placeholderTextColor="#8FA79A"
+                              placeholderTextColor={C.placeholder}
                               multiline
                               textAlignVertical="top"
                             />
@@ -2475,7 +2477,7 @@ export default function ModerationScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#69B78D" />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -2781,14 +2783,14 @@ export default function ModerationScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -2797,12 +2799,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   noticeSwitch: {
@@ -2810,29 +2812,29 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 0.75,
-    borderColor: "rgba(105,183,141,0.55)",
-    backgroundColor: "rgba(105,183,141,0.12)",
+    borderColor: C.accentLine55,
+    backgroundColor: C.accentTint12,
   },
 
   noticeSwitchOff: {
-    borderColor: "rgba(192,91,77,0.45)",
-    backgroundColor: "rgba(192,91,77,0.08)",
+    borderColor: C.dangerLine45,
+    backgroundColor: C.dangerTint08,
   },
 
   noticeSwitchText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   noticeSwitchTextOff: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 30,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -2857,9 +2859,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 999,
     paddingHorizontal: 15,
     marginRight: 8,
@@ -2867,21 +2869,21 @@ const styles = StyleSheet.create({
   },
 
   tabButtonActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(255,255,255,0.85)",
+    backgroundColor: C.accentFill,
+    borderColor: C.glassEdge,
   },
 
   tabButtonText: {
     fontSize: 13,
     lineHeight: 17,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
     includeFontPadding: false,
     textAlignVertical: "center",
   },
 
   tabButtonTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   tabCount: {
@@ -2892,21 +2894,21 @@ const styles = StyleSheet.create({
     marginLeft: 7,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(105,183,141,0.16)",
+    backgroundColor: C.accentTint16,
   },
 
   tabCountActive: {
-    backgroundColor: "rgba(255,255,255,0.28)",
+    backgroundColor: C.onAccentTint28,
   },
 
   tabCountText: {
     fontSize: 11.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   tabCountTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   kindsRow: {
@@ -2931,9 +2933,9 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     borderRadius: 999,
     paddingHorizontal: 14,
     marginRight: 8,
@@ -2941,32 +2943,32 @@ const styles = StyleSheet.create({
   },
 
   subTabButtonActive: {
-    backgroundColor: "rgba(105,183,141,0.12)",
-    borderColor: "rgba(105,183,141,0.55)",
+    backgroundColor: C.accentTint12,
+    borderColor: C.accentLine55,
   },
 
   subTabButtonText: {
     fontSize: 12.5,
     lineHeight: 16,
     fontWeight: "600",
-    color: "#7E988B",
+    color: C.textMuted,
     includeFontPadding: false,
     textAlignVertical: "center",
   },
 
   subTabButtonTextActive: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   container: {
     paddingHorizontal: 20,
     paddingBottom: 40,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     flexGrow: 1,
   },
 
   emptyText: {
-    color: "#7E988B",
+    color: C.textMuted,
     fontSize: 14.5,
     marginTop: 14,
     lineHeight: 22,
@@ -2974,19 +2976,19 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
   },
 
   // Прицельная карточка: к ней привело уведомление или «Взять в работу».
   cardFocused: {
-    borderColor: "#69B78D",
+    borderColor: C.accentSolid,
     borderWidth: 1.5,
-    backgroundColor: "#F2FAF5",
+    backgroundColor: C.cardFocused,
   },
 
   cardHeader: {
@@ -3004,7 +3006,7 @@ const styles = StyleSheet.create({
   donePreview: {
     fontSize: 13.5,
     lineHeight: 19,
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   doneChips: {
@@ -3023,14 +3025,14 @@ const styles = StyleSheet.create({
 
   doneDate: {
     fontSize: 12.5,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 8,
   },
 
   cardCollapsedHint: {
     marginTop: 4,
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   // Полоса состояния: цвет сразу говорит, насколько заявка горит
@@ -3043,40 +3045,40 @@ const styles = StyleSheet.create({
   },
 
   statusLineNormal: {
-    backgroundColor: "rgba(105,183,141,0.10)",
-    borderLeftColor: "#69B78D",
+    backgroundColor: C.accentTint10,
+    borderLeftColor: C.accentSolid,
   },
 
   statusLineWarning: {
-    backgroundColor: "rgba(224,163,62,0.12)",
-    borderLeftColor: "#E0A33E",
+    backgroundColor: C.warnTint12,
+    borderLeftColor: C.warnFill,
   },
 
   statusLineCritical: {
-    backgroundColor: "rgba(192,91,77,0.10)",
-    borderLeftColor: "#C05B4D",
+    backgroundColor: C.dangerTint10,
+    borderLeftColor: C.dangerFill,
   },
 
   statusLineText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   statusChip: {
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "rgba(105,183,141,0.12)",
+    backgroundColor: C.accentTint12,
     borderWidth: 1,
-    borderColor: "rgba(105,183,141,0.55)",
+    borderColor: C.accentLine55,
   },
 
   statusChipText: {
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 0.8,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   archiveChip: {
@@ -3095,36 +3097,36 @@ const styles = StyleSheet.create({
   },
 
   archiveChipApproved: {
-    backgroundColor: "rgba(105,183,141,0.12)",
-    borderColor: "rgba(105,183,141,0.55)",
+    backgroundColor: C.accentTint12,
+    borderColor: C.accentLine55,
   },
 
   archiveChipApprovedText: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   archiveChipRejected: {
-    backgroundColor: "rgba(192,91,77,0.08)",
-    borderColor: "rgba(192,91,77,0.45)",
+    backgroundColor: C.dangerTint08,
+    borderColor: C.dangerLine45,
   },
 
   archiveChipRejectedText: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   archiveChipNeutral: {
-    backgroundColor: "rgba(93,140,120,0.08)",
-    borderColor: "rgba(93,140,120,0.35)",
+    backgroundColor: C.neutralTint08,
+    borderColor: C.line35,
   },
 
   archiveChipNeutralText: {
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   name: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 4,
   },
 
@@ -3137,14 +3139,14 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     marginLeft: 8,
     marginTop: 6,
   },
 
   mutedText: {
     fontSize: 12.5,
-    color: "#8FA79A",
+    color: C.textHint,
     marginTop: 2,
   },
 
@@ -3160,25 +3162,25 @@ const styles = StyleSheet.create({
   },
 
   qualBlockWarn: {
-    backgroundColor: "rgba(224,163,62,0.08)",
-    borderColor: "rgba(224,163,62,0.4)",
+    backgroundColor: C.warnTint08,
+    borderColor: C.warnLine40,
   },
 
   qualBlockOk: {
-    backgroundColor: "rgba(105,183,141,0.10)",
-    borderColor: "rgba(105,183,141,0.4)",
+    backgroundColor: C.accentTint10,
+    borderColor: C.accentLine40,
   },
 
   qualTitle: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   qualHint: {
     fontSize: 11.5,
     lineHeight: 16,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 2,
   },
 
@@ -3186,23 +3188,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
   },
 
   qualButtonRevoke: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
   },
 
   qualButtonText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   qualButtonTextRevoke: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   infoBlock: {
@@ -3212,14 +3214,14 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   // Строка поста Стены в карточке жалобы (Веха 57)
   postRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(105,183,141,0.10)",
+    backgroundColor: C.accentTint10,
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -3230,7 +3232,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
@@ -3239,17 +3241,17 @@ const styles = StyleSheet.create({
   personRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(93,140,120,0.06)",
+    backgroundColor: C.neutralTint06,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 10,
     marginBottom: 8,
   },
 
   personRowAccent: {
-    backgroundColor: "rgba(192,91,77,0.06)",
-    borderColor: "rgba(192,91,77,0.35)",
+    backgroundColor: C.dangerTint06,
+    borderColor: C.dangerLine35,
   },
 
   personAvatar: {
@@ -3257,7 +3259,7 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     marginRight: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   personInfo: {
@@ -3269,23 +3271,23 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 2,
   },
 
   personLabelAccent: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   personName: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   personArrow: {
     fontSize: 22,
-    color: "#A8BDB1",
+    color: C.iconIdle,
     marginLeft: 8,
   },
 
@@ -3293,7 +3295,7 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginTop: 10,
     marginBottom: 4,
   },
@@ -3302,16 +3304,16 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 12,
     borderRadius: 14,
-    backgroundColor: "rgba(105,183,141,0.07)",
+    backgroundColor: C.accentTint07,
     borderWidth: 0.75,
-    borderColor: "rgba(105,183,141,0.28)",
+    borderColor: C.accentLine28,
   },
 
   messageLabel: {
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 8,
   },
 
@@ -3321,14 +3323,14 @@ const styles = StyleSheet.create({
 
   messageMeta: {
     fontSize: 11.5,
-    color: "#8FA79A",
+    color: C.textHint,
     marginBottom: 2,
   },
 
   messageText: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   assignmentBlock: {
@@ -3337,7 +3339,7 @@ const styles = StyleSheet.create({
 
   takeAction: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 9,
     paddingHorizontal: 16,
     borderRadius: 999,
@@ -3345,7 +3347,7 @@ const styles = StyleSheet.create({
 
   primaryActionFull: {
     marginTop: 14,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
@@ -3353,9 +3355,9 @@ const styles = StyleSheet.create({
 
   secondaryActionFull: {
     marginTop: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
@@ -3364,11 +3366,11 @@ const styles = StyleSheet.create({
   secondaryActionFullText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   primaryAction: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 11,
     paddingHorizontal: 18,
     borderRadius: 999,
@@ -3377,7 +3379,7 @@ const styles = StyleSheet.create({
   },
 
   warningAction: {
-    backgroundColor: "#E0A33E",
+    backgroundColor: C.warnFill,
     paddingVertical: 11,
     paddingHorizontal: 18,
     borderRadius: 999,
@@ -3386,7 +3388,7 @@ const styles = StyleSheet.create({
   },
 
   dangerAction: {
-    backgroundColor: "#C05B4D",
+    backgroundColor: C.dangerFill,
     paddingVertical: 11,
     paddingHorizontal: 18,
     borderRadius: 999,
@@ -3407,7 +3409,7 @@ const styles = StyleSheet.create({
   },
 
   actionButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -3416,18 +3418,18 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 13,
     lineHeight: 19,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   replyInput: {
     minHeight: 84,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     padding: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.fieldSolid,
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
   },
 
@@ -3437,7 +3439,7 @@ const styles = StyleSheet.create({
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(31,58,47,0.55)",
+    backgroundColor: C.overlay55,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
@@ -3445,7 +3447,7 @@ const styles = StyleSheet.create({
 
   modalCard: {
     width: "100%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.menu,
     borderRadius: 22,
     padding: 20,
   },
@@ -3453,19 +3455,19 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: "700",
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 14,
   },
 
   modalInput: {
     minHeight: 110,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     borderRadius: 16,
     padding: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.fieldSolid,
     fontSize: 15,
-    color: "#2F4A3C",
+    color: C.text,
     textAlignVertical: "top",
   },
 
@@ -3476,9 +3478,9 @@ const styles = StyleSheet.create({
 
   modalCancelButton: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
@@ -3488,12 +3490,12 @@ const styles = StyleSheet.create({
   modalCancelButtonText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   modalConfirmButton: {
     flex: 1,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
@@ -3502,6 +3504,6 @@ const styles = StyleSheet.create({
   modalConfirmButtonText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 });

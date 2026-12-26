@@ -22,10 +22,11 @@ import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import PrimaryButton from "../components/PrimaryButton";
 import GrowingInput from "../components/GrowingInput";
+import { C, barStyle } from "../lib/theme";
 const glassInputProps = {
   radius: 16,
-  tintColor: "rgba(255,255,255,0.95)",
-  borderColor: "rgba(93,140,120,0.45)",
+  tintColor: C.field,
+  borderColor: C.line45,
   borderWidth: 0.75,
 } as const;
 
@@ -76,7 +77,7 @@ export default function ReportUserScreen() {
   if (success) {
     return (
       <View style={styles.screen}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
 
         <View style={styles.center}>
           <Text style={styles.title}>{t("report.success.title")}</Text>
@@ -93,8 +94,8 @@ export default function ReportUserScreen() {
           >
             <Glass
               radius={18}
-              tintColor="rgba(105,183,141,0.92)"
-              borderColor="rgba(255,255,255,0.85)"
+              tintColor={C.accentFill}
+              borderColor={C.glassEdge}
             >
               <View style={styles.buttonInner}>
                 <Text style={styles.primaryButtonText}>{t("report.return")}</Text>
@@ -108,7 +109,7 @@ export default function ReportUserScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       {/* Веха 69 «Клавиатура-2»: прокрутка сама следит за клавиатурой —
           активное поле видно целиком с рамкой; клавиатура не прячется
@@ -153,7 +154,7 @@ export default function ReportUserScreen() {
                 setError("");
               }}
               placeholder={t("report.ph")}
-              placeholderTextColor="#8FA79A"
+              placeholderTextColor={C.placeholder}
               multiline
               textAlignVertical="top"
             />
@@ -183,7 +184,7 @@ export default function ReportUserScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   keyboardWrap: {
@@ -211,13 +212,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -237,10 +238,10 @@ const styles = StyleSheet.create({
   },
 
   targetCard: {
-    backgroundColor: "rgba(192,91,77,0.06)",
+    backgroundColor: C.dangerTint06,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(192,91,77,0.35)",
+    borderColor: C.dangerLine35,
     padding: 16,
     marginBottom: 16,
   },
@@ -249,20 +250,20 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 1.4,
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 6,
   },
 
   targetName: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 19,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   description: {
     fontSize: 14,
     lineHeight: 21,
-    color: "#7E988B",
+    color: C.textMuted,
     marginBottom: 16,
   },
 
@@ -277,12 +278,12 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     fontSize: 15.5,
     lineHeight: 22,
-    color: "#2F4A3C",
+    color: C.text,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   error: {
-    color: "#C05B4D",
+    color: C.dangerText,
     marginBottom: 12,
     fontSize: 14,
     textAlign: "center",
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
 
   primaryShadow: {
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15.5,
     fontWeight: "600",
   },
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   cancelLink: {
     marginTop: 16,
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
     textAlign: "center",
   },
@@ -327,14 +328,14 @@ const styles = StyleSheet.create({
     marginTop: 24,
     fontSize: 12.5,
     lineHeight: 18,
-    color: "#8FA79A",
+    color: C.textHint,
     textAlign: "center",
   },
 
   successText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     marginBottom: 24,
     maxWidth: 340,

@@ -16,6 +16,7 @@ import { MingiBackground, Tekmet } from "../components/mingi";
 
 import { t } from "../services/i18nService";
 import { useStackRoot } from "../lib/useStackRoot";
+import { C } from "../lib/theme";
 const SPLASH_DURATION_MS = 3000;
 
 export default function SplashScreen() {
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
     marginTop: 18,
   },

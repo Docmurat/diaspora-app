@@ -43,6 +43,7 @@ import { prettyUrl } from "../services/resourcesService";
 import { Tekmet } from "./mingi";
 import { usePullRefresh } from "../lib/usePullRefresh";
 import CachedImage from "./CachedImage";
+import { C } from "../lib/theme";
 
 const COLLAPSED_LINES = 3;
 function isLongText(text?: string | null): boolean {
@@ -122,7 +123,7 @@ export default function EventsSection({ lang, canManage }: Props) {
         {/* Шапка: дата → город → место (решение владельца). */}
         <View style={styles.headTop}>
           <View style={styles.dateChip}>
-            <Feather name="calendar" size={13} color="#3F6B5B" />
+            <Feather name="calendar" size={13} color={C.title} />
             <Text style={styles.dateText}>
               {formatEventDate(item, lang)}
             </Text>
@@ -140,13 +141,13 @@ export default function EventsSection({ lang, canManage }: Props) {
               }
               style={styles.editButton}
             >
-              <Feather name="edit-2" size={16} color="#96AC9E" />
+              <Feather name="edit-2" size={16} color={C.textFaint} />
             </TouchableOpacity>
           )}
         </View>
 
         <View style={styles.placeRow}>
-          <Feather name="map-pin" size={14} color="#69B78D" />
+          <Feather name="map-pin" size={14} color={C.accent} />
           <View style={styles.placeBody}>
             <Text style={styles.cityText}>{formatEventCity(item)}</Text>
             {!!item.place && (
@@ -187,7 +188,7 @@ export default function EventsSection({ lang, canManage }: Props) {
                 <Feather
                   name={open ? "chevron-up" : "chevron-down"}
                   size={15}
-                  color="#69B78D"
+                  color={C.accent}
                 />
               </TouchableOpacity>
             )}
@@ -199,7 +200,7 @@ export default function EventsSection({ lang, canManage }: Props) {
             <Text style={styles.cardUrl} numberOfLines={1}>
               {prettyUrl(item.url)}
             </Text>
-            <Feather name="arrow-up-right" size={20} color="#69B78D" />
+            <Feather name="arrow-up-right" size={20} color={C.accent} />
           </View>
         )}
       </TouchableOpacity>
@@ -223,7 +224,7 @@ export default function EventsSection({ lang, canManage }: Props) {
       )}
 
       {loading && events.length === 0 && (
-        <ActivityIndicator color="#69B78D" style={{ marginTop: 40 }} size="small" />
+        <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} size="small" />
       )}
 
       {!loading && upcoming.length === 0 && (
@@ -252,7 +253,7 @@ export default function EventsSection({ lang, canManage }: Props) {
             onPress={() => router.push("/suggest-event" as any)}
             style={styles.suggestButton}
           >
-            <Feather name="send" size={15} color="#3F6B5B" />
+            <Feather name="send" size={15} color={C.title} />
             <Text style={styles.suggestButtonText}>
               {L("Предложить мероприятие", "Suggest an event")}
             </Text>
@@ -268,7 +269,7 @@ export default function EventsSection({ lang, canManage }: Props) {
             onPress={() => setShowArchive((v) => !v)}
             style={styles.archiveButton}
           >
-            <Feather name="archive" size={15} color="#7E988B" />
+            <Feather name="archive" size={15} color={C.textMuted} />
             <Text style={styles.archiveButtonText}>
               {showArchive
                 ? L("Скрыть прошедшие", "Hide past events")
@@ -280,7 +281,7 @@ export default function EventsSection({ lang, canManage }: Props) {
             <Feather
               name={showArchive ? "chevron-up" : "chevron-down"}
               size={15}
-              color="#7E988B"
+              color={C.textMuted}
             />
           </TouchableOpacity>
         </View>
@@ -307,7 +308,7 @@ const styles = StyleSheet.create({
 
   offlineNote: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     textAlign: "center",
     marginBottom: 10,
   },
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },
@@ -334,8 +335,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line28,
+    backgroundColor: C.card,
     padding: 14,
     marginBottom: 12,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
   // Прошедшее — тусклое.
   cardPast: {
     opacity: 0.5,
-    backgroundColor: "#F7F9F8",
+    backgroundColor: C.cardPast,
   },
 
   headTop: {
@@ -360,14 +361,14 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 999,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.chipSoft,
     flexShrink: 1,
   },
 
   dateText: {
     fontSize: 13.5,
     fontWeight: "700",
-    color: "#3F6B5B",
+    color: C.title,
     flexShrink: 1,
   },
 
@@ -393,14 +394,14 @@ const styles = StyleSheet.create({
   cityText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
     marginTop: -1,
   },
 
   placeText: {
     fontSize: 13.5,
     lineHeight: 19,
-    color: "#7E988B",
+    color: C.textMuted,
     marginTop: 1,
   },
 
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 16,
     marginRight: 12,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: C.imageStub,
   },
 
   cardBody: {
@@ -425,13 +426,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16.5,
     fontWeight: "600",
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   cardText: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#4E7364",
+    color: C.textSoft,
     marginTop: 6,
   },
 
@@ -446,7 +447,7 @@ const styles = StyleSheet.create({
   moreText: {
     fontSize: 13.5,
     fontWeight: "600",
-    color: "#69B78D",
+    color: C.accent,
   },
 
   cardBottom: {
@@ -459,7 +460,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: 12.5,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginRight: 10,
   },
 
@@ -477,15 +478,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line45,
+    backgroundColor: C.buttonPlain,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   suggestButtonText: {
     fontSize: 14.5,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   archiveWrap: {
@@ -506,7 +507,7 @@ const styles = StyleSheet.create({
   archiveButtonText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   footerTekmet: {

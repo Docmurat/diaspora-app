@@ -30,6 +30,7 @@ import { FilesList } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
 import type { ModerationFile } from "../services/moderationFiles";
 import { parseWorkplaces } from "../components/workplaces";
+import { C, barStyle } from "../lib/theme";
 
 type CaseKind =
   | "registration"
@@ -437,8 +438,8 @@ export default function ModerationCaseDetailsScreen() {
   if (loading) {
     return (
       <View style={styles.loader}>
-        <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#69B78D" />
+        <StatusBar style={barStyle} />
+        <ActivityIndicator size="large" color={C.accent} />
       </View>
     );
   }
@@ -446,7 +447,7 @@ export default function ModerationCaseDetailsScreen() {
   if (screenError || !record) {
     return (
       <View style={styles.errorContainer}>
-        <StatusBar style="dark" />
+        <StatusBar style={barStyle} />
         <Text style={styles.errorTitle}>Дело не открылось</Text>
         <Text style={styles.errorText}>
           {screenError || "Запись не найдена"}
@@ -467,7 +468,7 @@ export default function ModerationCaseDetailsScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" && (
@@ -730,51 +731,51 @@ export default function ModerationCaseDetailsScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   loader: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   errorContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     paddingHorizontal: 28,
   },
 
   errorTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     marginBottom: 10,
     textAlign: "center",
   },
 
   errorText: {
     fontSize: 14.5,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 20,
   },
 
   errorButton: {
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingHorizontal: 26,
     paddingVertical: 13,
     borderRadius: 18,
-    shadowColor: "#69B78D",
+    shadowColor: C.shadowAccent,
     shadowOpacity: 0.45,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -782,7 +783,7 @@ const styles = StyleSheet.create({
   },
 
   errorButtonText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15,
     fontWeight: "600",
   },
@@ -790,9 +791,9 @@ const styles = StyleSheet.create({
   header: {
     paddingBottom: 12,
     paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.28)",
+    borderBottomColor: C.line28,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -808,7 +809,7 @@ const styles = StyleSheet.create({
 
   backButtonText: {
     fontSize: 22,
-    color: "#3F6B5B",
+    color: C.title,
     fontWeight: "600",
   },
 
@@ -820,12 +821,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 20,
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   headerSubtitle: {
     fontSize: 12,
-    color: "#8FA79A",
+    color: C.textHint,
     marginTop: 2,
   },
 
@@ -836,33 +837,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     marginLeft: 8,
-    backgroundColor: "rgba(93,140,120,0.08)",
-    borderColor: "rgba(93,140,120,0.35)",
+    backgroundColor: C.neutralTint08,
+    borderColor: C.line35,
   },
 
   statusChipGood: {
-    backgroundColor: "rgba(105,183,141,0.12)",
-    borderColor: "rgba(105,183,141,0.55)",
+    backgroundColor: C.accentTint12,
+    borderColor: C.accentLine55,
   },
 
   statusChipBad: {
-    backgroundColor: "rgba(192,91,77,0.08)",
-    borderColor: "rgba(192,91,77,0.45)",
+    backgroundColor: C.dangerTint08,
+    borderColor: C.dangerLine45,
   },
 
   statusChipText: {
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 0.8,
-    color: "#7E988B",
+    color: C.textMuted,
   },
 
   statusChipTextGood: {
-    color: "#3F6B5B",
+    color: C.title,
   },
 
   statusChipTextBad: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   container: {
@@ -871,10 +872,10 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     padding: 16,
     marginBottom: 12,
   },
@@ -883,7 +884,7 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 10,
   },
 
@@ -895,7 +896,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 2,
     textTransform: "uppercase",
   },
@@ -903,20 +904,20 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   text: {
     fontSize: 14.5,
     lineHeight: 21,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   reasonLabel: {
     fontSize: 11.5,
     fontWeight: "600",
     letterSpacing: 1.2,
-    color: "#719686",
+    color: C.caption,
     marginTop: 10,
     marginBottom: 4,
   },
@@ -925,40 +926,40 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingTop: 8,
     borderTopWidth: 0.75,
-    borderTopColor: "rgba(93,140,120,0.18)",
+    borderTopColor: C.line18,
   },
 
   messageMeta: {
     fontSize: 11.5,
-    color: "#8FA79A",
+    color: C.textHint,
     marginBottom: 2,
   },
 
   messageText: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   primaryAction: {
     marginTop: 14,
-    backgroundColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
   },
 
   primaryActionText: {
-    color: "#FFFFFF",
+    color: C.onColor,
     fontSize: 15,
     fontWeight: "600",
   },
 
   secondaryAction: {
     marginTop: 4,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.buttonPlain,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     paddingVertical: 13,
     borderRadius: 18,
     alignItems: "center",
@@ -967,6 +968,6 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#3F6B5B",
+    color: C.title,
   },
 });

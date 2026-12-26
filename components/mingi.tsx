@@ -22,6 +22,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { ui } from "../lib/uiScale";
+import { C, barStyle, blurTint, isDark } from "../lib/theme";
 
 // В вебе браузер рисует чёрную рамку фокуса поверх полей, переключателей
 // и кнопок, а панель вкладок собирается из списка — браузер добавляет ей
@@ -29,7 +30,7 @@ import { ui } from "../lib/uiScale";
 if (Platform.OS === "web" && typeof document !== "undefined") {
   // Метку меняем при каждом изменении правил, иначе старый стиль остаётся
   // висеть на странице и новые правила не применяются.
-  const STYLE_ID = "mingi-web-css-v8";
+  const STYLE_ID = "mingi-web-css-v9";
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
 
   if (!style) {
@@ -67,11 +68,24 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
     "    font-size: 16px !important;",
     "  }",
     "}",
+    // Edge рисует в поле пароля свой глазик — рядом с нашим был второй.
+    "input::-ms-reveal, input::-ms-clear { display: none !important; }",
     "html, body {",
     "  width: 100%; overflow: hidden; overscroll-behavior: none;",
     "  touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%;",
     "}",
   ].join("\n");
+
+  // Тема (Веха 89): цвет полосы браузера, полей за страницей и того, что
+  // браузер рисует сам (прокрутка, автозаполнение).
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", C.screenLive);
+  document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  if (isDark) {
+    document.documentElement.style.backgroundColor = C.screen;
+    document.body.style.backgroundColor = C.screen;
+  }
 
   // Просим мобильный браузер класть клавиатуру ПОВЕРХ страницы, а не
   // сжимать страницу под неё (иначе фон и раскладка «подъезжают» вверх).
@@ -197,7 +211,7 @@ export function Glass({
     >
       <BlurView
         intensity={22}
-        tint="light"
+        tint={blurTint}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
@@ -219,24 +233,24 @@ export function Tekmet({ style }: { style?: ViewStyle }) {
       viewBox="0 0 120 24"
       style={style}
     >
-      <Path d="M4 12 L44 12" stroke="#CBE2D3" strokeWidth={1.5} />
+      <Path d="M4 12 L44 12" stroke={C.tekmetLine} strokeWidth={1.5} />
       <Circle
         cx={60}
         cy={12}
         r={9}
         fill="none"
-        stroke="#9FC5AF"
+        stroke={C.tekmet}
         strokeWidth={1.6}
       />
       <Path
         d="M60 6 L66 12 L60 18 L54 12 Z"
         fill="none"
-        stroke="#9FC5AF"
+        stroke={C.tekmet}
         strokeWidth={1.6}
         strokeLinejoin="round"
       />
-      <Circle cx={60} cy={12} r={1.6} fill="#9FC5AF" />
-      <Path d="M76 12 L116 12" stroke="#CBE2D3" strokeWidth={1.5} />
+      <Circle cx={60} cy={12} r={1.6} fill={C.tekmet} />
+      <Path d="M76 12 L116 12" stroke={C.tekmetLine} strokeWidth={1.5} />
     </Svg>
   );
 }
@@ -330,13 +344,13 @@ export function MingiBackground({
 
   return (
     <View style={bgStyles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View pointerEvents="none" style={blobLayerStyle}>
         <Blob
           id={`${idPrefix}1`}
           size={380}
-          color="#A8D8C0"
+          color={C.blob1}
           style={{ top: -150, left: -155 }}
           driftX={x1}
           driftY={y1}
@@ -347,7 +361,7 @@ export function MingiBackground({
         <Blob
           id={`${idPrefix}2`}
           size={420}
-          color="#C2E3CF"
+          color={C.blob2}
           style={{ top: -45, right: -180 }}
           driftX={x2}
           driftY={y2}
@@ -358,7 +372,7 @@ export function MingiBackground({
         <Blob
           id={`${idPrefix}3`}
           size={400}
-          color="#DFEFE3"
+          color={C.blob3}
           style={{ bottom: -165, left: -150 }}
           driftX={x3}
           driftY={y3}
@@ -376,7 +390,7 @@ export function MingiBackground({
 const bgStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4FAF4",
+    backgroundColor: C.screenLive,
     overflow: "hidden",
   },
 });

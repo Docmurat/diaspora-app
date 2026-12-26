@@ -35,6 +35,7 @@ import {
   HelpFeedItem,
   getHelpArchive,
 } from "../services/helpService";
+import { C, barStyle } from "../lib/theme";
 
 export default function HelpArchiveScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
@@ -96,7 +97,7 @@ export default function HelpArchiveScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         {Platform.OS === "web" ? (
@@ -105,7 +106,7 @@ export default function HelpArchiveScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="chevron-back" size={26} color="#3F6B5B" />
+            <Ionicons name="chevron-back" size={26} color={C.title} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />
@@ -119,11 +120,11 @@ export default function HelpArchiveScreen() {
       {/* Строка поиска — липкая, как в «Людях» */}
       <View style={styles.searchRow}>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={17} color="#8FA79A" />
+          <Ionicons name="search-outline" size={17} color={C.textHint} />
           <TextInput
             style={styles.searchInput}
             placeholder={t("archive.searchPh")}
-            placeholderTextColor="#8FA79A"
+            placeholderTextColor={C.placeholder}
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
@@ -134,7 +135,7 @@ export default function HelpArchiveScreen() {
               onPress={() => setQuery("")}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="close-circle" size={18} color="#96AC9E" />
+              <Ionicons name="close-circle" size={18} color={C.textFaint} />
             </TouchableOpacity>
           )}
         </View>
@@ -151,7 +152,7 @@ export default function HelpArchiveScreen() {
           <Ionicons
             name="options-outline"
             size={18}
-            color={filterOpen || filter.length > 0 ? "#FFFFFF" : "#3F6B5B"}
+            color={filterOpen || filter.length > 0 ? C.onColor : C.title}
           />
         </TouchableOpacity>
       </View>
@@ -204,7 +205,7 @@ export default function HelpArchiveScreen() {
 
         {loading && (
           <ActivityIndicator
-            color="#69B78D"
+            color={C.accent}
             style={{ marginTop: 30 }}
             size="small"
           />
@@ -248,12 +249,12 @@ export default function HelpArchiveScreen() {
 const styles = StyleSheet.create({
   emptyBg: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   header: {
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "Philosopher_700Bold",
     fontSize: 24,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -294,15 +295,15 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 16,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     paddingHorizontal: 12,
   },
 
   searchInput: {
     flex: 1,
     fontSize: 14.5,
-    color: "#2F4A3C",
+    color: C.text,
     paddingVertical: 0,
   },
 
@@ -312,15 +313,15 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    backgroundColor: C.field,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
+    borderColor: C.line45,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   filterIconButtonActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   container: {
@@ -332,8 +333,8 @@ const styles = StyleSheet.create({
   filterPanel: {
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
-    backgroundColor: "#FFFFFF",
+    borderColor: C.line28,
+    backgroundColor: C.menu,
     padding: 14,
     marginBottom: 12,
   },
@@ -349,42 +350,42 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 14,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.45)",
-    backgroundColor: "rgba(255,255,255,0.95)",
+    borderColor: C.line45,
+    backgroundColor: C.field,
     ...(Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {}),
   },
 
   chipActive: {
-    backgroundColor: "rgba(105,183,141,0.92)",
-    borderColor: "rgba(105,183,141,0.92)",
+    backgroundColor: C.accentFill,
+    borderColor: C.accentLine92,
   },
 
   chipText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#4E7364",
+    color: C.textSoft,
   },
 
   chipTextActive: {
-    color: "#FFFFFF",
+    color: C.onColor,
   },
 
   resetText: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#96AC9E",
+    color: C.textFaint,
     marginTop: 12,
   },
 
   hint: {
     fontSize: 12,
-    color: "#96AC9E",
+    color: C.textFaint,
     marginBottom: 12,
   },
 
   errorText: {
     fontSize: 13,
-    color: "#C05B4D",
+    color: C.dangerText,
     textAlign: "center",
     marginTop: 30,
   },
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: "#7E988B",
+    color: C.textMuted,
     textAlign: "center",
     maxWidth: 340,
   },

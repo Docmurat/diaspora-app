@@ -40,10 +40,20 @@ import {
   saveSize,
   UiSize,
 } from "../lib/uiScale";
+import {
+  C,
+  barStyle,
+  currentTheme,
+  saveTheme,
+  ThemeChoice,
+} from "../lib/theme";
+import { paintWindow } from "../lib/windowColor";
+
+const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — размер: обычный и крупный";
+const CODE_MARK = "27.12 — тёмные темы";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -129,7 +139,7 @@ function SettingsRow({ icon, label, hint, danger, onPress, last }: RowProps) {
       <Ionicons
         name={icon}
         size={20}
-        color={danger ? "#C05B4D" : "#69B78D"}
+        color={danger ? C.dangerText : C.accent}
         style={styles.rowIcon}
       />
 
@@ -140,7 +150,7 @@ function SettingsRow({ icon, label, hint, danger, onPress, last }: RowProps) {
         {!!hint && <Text style={styles.rowHint}>{hint}</Text>}
       </View>
 
-      <Ionicons name="chevron-forward" size={18} color="#A8BDB1" />
+      <Ionicons name="chevron-forward" size={18} color={C.iconIdle} />
     </TouchableOpacity>
   );
 }
@@ -230,6 +240,33 @@ export default function SettingsScreen() {
     }
   };
 
+  // Тема — так же, как размер: действует после перезапуска.
+  const [theme, setTheme] = useState<ThemeChoice>(currentTheme);
+  const [themeHint, setThemeHint] = useState("");
+  const handleTheme = async (next: ThemeChoice) => {
+    if (next === theme) return;
+    if (!saveTheme(next)) {
+      setThemeHint("post.error.action");
+      return;
+    }
+    setTheme(next);
+    if (next === currentTheme) {
+      setThemeHint("");
+      return;
+    }
+    if (Platform.OS === "web") {
+      window.location.reload();
+      return;
+    }
+    if (next === "light") paintWindow("#FFFFFF");
+    setThemeHint("set.theme.restart");
+    try {
+      await getUpdates()?.reloadAsync();
+    } catch {
+      // подсказка «закройте и откройте» уже на экране
+    }
+  };
+
   const handleNativePushRetry = async () => {
     if (nativePushBusy) return;
     setNativePushBusy(true);
@@ -303,7 +340,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={barStyle} />
 
       <ScrollView
         contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
@@ -345,6 +382,22 @@ export default function SettingsScreen() {
             onPress={() => setLanguage("kb")}
             last
           />
+        </View>
+
+        {/* Тема (Веха 89): lib/theme.ts. */}
+        <Text style={styles.blockLabel}>{t("set.block.theme")}</Text>
+
+        <View style={styles.sectionCard}>
+          {THEMES.map((name, i) => (
+            <SettingsRow
+              key={name}
+              icon={theme === name ? "radio-button-on" : "radio-button-off"}
+              label={t(`set.theme.${name}`)}
+              hint={theme === name && themeHint ? t(themeHint) : undefined}
+              onPress={() => handleTheme(name)}
+              last={i === THEMES.length - 1}
+            />
+          ))}
         </View>
 
         {/* Размер текста и кнопок (27.12.2026): только на узких экранах
@@ -507,7 +560,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.screen,
   },
 
   container: {
@@ -523,13 +576,13 @@ const styles = StyleSheet.create({
 
   backLinkText: {
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
   },
 
   title: {
     fontFamily: "Philosopher_700Bold",
     fontSize: 34,
-    color: "#3F6B5B",
+    color: C.title,
     textAlign: "center",
   },
 
@@ -537,7 +590,7 @@ const styles = StyleSheet.create({
     fontFamily: "Philosopher_400Regular",
     fontSize: 13.5,
     letterSpacing: 2.5,
-    color: "#719686",
+    color: C.caption,
     textAlign: "center",
     marginTop: 8,
   },
@@ -552,15 +605,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 1.6,
-    color: "#719686",
+    color: C.caption,
     marginBottom: 10,
   },
 
   sectionCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 0.75,
-    borderColor: "rgba(93,140,120,0.28)",
+    borderColor: C.line28,
     overflow: "hidden",
     marginBottom: 24,
   },
@@ -571,7 +624,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 15,
     borderBottomWidth: 0.75,
-    borderBottomColor: "rgba(93,140,120,0.18)",
+    borderBottomColor: C.line18,
   },
 
   rowLast: {
@@ -588,24 +641,24 @@ const styles = StyleSheet.create({
 
   rowLabel: {
     fontSize: 15,
-    color: "#2F4A3C",
+    color: C.text,
   },
 
   rowLabelDanger: {
-    color: "#C05B4D",
+    color: C.dangerText,
   },
 
   rowHint: {
     marginTop: 3,
     fontSize: 12,
     lineHeight: 17,
-    color: "#8FA79A",
+    color: C.textHint,
   },
 
   cancelLink: {
     textAlign: "center",
     fontSize: 15,
-    color: "#96AC9E",
+    color: C.textFaint,
     textDecorationLine: "underline",
   },
 });

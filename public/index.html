@@ -13,6 +13,20 @@
     <title>Минги-Тау</title>
     <meta name="description" content="Карачаево-Балкарское сообщество" />
     <meta name="theme-color" content="#F4FAF4" />
+    <!-- Тёмная тема: красим страницу до запуска программы, чтобы не
+         мигала белым. Ключ и цвета — как в lib/theme.ts, менять вместе. -->
+    <script>
+      try {
+        var t = localStorage.getItem("mingi-theme");
+        if (t === "system")
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "green" : "";
+        var c = t === "green" ? "#12231A" : t === "black" ? "#0B0D0C" : "";
+        if (c) {
+          document.documentElement.style.backgroundColor = c;
+          document.querySelector('meta[name="theme-color"]').content = c;
+        }
+      } catch (e) {}
+    </script>
 
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
