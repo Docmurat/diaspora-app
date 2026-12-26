@@ -24,7 +24,7 @@ import {
   suggestCities,
   suggestCountries,
 } from "../lib/geo";
-import { getLanguage, useLanguage } from "../services/i18nService";
+import { getLanguage, t, useLanguage } from "../services/i18nService";
 import SuggestField from "./SuggestField";
 
 export type LocationPair = { country: string; city: string };
@@ -58,12 +58,20 @@ export function parseLocations(
   return pairs;
 }
 
+// Пустая пара: ничего не введено или только страна, которая подставилась
+// сама из предыдущей строки, — в счёт не идёт.
+const isBlank = (pair: LocationPair, i: number, all: LocationPair[]) =>
+  !pair.city.trim() &&
+  (!pair.country.trim() ||
+    (i > 0 && pair.country.trim() === all[i - 1].country.trim()));
+
 // Пары → два поля для сохранения в базу (пустые пары отбрасываются)
 export function joinLocations(pairs: LocationPair[]): {
   country: string;
   city: string;
 } {
   const filled = pairs
+    .filter((pair, i) => !isBlank(pair, i, pairs))
     .map((pair) => {
       const country = canonicalCountry(pair.country) ?? pair.country.trim();
       return { country, city: canonicalCity(pair.city, country) };
@@ -79,32 +87,46 @@ export function joinLocations(pairs: LocationPair[]): {
 // Проверка формы: есть хотя бы одна пара, и ни одна начатая пара
 // не заполнена наполовину (город без страны или наоборот)
 export function locationsValid(pairs: LocationPair[]): boolean {
-  const touched = pairs.filter(
-    (pair) => pair.country.trim() || pair.city.trim(),
-  );
+  const touched = pairs.filter((pair, i) => !isBlank(pair, i, pairs));
 
   if (touched.length === 0) return false;
 
   return touched.every((pair) => pair.country.trim() && pair.city.trim());
 }
 
-// Красивый показ: «Москва (Россия) · Стамбул (Турция)»
+// Красивый показ. Города одной страны — вместе, страна один раз в конце:
+// «Черкесск · Москва (Россия) · Стамбул (Турция)» (решение 26.12.2026).
 export function formatLocations(
   country?: string | null,
   city?: string | null,
 ): string {
-  const pairs = parseLocations(country, city).filter(
-    (pair) => pair.country || pair.city,
-  );
+  const groups = new Map<string, string[]>();
+  for (const pair of parseLocations(country, city)) {
+    if (!pair.country && !pair.city) continue;
+    const cities = groups.get(pair.country) || [];
+    if (pair.city && !cities.includes(pair.city)) cities.push(pair.city);
+    groups.set(pair.country, cities);
+  }
 
-  if (pairs.length === 0) return "";
-
-  return pairs
-    .map((pair) => {
-      if (pair.city && pair.country) return `${pair.city} (${pair.country})`;
-      return pair.city || pair.country;
+  return [...groups]
+    .map(([name, cities]) => {
+      if (cities.length === 0) return name;
+      return name ? `${cities.join(" · ")} (${name})` : cities.join(" · ");
     })
     .join(" · ");
+}
+
+// Города из формы — для выбора города места работы (Веха 86).
+export function formCities(pairs: LocationPair[]): string[] {
+  return [
+    ...new Set(
+      pairs
+        .map((pair) =>
+          canonicalCity(pair.city, canonicalCountry(pair.country) ?? undefined),
+        )
+        .filter(Boolean),
+    ),
+  ];
 }
 
 // Первый (основной) город — для короткой подписи под именем
@@ -140,7 +162,11 @@ export function LocationFields({
   };
 
   const addPair = () => {
-    onChange([...pairs, { country: "", city: "" }]);
+    // Чаще всего второй город — в той же стране.
+    onChange([
+      ...pairs,
+      { country: pairs[pairs.length - 1]?.country || "", city: "" },
+    ]);
   };
 
   const removePair = (index: number) => {
@@ -149,18 +175,22 @@ export function LocationFields({
 
   return (
     <View>
+      <Text style={s.title}>
+        {L("ГОРОДА, ГДЕ Я ЖИВУ И РАБОТАЮ", "CITIES WHERE I LIVE AND WORK")}
+      </Text>
+
       {pairs.map((pair, index) => (
         <View key={index}>
           {index > 0 && (
             <View style={s.pairHeader}>
-              <Text style={s.pairLabel}>ЕЩЁ ОДНА ЛОКАЦИЯ</Text>
+              <Text style={s.pairLabel}>{L("ЕЩЁ ОДИН ГОРОД", "ANOTHER CITY")}</Text>
 
               <TouchableOpacity
                 onPress={() => removePair(index)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 activeOpacity={0.8}
               >
-                <Text style={s.removeText}>Убрать</Text>
+                <Text style={s.removeText}>{t("work.remove")}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -192,13 +222,25 @@ export function LocationFields({
         activeOpacity={0.8}
         style={s.addButton}
       >
-        <Text style={s.addButtonText}>＋ Живу ещё в одной стране / городе</Text>
+        <Text style={s.addButtonText}>
+          {L("＋ Добавить ещё город", "＋ Add another city")}
+        </Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  title: {
+    fontSize: 10.5,
+    fontWeight: "600",
+    letterSpacing: 1.2,
+    color: "#719686",
+    marginTop: 4,
+    marginBottom: 8,
+    paddingHorizontal: 4,
+  },
+
   pairHeader: {
     flexDirection: "row",
     alignItems: "center",

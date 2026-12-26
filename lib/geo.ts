@@ -295,16 +295,20 @@ export function canonicalCity(value: string, country?: string): string {
   return exact(mine, clean)?.name ?? clean;
 }
 
+// Для подсказок «къ» = «к», «гъ» = «г»: «Каш» предложит «Къашхатау».
+// Само написание при этом не меняем.
+const fold = (key: string) => key.replace(/къ/g, "к").replace(/гъ/g, "г");
+
 function suggest(list: Place[], value: string, max: number): Place[] {
-  const key = geoKey(value);
+  const key = fold(geoKey(value));
   if (!key) return [];
   const starts = list.filter((place) =>
-    place.keys.some((k) => k.startsWith(key)),
+    place.keys.some((k) => fold(k).startsWith(key)),
   );
   // Второе слово названия: «Вод» → «Минеральные Воды».
   const inside = list.filter(
     (place) =>
-      !starts.includes(place) && place.keys.some((k) => k.includes(" " + key)),
+      !starts.includes(place) && place.keys.some((k) => fold(k).includes(" " + key)),
   );
   return [...starts, ...inside].slice(0, max);
 }

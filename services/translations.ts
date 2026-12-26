@@ -249,11 +249,6 @@ export const STRINGS: Record<string, Entry> = {
     en: "Workplace (name)",
     kb: null,
   },
-  "work.ph.city": {
-    ru: "Город, где оно находится",
-    en: "City where it is located",
-    kb: null,
-  },
   "work.add": {
     ru: "＋ Работаю ещё в одном месте",
     en: "＋ I also work elsewhere",
@@ -265,8 +260,23 @@ export const STRINGS: Record<string, Entry> = {
     kb: null,
   },
   "work.error.city": {
-    ru: "Укажите город, где находится место работы",
-    en: "Enter the city where the workplace is",
+    ru: "Выберите город для каждого места работы",
+    en: "Choose a city for each workplace",
+    kb: null,
+  },
+  "work.cityPick": {
+    ru: "В каком городе это место работы?",
+    en: "Which city is this workplace in?",
+    kb: null,
+  },
+  "work.cityHint": {
+    ru: "Нет нужного города? Добавьте его выше, в «Города, где я живу и работаю».",
+    en: "City not listed? Add it above, under “Cities where I live and work”.",
+    kb: null,
+  },
+  "work.otherCity": {
+    ru: "Нет нужного города? Добавить",
+    en: "City not listed? Add it",
     kb: null,
   },
   "work.banner": {
@@ -280,8 +290,8 @@ export const STRINGS: Record<string, Entry> = {
     kb: null,
   },
   "profile.h.work": {
-    ru: "Место работы",
-    en: "Workplace",
+    ru: "МЕСТО РАБОТЫ",
+    en: "WORKPLACE",
     kb: null,
   },
   "people.maybe": {
@@ -715,7 +725,7 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Джукъ табылмады",
   },
   "profile.h.profession": { ru: "ПРОФЕССИЯ", en: "PROFESSION", kb: "УСТАЛЫКЪ" },
-  "profile.h.location": { ru: "ЛОКАЦИЯ", en: "LOCATION", kb: "ДЖЕР" },
+  "profile.h.location": { ru: "ГОРОДА", en: "CITIES", kb: "ДЖЕР" },
   "profile.h.email": { ru: "ПОЧТА", en: "EMAIL", kb: "ПОЧТА" },
   "profile.h.phone": { ru: "ТЕЛЕФОН", en: "PHONE", kb: "ТЕЛЕФОН" },
   "profile.h.contacts": { ru: "СВЯЗЬ", en: "CONTACTS", kb: "БАЙЛАМЛЫКЪ" },

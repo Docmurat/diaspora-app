@@ -1,9 +1,9 @@
 // МЕСТО РАБОТЫ (Веха 85): до трёх, у каждого — название и СВОЙ город.
 // База: users.workplaces = [{org, city}], пусто — не указано.
 // Поле необязательное везде. Подсказок к названию нет (решение
-// владельца), к городу — есть.
+// владельца). Город НЕ вписывают, а выбирают из городов, указанных выше
+// в анкете (Веха 86): иначе там «Москва», а здесь «Месква».
 
-import { useEffect } from "react";
 import {
   Platform,
   StyleSheet,
@@ -13,14 +13,8 @@ import {
   View,
 } from "react-native";
 
-import {
-  canonicalCity,
-  geoKey,
-  loadCommunityCities,
-  suggestCities,
-} from "../lib/geo";
+import { geoKey } from "../lib/geo";
 import { t, useLanguage } from "../services/i18nService";
-import SuggestField from "./SuggestField";
 
 export type Workplace = { org: string; city: string };
 export const MAX_WORKPLACES = 3;
@@ -38,21 +32,34 @@ export function parseWorkplaces(value: unknown): Workplace[] {
     .filter((item) => item.org);
 }
 
-// Форма → база. Строка без названия (город подставился сам) — не в счёт.
-export function cleanWorkplaces(places: Workplace[]): Workplace[] | null {
+// Город места работы по списку городов анкеты. Город один — он и есть;
+// выбранный город из анкеты убрали или переписали — пусто, выбрать снова.
+function pickCity(city: string, cities: string[]): string {
+  if (cities.length === 1) return cities[0];
+  return cities.find((item) => geoKey(item) === geoKey(city)) ?? "";
+}
+
+// Форма → база. Строка без названия — не в счёт.
+export function cleanWorkplaces(
+  places: Workplace[],
+  cities: string[],
+): Workplace[] | null {
   const filled = places
-    .map((item) => ({ org: tidy(item.org), city: canonicalCity(item.city) }))
+    .map((item) => ({ org: tidy(item.org), city: pickCity(item.city, cities) }))
     .filter((item) => item.org);
   return filled.length > 0 ? filled.slice(0, MAX_WORKPLACES) : null;
 }
 
 // Что не так — текст ошибки или null. Пусто — тоже хорошо.
-export function workplacesProblem(places: Workplace[]): string | null {
+export function workplacesProblem(
+  places: Workplace[],
+  cities: string[],
+): string | null {
   const letters = (value: string) =>
     new Set(value.toLowerCase().replace(/[^a-zа-яё0-9]/g, "")).size;
-  for (const item of cleanWorkplaces(places) || []) {
+  for (const item of cleanWorkplaces(places, cities) || []) {
     if (letters(item.org) < 2) return t("work.error.org");
-    if (letters(item.city) < 2) return t("work.error.city");
+    if (!item.city) return t("work.error.city");
   }
   return null;
 }
@@ -74,18 +81,17 @@ export function formatWorkplace(
 export function WorkplaceFields({
   places,
   onChange,
-  homeCity,
+  cities,
+  hint = t("work.cityHint"),
 }: {
   places: Workplace[];
   onChange: (next: Workplace[]) => void;
-  homeCity: string; // подставляется в новое место
+  cities: string[]; // города из анкеты (formCities)
+  hint?: string; // что делать, если нужного города нет
 }) {
   useLanguage();
-  useEffect(() => {
-    loadCommunityCities();
-  }, []);
 
-  const rows = places.length > 0 ? places : [{ org: "", city: homeCity }];
+  const rows = places.length > 0 ? places : [{ org: "", city: "" }];
   const update = (index: number, part: Partial<Workplace>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...part } : row)));
 
@@ -117,19 +123,43 @@ export function WorkplaceFields({
             maxLength={120}
             onChangeText={(org) => update(index, { org })}
           />
-          <SuggestField
-            placeholder={t("work.ph.city")}
-            value={row.city}
-            onChange={(city) => update(index, { city })}
-            onLeave={(city) => canonicalCity(city)}
-            suggest={(text) => suggestCities(text)}
-          />
+          {!!row.org.trim() && cities.length > 0 && (
+            <View style={styles.cityBlock}>
+              <Text style={styles.cityLabel}>{t("work.cityPick")}</Text>
+              <View style={styles.chips}>
+                {cities.map((city) => {
+                  const chosen = pickCity(row.city, cities) === city;
+                  return (
+                    <TouchableOpacity
+                      key={city}
+                      activeOpacity={0.8}
+                      onPress={() => update(index, { city })}
+                      style={[styles.chip, chosen && styles.chipChosen]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          chosen && styles.chipTextChosen,
+                        ]}
+                      >
+                        {city}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
         </View>
       ))}
 
+      {!!hint && rows.some((row) => !!row.org.trim()) && (
+        <Text style={styles.hint}>{hint}</Text>
+      )}
+
       {rows.length < MAX_WORKPLACES && !!rows[rows.length - 1].org.trim() && (
         <TouchableOpacity
-          onPress={() => onChange([...rows, { org: "", city: homeCity }])}
+          onPress={() => onChange([...rows, { org: "", city: "" }])}
           activeOpacity={0.8}
           style={styles.add}
         >
@@ -174,6 +204,31 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#7E988B",
     textDecorationLine: "underline",
+  },
+
+  cityBlock: { marginTop: -2, marginBottom: 12, paddingHorizontal: 4 },
+  cityLabel: { fontSize: 13, color: "#7E988B", marginBottom: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 0.75,
+    borderColor: "rgba(93,140,120,0.45)",
+    backgroundColor: "rgba(255,255,255,0.95)",
+  },
+
+  chipChosen: { backgroundColor: "#69B78D", borderColor: "#69B78D" },
+  chipText: { fontSize: 14, color: "#4E7364" },
+  chipTextChosen: { color: "#FFFFFF", fontWeight: "600" },
+
+  hint: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: "#7E988B",
+    marginBottom: 14,
+    paddingHorizontal: 4,
   },
 
   add: {

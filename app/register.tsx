@@ -22,6 +22,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
 import {
+  formCities,
   joinLocations,
   LocationFields,
   LocationPair,
@@ -52,7 +53,6 @@ import {
   WorkplaceFields,
   workplacesProblem,
 } from "../components/workplaces";
-import { canonicalCity } from "../lib/geo";
 const categories = [
   "Медицина",
   "Юриспруденция",
@@ -162,6 +162,7 @@ export default function RegisterScreen() {
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
   const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
+  const [moreCities, setMoreCities] = useState(false); // шаг 4: правим города
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [avatarUri, setAvatarUri] = useState("");
@@ -451,7 +452,20 @@ export default function RegisterScreen() {
     if (submitting) return;
     if (step3Problem()) return;
 
-    const workProblem = skipWork ? null : workplacesProblem(workplaces);
+    // Города можно поправить и на шаге 4 — проверяем ещё раз.
+    if (!locationsValid(locations)) {
+      setError(
+        missingFieldsText([{ ok: false, labels: LOCATION_LABELS }]),
+      );
+      return;
+    }
+    const cityProblem = profileProblem({ locations });
+    if (cityProblem) {
+      setError(cityProblem);
+      return;
+    }
+
+    const workProblem = skipWork ? null : workplacesProblem(workplaces, formCities(locations));
     if (workProblem) {
       setError(workProblem);
       return;
@@ -487,7 +501,7 @@ export default function RegisterScreen() {
         category: matchedCategory,
         profession,
         bio,
-        workplaces: skipWork ? null : cleanWorkplaces(workplaces),
+        workplaces: skipWork ? null : cleanWorkplaces(workplaces, formCities(locations)),
         telegram,
         instagram,
         extraInfo: "",
@@ -1099,8 +1113,31 @@ export default function RegisterScreen() {
                 setWorkplaces(next);
                 setError("");
               }}
-              homeCity={canonicalCity(locations[0]?.city || "")}
+              cities={formCities(locations)}
+              hint=""
             />
+
+            {/* Города указаны на шаге 1. Работает в другом — добавляет
+                его прямо здесь, без возврата к началу. */}
+            {moreCities ? (
+              <LocationFields
+                pairs={locations}
+                onChange={(next) => {
+                  setLocations(next);
+                  setError("");
+                }}
+              />
+            ) : (
+              !!cleanWorkplaces(workplaces, formCities(locations)) && (
+                <TouchableOpacity
+                  onPress={() => setMoreCities(true)}
+                  activeOpacity={0.8}
+                  style={styles.otherCity}
+                >
+                  <Text style={styles.workBackText}>{t("work.otherCity")}</Text>
+                </TouchableOpacity>
+              )
+            )}
 
             {!!error && <Text style={styles.error}>{error}</Text>}
 
@@ -1128,7 +1165,7 @@ export default function RegisterScreen() {
               <PrimaryButton
                 onPress={() => handleRegister(false)}
                 ready={
-                  !!cleanWorkplaces(workplaces) && !workplacesProblem(workplaces)
+                  !!cleanWorkplaces(workplaces, formCities(locations)) && !workplacesProblem(workplaces, formCities(locations))
                 }
                 busy={submitting}
                 style={[styles.primaryShadow, styles.primaryHalf]}
@@ -1444,6 +1481,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginBottom: 20,
   },
+
+  otherCity: { alignSelf: "flex-start", marginBottom: 16, padding: 4 },
 
   workBack: { alignSelf: "center", marginTop: 16, padding: 6 },
 

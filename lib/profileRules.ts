@@ -40,6 +40,13 @@ export function bioLeft(value: string): number {
   return Math.max(0, BIO_MIN - count);
 }
 
+// Знаков хватает, но это одни и те же буквы («оооолллл»): просить
+// «ещё 1 знак» бессмысленно — просим обычный текст (26.12.2026).
+export function bioIsNoise(value: string): boolean {
+  const count = lettersOf(value).length + value.replace(/\D/g, "").length;
+  return count >= BIO_MIN && bioLeft(value) > 0;
+}
+
 type Fields = {
   firstName?: string;
   lastName?: string;
@@ -95,6 +102,12 @@ export function profileProblem(fields: Fields): string | null {
     return L(
       "Напишите профессию словом, например: повар, врач, студент, пенсионер",
       "Enter your profession in words, e.g. cook, doctor, student, retired",
+    );
+  }
+  if (bio !== undefined && bioIsNoise(bio)) {
+    return L(
+      "«Чем я могу быть полезен»: напишите обычными словами",
+      "“How I can help”: please write in ordinary words",
     );
   }
   if (bio !== undefined && bioLeft(bio) > 0) {

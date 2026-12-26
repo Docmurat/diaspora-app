@@ -29,6 +29,7 @@ import {
   normalizePhone,
 } from "../services/contactsService";
 import {
+  formCities,
   joinLocations,
   LocationFields,
   LocationPair,
@@ -65,7 +66,6 @@ import {
   WorkplaceFields,
   workplacesProblem,
 } from "../components/workplaces";
-import { canonicalCity } from "../lib/geo";
 
 const categories = [
   "Медицина",
@@ -291,7 +291,7 @@ export default function EditProfileScreen() {
       return;
     }
 
-    const workProblem = workplacesProblem(workplaces);
+    const workProblem = workplacesProblem(workplaces, formCities(locations));
     if (workProblem) {
       setError(workProblem);
       return;
@@ -329,7 +329,7 @@ export default function EditProfileScreen() {
           birth_date: normalizedBirthDate,
           country: joinLocations(locations).country,
           city: joinLocations(locations).city,
-          workplaces: cleanWorkplaces(workplaces),
+          workplaces: cleanWorkplaces(workplaces, formCities(locations)),
           category: matchedCategory,
           // Сменил сферу — подтверждение квалификации теряет силу
           // (Веха 57): иначе врач, ставший «юристом», получил бы доступ к
@@ -707,7 +707,7 @@ export default function EditProfileScreen() {
               setWorkplaces(next);
               setError("");
             }}
-            homeCity={canonicalCity(locations[0]?.city || "")}
+            cities={formCities(locations)}
           />
 
           <Glass {...glassInputProps} style={styles.inputWrap}>

@@ -44,6 +44,7 @@ import { t, tCategory, useLanguage } from "../../services/i18nService";
 import LinkedText from "../../components/LinkedText";
 import PhotoViewer from "../../components/PhotoViewer";
 import CachedImage from "../../components/CachedImage";
+import { firstCity, formatLocations } from "../../components/locations";
 import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -409,7 +410,7 @@ export default function ProfileScreen() {
           <Text style={styles.name}>{fullName}</Text>
 
           <Text style={styles.subInfo}>
-            {[user.category, user.city].filter(Boolean).join(", ") ||
+            {[user.category, firstCity(user.city)].filter(Boolean).join(", ") ||
               t("profile.notSpecified")}
           </Text>
 
@@ -648,7 +649,7 @@ export default function ProfileScreen() {
             onLongPress={() =>
               handleCopyText(
                 copyLabel("profile.h.location"),
-                [user.city, user.country].filter(Boolean).join(", "),
+                formatLocations(user.country, user.city),
               )
             }
             delayLongPress={300}
@@ -656,7 +657,7 @@ export default function ProfileScreen() {
           >
             <Text style={styles.infoTitle}>{t("profile.h.location")}</Text>
             <Text style={styles.infoText}>
-              {[user.city, user.country].filter(Boolean).join(", ") || "—"}
+              {formatLocations(user.country, user.city) || "—"}
             </Text>
           </TouchableOpacity>
 

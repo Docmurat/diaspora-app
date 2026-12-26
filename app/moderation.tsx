@@ -52,6 +52,7 @@ import {
 } from "../services/moderationService";
 import { SENSITIVE_CATEGORIES } from "../services/helpService";
 import { getCurrentProfile } from "../services/sessionService";
+import { formatLocations } from "../components/locations";
 import LinkedText from "../components/LinkedText";
 import { FilesList, FilesPicker } from "../components/ModerationFiles";
 import { copyText } from "../lib/copyText";
@@ -2447,7 +2448,7 @@ export default function ModerationScreen() {
                       {user.email || "Без email"}
                     </Text>
                     <Text style={styles.text}>
-                      {user.city || "—"}, {user.country || "—"}
+                      {formatLocations(user.country, user.city) || "—"}
                     </Text>
 
                     <TouchableOpacity

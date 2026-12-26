@@ -3,7 +3,7 @@
 
 import { StyleSheet, Text } from "react-native";
 
-import { BIO_MIN, bioLeft } from "../lib/profileRules";
+import { BIO_MIN, bioIsNoise, bioLeft } from "../lib/profileRules";
 import { useLanguage } from "../services/i18nService";
 
 export default function BioHint({ value }: { value: string }) {
@@ -14,6 +14,16 @@ export default function BioHint({ value }: { value: string }) {
     return (
       <Text style={[styles.hint, styles.done]}>
         {en ? "✓ Great, thank you" : "✓ Отлично, спасибо"}
+      </Text>
+    );
+  }
+
+  if (bioIsNoise(value)) {
+    return (
+      <Text style={styles.hint}>
+        {en
+          ? "Please write in ordinary words how you can help"
+          : "Напишите обычными словами, чем вы можете помочь"}
       </Text>
     );
   }

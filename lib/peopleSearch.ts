@@ -9,6 +9,8 @@ const words = (value: string): string[] =>
   value
     .toLowerCase()
     .replace(/ё/g, "е")
+    .replace(/къ/g, "к")
+    .replace(/гъ/g, "г")
     .replace(/(\d)([^\d\s])/g, "$1 $2")
     .replace(/([^\d\s])(\d)/g, "$1 $2")
     .replace(/[^a-zа-я0-9çğışöüәіңғүұқөһ]+/g, " ")

@@ -25,6 +25,7 @@ import AvatarCropModal, {
   prepareAvatarSource,
 } from "../components/AvatarCrop";
 import {
+  formCities,
   joinLocations,
   LocationFields,
   LocationPair,
@@ -53,7 +54,6 @@ import {
   WorkplaceFields,
   workplacesProblem,
 } from "../components/workplaces";
-import { canonicalCity } from "../lib/geo";
 
 const categories = [
   "Медицина",
@@ -225,7 +225,7 @@ export default function ModerationEditProfileScreen() {
       return;
     }
 
-    const workProblem = workplacesProblem(workplaces);
+    const workProblem = workplacesProblem(workplaces, formCities(locations));
     if (workProblem) {
       setError(workProblem);
       return;
@@ -258,7 +258,7 @@ export default function ModerationEditProfileScreen() {
           birth_date: normalizedBirthDate,
           country: joinLocations(locations).country,
           city: joinLocations(locations).city,
-          workplaces: cleanWorkplaces(workplaces),
+          workplaces: cleanWorkplaces(workplaces, formCities(locations)),
           category: category.trim(),
           profession: profession.trim(),
           bio: bio.trim(),
@@ -518,7 +518,7 @@ export default function ModerationEditProfileScreen() {
               setWorkplaces(next);
               setError("");
             }}
-            homeCity={canonicalCity(locations[0]?.city || "")}
+            cities={formCities(locations)}
           />
 
           <TextInput
