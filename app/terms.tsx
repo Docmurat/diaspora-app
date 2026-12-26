@@ -57,7 +57,7 @@ export default function TermsScreen() {
         <Tekmet style={styles.tekmet} />
 
         <Text style={styles.updated}>
-          {en ? "Version 2.0. Effective date: 24 November 2026" : "Версия 2.0. Дата вступления в силу: 24.11.2026"}
+          {en ? "Version 2.1. Effective date: 26 December 2026" : "Версия 2.1. Дата вступления в силу: 26.12.2026"}
         </Text>
 
         {en ? (
@@ -76,7 +76,7 @@ export default function TermsScreen() {
           </View>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>{"4. Profile and Content"}</Text>
-            <Text style={styles.text}>{"4.1. The user is responsible for the information they post in their profile and in the Service, including descriptions, links, contact details, photographs, and messages.\n\n4.2. By posting content, the user permits the Service to store it and to display it to other members in accordance with the purpose of the Service; the rights to the content remain with the user.\n\n4.3. The Administration may moderate, hide, or delete content that violates the Terms or the legislation of the Russian Federation."}</Text>
+            <Text style={styles.text}>{"4.1. The user is responsible for the information they post in their profile and in the Service, including descriptions, links, contact details, photographs, and messages.\n\n4.2. By posting content, the user permits the Service to store it and to display it to other members in accordance with the purpose of the Service; the rights to the content remain with the user.\n\n4.3. The Administration may moderate, hide, or delete content that violates the Terms or the legislation of the Russian Federation.\n\n4.4. Photographs and documents attached to messages, posts, and requests are stored for a limited time: 90 days for messages and posts, and 30 days in the Help Wall archive and in requests to the administration, after which they are deleted. The user is responsible for saving important files on their own."}</Text>
           </View>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>{"5. Moderation and Restrictions"}</Text>
@@ -165,7 +165,11 @@ export default function TermsScreen() {
               соответствии с назначением Сервиса; права на контент остаются за
               пользователем.{"\n\n"}4.3. Администрация вправе модерировать,
               скрывать или удалять контент, нарушающий Соглашение или
-              законодательство РФ.
+              законодательство РФ.{"\n\n"}4.4. Фотографии и документы,
+              приложенные к сообщениям, публикациям и обращениям, хранятся
+              ограниченное время: к сообщениям и публикациям — 90 дней, в архиве
+              Стены помощи и в обращениях к администрации — 30 дней, после чего
+              удаляются. Важные файлы пользователь сохраняет самостоятельно.
             </Text>
           </View>
 

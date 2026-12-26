@@ -6,8 +6,16 @@
 import * as WebBrowser from "expo-web-browser";
 import { Linking, Platform } from "react-native";
 
-export async function openDocument(url?: string | null): Promise<void> {
-  if (!url) return;
+// name — настоящее имя документа: файл сохранится под ним, а не под
+// служебным набором цифр (26.12.2026).
+export async function openDocument(
+  link?: string | null,
+  name?: string | null,
+): Promise<void> {
+  if (!link) return;
+  const url = name
+    ? `${link}${link.includes("?") ? "&" : "?"}download=${encodeURIComponent(name)}`
+    : link;
 
   if (Platform.OS === "web") {
     (window as any).open(url, "_blank");

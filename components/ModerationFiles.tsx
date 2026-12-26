@@ -107,6 +107,10 @@ export function FilesPicker({
         </View>
       )}
 
+      {files.length > 0 && (
+        <Text style={styles.note}>{t("files.keepNoteAdmin")}</Text>
+      )}
+
       {failed && <Text style={styles.error}>{t("chat.error.pickFile")}</Text>}
     </View>
   );
@@ -123,7 +127,10 @@ export function FilesList({ files }: { files?: ModerationFile[] | null }) {
   useLanguage();
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [viewerAt, setViewerAt] = useState<number | null>(null);
-  const list = Array.isArray(files) ? files : [];
+  const all = Array.isArray(files) ? files : [];
+  // Через 30 дней файл стирает ночной уборщик (Веха 84).
+  const list = all.filter((file) => !file.purged);
+  const purged = all.length - list.length;
   const photos = list.filter((file) => file.type === "image");
   const paths = photos.map((file) => file.path).join("|");
 
@@ -142,7 +149,7 @@ export function FilesList({ files }: { files?: ModerationFile[] | null }) {
     };
   }, [paths]);
 
-  if (list.length === 0) return null;
+  if (all.length === 0) return null;
   const ready = photos.filter((file) => urls[file.path]);
 
   return (
@@ -176,7 +183,9 @@ export function FilesList({ files }: { files?: ModerationFile[] | null }) {
             key={file.path}
             style={styles.doc}
             activeOpacity={0.75}
-            onPress={async () => openDocument(await signModerationFile(file.path))}
+            onPress={async () => 
+              openDocument(await signModerationFile(file.path), file.name)
+            }
           >
             <Ionicons name="document-text-outline" size={18} color="#3F6B5B" />
             <Text style={styles.docName} numberOfLines={1}>
@@ -186,6 +195,10 @@ export function FilesList({ files }: { files?: ModerationFile[] | null }) {
             <Ionicons name="download-outline" size={16} color="#69B78D" />
           </TouchableOpacity>
         ))}
+
+      {purged > 0 && (
+        <Text style={styles.note}>{t("files.expired", { N: purged })}</Text>
+      )}
 
       {viewerAt !== null && (
         <PhotoViewer
@@ -259,6 +272,7 @@ const styles = StyleSheet.create({
   },
 
   buttonText: { fontSize: 13.5, fontWeight: "600", color: "#3F6B5B" },
+  note: { fontSize: 12, lineHeight: 16, color: "#7E988B", marginTop: 8 },
   error: { fontSize: 12.5, color: "#C05B4D", marginTop: 8 },
 
   doc: {

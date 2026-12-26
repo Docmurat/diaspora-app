@@ -196,7 +196,7 @@ async function enrichFeedItems(
   const attachmentsReq = Promise.resolve(
     supabase
       .from("help_attachments")
-      .select("post_id, is_hidden, mime_type, storage_path, created_at")
+      .select("post_id, is_hidden, mime_type, storage_path, purged_at")
       .in("post_id", postIds)
       .eq("is_hidden", false)
       .order("created_at", { ascending: true }),
@@ -241,13 +241,9 @@ async function enrichFeedItems(
     const { data: attachments } = await attachmentsReq;
 
     const wanted: { postId: string; path: string }[] = [];
-    const ttlEdge =
-      Date.now() - HELP_ATTACHMENT_TTL_DAYS * 24 * 60 * 60 * 1000;
-
     for (const a of attachments || []) {
-      // Просроченные (старше 90 дней) в карточке не считаем — их уже нет
-      // или скоро не будет.
-      if (a.created_at && new Date(a.created_at).getTime() < ttlEdge) continue;
+      // Стёртые по сроку хранения в карточке не считаем.
+      if (a.purged_at) continue;
       if ((a.mime_type || "").startsWith("image/")) {
         const n = (photoCountByPost.get(a.post_id) || 0) + 1;
         photoCountByPost.set(a.post_id, n);
@@ -773,11 +769,12 @@ export type HelpAttachmentItem = {
   isImage: boolean; // фото — в коллаж, остальное — строкой с именем
   isHidden: boolean;
   signedUrl: string | null;
-  expired: boolean; // старше 90 дней — срок хранения истёк (Веха 56)
+  expired: boolean; // стёрт по сроку хранения
 };
 
-// Срок хранения вложений Стены — 90 дней, как в чате (решение владельца).
-export const HELP_ATTACHMENT_TTL_DAYS = 90;
+// Сроки хранения вложений (90 дней; в архиве 30; вернули — 90 заново)
+// считает база, Веха 84: supabase/sql/veha84-file-retention.sql. Здесь
+// смотрим только на отметку purged_at — «файл уже стёрт».
 
 export type HelpPostDetails = {
   id: string;
@@ -847,7 +844,7 @@ export async function getHelpPost(postId: string): Promise<HelpPostDetails> {
     supabase
       .from("help_attachments")
       .select(
-        "id, storage_path, file_name, mime_type, file_size, is_hidden, created_at",
+        "id, storage_path, file_name, mime_type, file_size, is_hidden, purged_at",
       )
       .eq("post_id", postId)
       .order("created_at", { ascending: true }),
@@ -882,9 +879,7 @@ export async function getHelpPost(postId: string): Promise<HelpPostDetails> {
   try {
     const { data: rows } = await rowsReq;
 
-    const ttlEdge = Date.now() - HELP_ATTACHMENT_TTL_DAYS * 24 * 60 * 60 * 1000;
-    const isExpired = (row: any) =>
-      !!row.created_at && new Date(row.created_at).getTime() < ttlEdge;
+    const isExpired = (row: any) => !!row.purged_at;
 
     // Ссылки подписываем ПО ОДНОЙ, но параллельно (урок Вехи 54:
     // пакетная подпись на нашем хранилище отвечает 500). До 40 вложений
@@ -1220,7 +1215,7 @@ export async function archiveHelpPostByModerator(postId: string): Promise<void> 
 }
 
 // Удаление насовсем: комментарии, скрытый текст и строки вложений уходят
-// каскадом (база); файлы на полке приберёт 90-дневный чистильщик.
+// каскадом (база); файлы с полки сотрёт ночной уборщик (Веха 84).
 export async function deleteHelpPost(postId: string): Promise<void> {
   const { data, error } = await supabase
     .from("help_posts")

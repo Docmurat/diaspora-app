@@ -934,6 +934,22 @@ export const STRINGS: Record<string, Entry> = {
   },
   "chat.attach.photo": { ru: "Фото", en: "Photo", kb: "Сурат" },
   "chat.attach.doc": { ru: "Документ", en: "Document", kb: "Документ" },
+  // Веха 84. Карачаевский — от владельца (пока русский).
+  "files.keepNote": {
+    ru: "Фото и документы хранятся 90 дней. Важное сохраните себе.",
+    en: "Photos and documents are kept for 90 days. Save anything important.",
+    kb: null,
+  },
+  "files.keepNoteAdmin": {
+    ru: "Файлы в обращениях хранятся 30 дней. Важное сохраните себе.",
+    en: "Files in requests are kept for 30 days. Save anything important.",
+    kb: null,
+  },
+  "files.expired": {
+    ru: "Срок хранения файлов истёк ({N})",
+    en: "Files have expired ({N})",
+    kb: null,
+  },
   "chat.attach.photoGone": {
     ru: "Фото недоступно",
     en: "Photo unavailable",
@@ -1135,8 +1151,8 @@ export const STRINGS: Record<string, Entry> = {
   "post.member": { ru: "Участник", en: "Member", kb: "Адам" },
   "post.done": { ru: "✓ Завершено", en: "✓ Completed", kb: "✓ Бошалды" },
   "post.archivedNote": {
-    ru: "Пост завершён и убран в архив: читать можно, писать нельзя.",
-    en: "The post is completed and archived: you can read it, but not write.",
+    ru: "Пост завершён и убран в архив: читать можно, писать нельзя. Фото и документы хранятся в архиве 30 дней.",
+    en: "The post is completed and archived: you can read it, but not write. Photos and documents are kept in the archive for 30 days.",
     kb: "Пост бошалгъанды эмда архивге салыннганды: окъургъа боллукъду, джазаргъа болмайды.",
   },
   "post.blockedOwn": {
@@ -1150,8 +1166,8 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Себеб",
   },
   "post.attachExpired": {
-    ru: "Срок хранения вложений истёк ({N}) — файлы хранятся 90 дней.",
-    en: "The attachments have expired ({N}) — files are kept for 90 days.",
+    ru: "Срок хранения вложений истёк ({N}). Файлы хранятся 90 дней, в архиве — 30.",
+    en: "The attachments have expired ({N}). Files are kept for 90 days, or 30 days in the archive.",
     kb: "Файлланы сакълау заманы бошалды ({N}) — файлла 90 кюн сакъланадыла.",
   },
   "post.hiddenTitle": {

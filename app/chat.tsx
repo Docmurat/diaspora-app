@@ -1068,11 +1068,12 @@ export default function ChatScreen() {
   const openAttachment = async (
     url?: string | null,
     path?: string | null,
+    name?: string | null,
   ) => {
     // Переписка из памяти телефона: ссылки ещё нет — получаем по нажатию.
     const ready = url || (path ? await getAttachmentUrl(path) : null);
     if (ready) {
-      openDocument(ready);
+      openDocument(ready, name);
       return;
     }
     showOfflineNote();
@@ -1099,6 +1100,9 @@ export default function ChatScreen() {
         <Reanimated.View style={[styles.emptyWrap, kb.centerStyle]}>
           <Text style={styles.emptyTitle}>{t("chats.noMessagesPreview")}</Text>
           <Text style={styles.emptySubtext}>{t("chat.empty.hint")}</Text>
+          <Text style={[styles.emptySubtext, { marginTop: 10 }]}>
+            {t("files.keepNote")}
+          </Text>
         </Reanimated.View>
       ) : (
         groupedMessages.map((message) => (
@@ -1241,6 +1245,7 @@ export default function ChatScreen() {
                     openAttachment(
                       message.attachmentUrl,
                       message.attachment_path,
+                      message.attachment_name,
                     )
                   }
                 >
@@ -1746,6 +1751,11 @@ export default function ChatScreen() {
                       {t("chat.attach.doc")}
                     </Text>
                   </TouchableOpacity>
+
+                  <View style={styles.menuDivider} />
+                  <Text style={styles.attachMenuNote}>
+                    {t("files.keepNote")}
+                  </Text>
                 </View>
               )}
 
@@ -2415,6 +2425,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 12,
     paddingHorizontal: 16,
+  },
+
+  attachMenuNote: {
+    maxWidth: 210,
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#7E988B",
+    paddingHorizontal: 16,
+    paddingVertical: 9,
   },
 
   attachMenuItemText: {

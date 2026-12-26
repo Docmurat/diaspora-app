@@ -20,6 +20,7 @@ export type ModerationFile = {
   name: string;
   size: number | null;
   type: "image" | "file";
+  purged?: boolean; // стёрт по сроку хранения (Веха 84)
 };
 
 export type PickedFile = {
