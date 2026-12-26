@@ -56,14 +56,15 @@ import {
   normalizeBirthDate,
 } from "../store/user";
 import { missingFieldsText } from "../lib/missingFields";
+import FormTitle from "../components/FormTitle";
 import BioHint from "../components/BioHint";
 import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
 import {
   cleanWorkplaces,
-  parseWorkplaces,
-  Workplace,
   WorkplaceFields,
+  WorkplaceRow,
+  workplacesForForm,
   workplacesProblem,
 } from "../components/workplaces";
 
@@ -119,7 +120,7 @@ export default function EditProfileScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
-  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
+  const [workplaces, setWorkplaces] = useState<WorkplaceRow[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [extraInfo, setExtraInfo] = useState("");
@@ -158,7 +159,7 @@ export default function EditProfileScreen() {
         setHasWhatsapp(profile.has_whatsapp ?? false);
         setBirthDateInput(formatBirthDateForInput(profile.birth_date || ""));
         setLocations(parseLocations(profile.country, profile.city));
-        setWorkplaces(parseWorkplaces((profile as any).workplaces));
+        setWorkplaces(workplacesForForm((profile as any).workplaces, profile.city));
         setCategory(profile.category || "");
         setProfession(profile.profession || "");
         setBio(profile.bio || "");
@@ -630,6 +631,8 @@ export default function EditProfileScreen() {
               setError("");
             }}
           />
+
+          <FormTitle>{t("form.occupation")}</FormTitle>
 
           <TouchableOpacity
             activeOpacity={0.85}

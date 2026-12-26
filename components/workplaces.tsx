@@ -1,9 +1,11 @@
 // МЕСТО РАБОТЫ (Веха 85): до трёх, у каждого — название и СВОЙ город.
 // База: users.workplaces = [{org, city}], пусто — не указано.
 // Поле необязательное везде. Подсказок к названию нет (решение
-// владельца). Город НЕ вписывают, а выбирают из городов, указанных выше
-// в анкете (Веха 86): иначе там «Москва», а здесь «Месква».
+// владельца). Город выбирают кнопкой из городов анкеты, а кто работает
+// удалённо — нажимает «Другой город» и вписывает его с подсказками
+// (Веха 86): в «Где можно меня найти?» такой город не попадает.
 
+import { useEffect } from "react";
 import {
   Platform,
   StyleSheet,
@@ -13,10 +15,18 @@ import {
   View,
 } from "react-native";
 
-import { geoKey } from "../lib/geo";
+import {
+  canonicalCity,
+  geoKey,
+  loadCommunityCities,
+  suggestCities,
+} from "../lib/geo";
 import { t, useLanguage } from "../services/i18nService";
+import SuggestField from "./SuggestField";
 
 export type Workplace = { org: string; city: string };
+// В форме: other — город не из анкеты («Другой город»).
+export type WorkplaceRow = Workplace & { other?: boolean };
 export const MAX_WORKPLACES = 3;
 
 const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
@@ -32,49 +42,65 @@ export function parseWorkplaces(value: unknown): Workplace[] {
     .filter((item) => item.org);
 }
 
-// Город места работы по списку городов анкеты. Город один — он и есть;
-// выбранный город из анкеты убрали или переписали — пусто, выбрать снова.
-function pickCity(city: string, cities: string[]): string {
+// База → форма. Город, которого нет среди городов анкеты, — «другой».
+export function workplacesForForm(
+  value: unknown,
+  profileCity?: string | null,
+): WorkplaceRow[] {
+  const cities = String(profileCity || "")
+    .split(",")
+    .map(geoKey);
+  return parseWorkplaces(value).map((item) => ({
+    ...item,
+    other: !!item.city && !cities.includes(geoKey(item.city)),
+  }));
+}
+
+// Город места работы. Другой — как вписали; в анкете один город — он и
+// есть; выбранный город из анкеты убрали — пусто, выбрать снова.
+function pickCity(row: WorkplaceRow, cities: string[]): string {
+  if (row.other) return canonicalCity(row.city);
   if (cities.length === 1) return cities[0];
-  return cities.find((item) => geoKey(item) === geoKey(city)) ?? "";
+  return cities.find((item) => geoKey(item) === geoKey(row.city)) ?? "";
 }
 
 // Форма → база. Строка без названия — не в счёт.
 export function cleanWorkplaces(
-  places: Workplace[],
+  places: WorkplaceRow[],
   cities: string[],
 ): Workplace[] | null {
   const filled = places
-    .map((item) => ({ org: tidy(item.org), city: pickCity(item.city, cities) }))
+    .map((item) => ({ org: tidy(item.org), city: pickCity(item, cities) }))
     .filter((item) => item.org);
   return filled.length > 0 ? filled.slice(0, MAX_WORKPLACES) : null;
 }
 
 // Что не так — текст ошибки или null. Пусто — тоже хорошо.
 export function workplacesProblem(
-  places: Workplace[],
+  places: WorkplaceRow[],
   cities: string[],
 ): string | null {
   const letters = (value: string) =>
     new Set(value.toLowerCase().replace(/[^a-zа-яё0-9]/g, "")).size;
   for (const item of cleanWorkplaces(places, cities) || []) {
     if (letters(item.org) < 2) return t("work.error.org");
-    if (!item.city) return t("work.error.city");
+    if (letters(item.city) < 2) return t("work.error.city");
   }
   return null;
 }
 
-// «Клиника Шифа» или «Клиника Шифа · Черкесск». Город пишем, только
-// если он не совпадает с единственным городом, где человек живёт.
+// Для раскрытого профиля: «Клиника Шифа · Черкесск». Город не пишем, если
+// он у человека один и тот же — он уже стоит строкой выше, в «Где можно
+// меня найти?». В списке людей — только названия (решения 26.12.2026).
 export function formatWorkplace(
   place: Workplace,
-  homeCity?: string | null,
+  profileCity?: string | null,
 ): string {
-  const home = String(homeCity || "")
+  const cities = String(profileCity || "")
     .split(",")
     .map((city) => city.trim())
     .filter(Boolean);
-  const same = home.length === 1 && geoKey(home[0]) === geoKey(place.city);
+  const same = cities.length === 1 && geoKey(cities[0]) === geoKey(place.city);
   return same || !place.city ? place.org : `${place.org} · ${place.city}`;
 }
 
@@ -82,17 +108,18 @@ export function WorkplaceFields({
   places,
   onChange,
   cities,
-  hint = t("work.cityHint"),
 }: {
-  places: Workplace[];
-  onChange: (next: Workplace[]) => void;
+  places: WorkplaceRow[];
+  onChange: (next: WorkplaceRow[]) => void;
   cities: string[]; // города из анкеты (formCities)
-  hint?: string; // что делать, если нужного города нет
 }) {
   useLanguage();
+  useEffect(() => {
+    loadCommunityCities();
+  }, []);
 
-  const rows = places.length > 0 ? places : [{ org: "", city: "" }];
-  const update = (index: number, part: Partial<Workplace>) =>
+  const rows: WorkplaceRow[] = places.length > 0 ? places : [{ org: "", city: "" }];
+  const update = (index: number, part: Partial<WorkplaceRow>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...part } : row)));
 
   return (
@@ -123,17 +150,18 @@ export function WorkplaceFields({
             maxLength={120}
             onChangeText={(org) => update(index, { org })}
           />
-          {!!row.org.trim() && cities.length > 0 && (
+          {!!row.org.trim() && (
             <View style={styles.cityBlock}>
               <Text style={styles.cityLabel}>{t("work.cityPick")}</Text>
               <View style={styles.chips}>
                 {cities.map((city) => {
-                  const chosen = pickCity(row.city, cities) === city;
+                  const chosen =
+                    !row.other && pickCity(row, cities) === city;
                   return (
                     <TouchableOpacity
                       key={city}
                       activeOpacity={0.8}
-                      onPress={() => update(index, { city })}
+                      onPress={() => update(index, { city, other: false })}
                       style={[styles.chip, chosen && styles.chipChosen]}
                     >
                       <Text
@@ -147,15 +175,41 @@ export function WorkplaceFields({
                     </TouchableOpacity>
                   );
                 })}
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (!row.other) update(index, { city: "", other: true });
+                  }}
+                  style={[styles.chip, row.other && styles.chipChosen]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      row.other && styles.chipTextChosen,
+                    ]}
+                  >
+                    {t("work.otherCity")}
+                  </Text>
+                </TouchableOpacity>
               </View>
+
+              {row.other ? (
+                <View style={styles.otherField}>
+                  <SuggestField
+                    placeholder={t("work.ph.city")}
+                    value={row.city}
+                    onChange={(city) => update(index, { city })}
+                    onLeave={(city) => canonicalCity(city)}
+                    suggest={(text) => suggestCities(text)}
+                  />
+                </View>
+              ) : (
+                <Text style={styles.hint}>{t("work.remoteHint")}</Text>
+              )}
             </View>
           )}
         </View>
       ))}
-
-      {!!hint && rows.some((row) => !!row.org.trim()) && (
-        <Text style={styles.hint}>{hint}</Text>
-      )}
 
       {rows.length < MAX_WORKPLACES && !!rows[rows.length - 1].org.trim() && (
         <TouchableOpacity
@@ -227,9 +281,10 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 18,
     color: "#7E988B",
-    marginBottom: 14,
-    paddingHorizontal: 4,
+    marginTop: 8,
   },
+
+  otherField: { marginTop: 10, marginHorizontal: -4 },
 
   add: {
     alignSelf: "flex-start",

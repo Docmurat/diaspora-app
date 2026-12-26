@@ -25,6 +25,7 @@ import {
   suggestCountries,
 } from "../lib/geo";
 import { getLanguage, t, useLanguage } from "../services/i18nService";
+import FormTitle from "./FormTitle";
 import SuggestField from "./SuggestField";
 
 export type LocationPair = { country: string; city: string };
@@ -175,9 +176,9 @@ export function LocationFields({
 
   return (
     <View>
-      <Text style={s.title}>
-        {L("ГОРОДА, ГДЕ Я ЖИВУ И РАБОТАЮ", "CITIES WHERE I LIVE AND WORK")}
-      </Text>
+      <FormTitle>
+        {L("ГОРОДА, ГДЕ МОЖНО МЕНЯ НАЙТИ", "CITIES WHERE YOU CAN FIND ME")}
+      </FormTitle>
 
       {pairs.map((pair, index) => (
         <View key={index}>
@@ -231,16 +232,6 @@ export function LocationFields({
 }
 
 const s = StyleSheet.create({
-  title: {
-    fontSize: 10.5,
-    fontWeight: "600",
-    letterSpacing: 1.2,
-    color: "#719686",
-    marginTop: 4,
-    marginBottom: 8,
-    paddingHorizontal: 4,
-  },
-
   pairHeader: {
     flexDirection: "row",
     alignItems: "center",

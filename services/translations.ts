@@ -214,6 +214,11 @@ export const STRINGS: Record<string, Entry> = {
   },
   "register.title": { ru: "Регистрация", en: "Sign up", kb: "Джазылыу" },
   // Веха 85. Карачаевский — от владельца (пока русский).
+  "form.occupation": {
+    ru: "СФЕРА И ПРОФЕССИЯ",
+    en: "FIELD AND PROFESSION",
+    kb: null,
+  },
   "work.title": {
     ru: "Где вы работаете?",
     en: "Where do you work?",
@@ -269,14 +274,19 @@ export const STRINGS: Record<string, Entry> = {
     en: "Which city is this workplace in?",
     kb: null,
   },
-  "work.cityHint": {
-    ru: "Нет нужного города? Добавьте его выше, в «Города, где я живу и работаю».",
-    en: "City not listed? Add it above, under “Cities where I live and work”.",
+  "work.otherCity": {
+    ru: "Другой город",
+    en: "Another city",
     kb: null,
   },
-  "work.otherCity": {
-    ru: "Нет нужного города? Добавить",
-    en: "City not listed? Add it",
+  "work.remoteHint": {
+    ru: "Работаете удалённо или город не указан выше — нажмите «Другой город».",
+    en: "Working remotely, or the city is not listed above? Tap “Another city”.",
+    kb: null,
+  },
+  "work.ph.city": {
+    ru: "Город места работы",
+    en: "Workplace city",
     kb: null,
   },
   "work.banner": {
@@ -725,7 +735,11 @@ export const STRINGS: Record<string, Entry> = {
     kb: "Джукъ табылмады",
   },
   "profile.h.profession": { ru: "ПРОФЕССИЯ", en: "PROFESSION", kb: "УСТАЛЫКЪ" },
-  "profile.h.location": { ru: "ГОРОДА", en: "CITIES", kb: "ДЖЕР" },
+  "profile.h.location": {
+    ru: "ГДЕ МОЖНО МЕНЯ НАЙТИ?",
+    en: "WHERE CAN YOU FIND ME?",
+    kb: null,
+  },
   "profile.h.email": { ru: "ПОЧТА", en: "EMAIL", kb: "ПОЧТА" },
   "profile.h.phone": { ru: "ТЕЛЕФОН", en: "PHONE", kb: "ТЕЛЕФОН" },
   "profile.h.contacts": { ru: "СВЯЗЬ", en: "CONTACTS", kb: "БАЙЛАМЛЫКЪ" },

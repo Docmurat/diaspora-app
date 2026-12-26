@@ -621,6 +621,23 @@ export default function ProfileScreen() {
             <Text style={styles.infoText}>{user.profession || "—"}</Text>
           </TouchableOpacity>
 
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onLongPress={() =>
+              handleCopyText(
+                copyLabel("profile.h.location"),
+                formatLocations(user.country, user.city),
+              )
+            }
+            delayLongPress={300}
+            style={styles.infoBlock}
+          >
+            <Text style={styles.infoTitle}>{t("profile.h.location")}</Text>
+            <Text style={styles.infoText}>
+              {formatLocations(user.country, user.city) || "—"}
+            </Text>
+          </TouchableOpacity>
+
           {parseWorkplaces((user as any).workplaces).length > 0 && (
             <TouchableOpacity
               activeOpacity={0.9}
@@ -643,23 +660,6 @@ export default function ProfileScreen() {
               ))}
             </TouchableOpacity>
           )}
-
-          <TouchableOpacity
-            activeOpacity={0.9}
-            onLongPress={() =>
-              handleCopyText(
-                copyLabel("profile.h.location"),
-                formatLocations(user.country, user.city),
-              )
-            }
-            delayLongPress={300}
-            style={styles.infoBlock}
-          >
-            <Text style={styles.infoTitle}>{t("profile.h.location")}</Text>
-            <Text style={styles.infoText}>
-              {formatLocations(user.country, user.city) || "—"}
-            </Text>
-          </TouchableOpacity>
 
           <TouchableOpacity
             activeOpacity={0.9}

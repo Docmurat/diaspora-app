@@ -32,6 +32,7 @@ import {
   locationsValid,
   parseLocations,
 } from "../components/locations";
+import FormTitle from "../components/FormTitle";
 import { Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
@@ -49,9 +50,9 @@ import {
 import { formatBirthDateForInput, normalizeBirthDate } from "../store/user";
 import {
   cleanWorkplaces,
-  parseWorkplaces,
-  Workplace,
   WorkplaceFields,
+  WorkplaceRow,
+  workplacesForForm,
   workplacesProblem,
 } from "../components/workplaces";
 
@@ -104,7 +105,7 @@ export default function ModerationEditProfileScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
-  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
+  const [workplaces, setWorkplaces] = useState<WorkplaceRow[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [extraInfo, setExtraInfo] = useState("");
@@ -139,7 +140,7 @@ export default function ModerationEditProfileScreen() {
       setHasWhatsapp(data.has_whatsapp ?? false);
       setBirthDateInput(formatBirthDateForInput(data.birth_date || ""));
       setLocations(parseLocations(data.country, data.city));
-      setWorkplaces(parseWorkplaces((data as any).workplaces));
+      setWorkplaces(workplacesForForm((data as any).workplaces, data.city));
       setCategory(data.category || "");
       setProfession(data.profession || "");
       setBio(data.bio || "");
@@ -463,6 +464,8 @@ export default function ModerationEditProfileScreen() {
               setError("");
             }}
           />
+
+          <FormTitle>СФЕРА И ПРОФЕССИЯ</FormTitle>
 
           <TouchableOpacity
             style={styles.selectField}

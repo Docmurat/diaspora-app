@@ -53,7 +53,7 @@ import { useSmartKeyboard } from "../../lib/useSmartKeyboard";
 import { t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import CachedImage from "../../components/CachedImage";
-import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
+import { parseWorkplaces } from "../../components/workplaces";
 import { searchLocally } from "../../lib/peopleSearch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -699,7 +699,10 @@ export default function HomeScreen() {
               ? getAgeFromBirthDate(user.birth_date)
               : "";
 
-            const work = parseWorkplaces(user.workplaces)[0];
+            // Все места работы через запятую, без городов.
+            const work = parseWorkplaces(user.workplaces)
+              .map((item) => item.org)
+              .join(", ");
 
             return (
               <>
@@ -744,8 +747,8 @@ export default function HomeScreen() {
                               size={13}
                               color="#7E988B"
                             />
-                            <Text style={styles.workText} numberOfLines={1}>
-                              {formatWorkplace(work, user.city)}
+                            <Text style={styles.workText} numberOfLines={2}>
+                              {work}
                             </Text>
                           </View>
                         )}

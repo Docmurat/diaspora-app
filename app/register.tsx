@@ -44,13 +44,14 @@ import { formatBirthDateInput, normalizeBirthDate } from "../store/user";
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import { tidyHandle } from "../services/contactsService";
 import { missingFieldsText } from "../lib/missingFields";
+import FormTitle from "../components/FormTitle";
 import BioHint from "../components/BioHint";
 import { profileProblem } from "../lib/profileRules";
 import PrimaryButton from "../components/PrimaryButton";
 import {
   cleanWorkplaces,
-  Workplace,
   WorkplaceFields,
+  WorkplaceRow,
   workplacesProblem,
 } from "../components/workplaces";
 const categories = [
@@ -161,8 +162,7 @@ export default function RegisterScreen() {
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
-  const [workplaces, setWorkplaces] = useState<Workplace[]>([]);
-  const [moreCities, setMoreCities] = useState(false); // шаг 4: правим города
+  const [workplaces, setWorkplaces] = useState<WorkplaceRow[]>([]);
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [avatarUri, setAvatarUri] = useState("");
@@ -451,19 +451,6 @@ export default function RegisterScreen() {
   const handleRegister = async (skipWork: boolean) => {
     if (submitting) return;
     if (step3Problem()) return;
-
-    // Города можно поправить и на шаге 4 — проверяем ещё раз.
-    if (!locationsValid(locations)) {
-      setError(
-        missingFieldsText([{ ok: false, labels: LOCATION_LABELS }]),
-      );
-      return;
-    }
-    const cityProblem = profileProblem({ locations });
-    if (cityProblem) {
-      setError(cityProblem);
-      return;
-    }
 
     const workProblem = skipWork ? null : workplacesProblem(workplaces, formCities(locations));
     if (workProblem) {
@@ -829,6 +816,8 @@ export default function RegisterScreen() {
 
         {step === 3 && (
           <>
+            <FormTitle>{t("form.occupation")}</FormTitle>
+
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
                 placeholder={t("register.ph.category")}
@@ -1114,30 +1103,7 @@ export default function RegisterScreen() {
                 setError("");
               }}
               cities={formCities(locations)}
-              hint=""
             />
-
-            {/* Города указаны на шаге 1. Работает в другом — добавляет
-                его прямо здесь, без возврата к началу. */}
-            {moreCities ? (
-              <LocationFields
-                pairs={locations}
-                onChange={(next) => {
-                  setLocations(next);
-                  setError("");
-                }}
-              />
-            ) : (
-              !!cleanWorkplaces(workplaces, formCities(locations)) && (
-                <TouchableOpacity
-                  onPress={() => setMoreCities(true)}
-                  activeOpacity={0.8}
-                  style={styles.otherCity}
-                >
-                  <Text style={styles.workBackText}>{t("work.otherCity")}</Text>
-                </TouchableOpacity>
-              )
-            )}
 
             {!!error && <Text style={styles.error}>{error}</Text>}
 
@@ -1481,8 +1447,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginBottom: 20,
   },
-
-  otherCity: { alignSelf: "flex-start", marginBottom: 16, padding: 4 },
 
   workBack: { alignSelf: "center", marginTop: 16, padding: 6 },
 
