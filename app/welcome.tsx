@@ -34,6 +34,7 @@ import { useResumeSession } from "../lib/useResumeSession";
 import { useStackRoot } from "../lib/useStackRoot";
 import { ui } from "../lib/uiScale";
 import { C, barStyle, blurTint } from "../lib/theme";
+import { logoMountain } from "../lib/defaultAvatar";
 
 function useDrift(duration: number, delay = 0) {
   const v = useRef(new Animated.Value(0)).current;
@@ -293,7 +294,7 @@ export default function WelcomeScreen() {
 
       <View style={styles.content}>
         <Image
-          source={require("../assets/Logo-start.png")}
+          source={logoMountain}
           style={{
             width: logoWidth,
             height: logoHeight,

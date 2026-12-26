@@ -17,6 +17,7 @@ import { MingiBackground, Tekmet } from "../components/mingi";
 import { t } from "../services/i18nService";
 import { useStackRoot } from "../lib/useStackRoot";
 import { C } from "../lib/theme";
+import { logoMountain } from "../lib/defaultAvatar";
 const SPLASH_DURATION_MS = 3000;
 
 export default function SplashScreen() {
@@ -43,7 +44,7 @@ export default function SplashScreen() {
     <MingiBackground idPrefix="sp">
       <View style={styles.content}>
         <Image
-          source={require("../assets/Logo-start.png")}
+          source={logoMountain}
           style={{
             width: logoWidth,
             height: logoHeight,
