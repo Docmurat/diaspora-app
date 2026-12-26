@@ -60,6 +60,8 @@ import {
   MESSAGES_PAGE,
   ReplyPreview,
   deleteMyMessage,
+  EDIT_WINDOW_MS,
+  editMyMessage,
   getAttachmentUrl,
   getMessages,
   getOlderMessages,
@@ -75,6 +77,7 @@ import { getSessionUser } from "../lib/authFast";
 import CachedImage from "../components/CachedImage";
 import { readDraft, saveDraft } from "../lib/chatDrafts";
 import { copyText } from "../lib/copyText";
+import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -188,8 +191,14 @@ export default function ChatScreen() {
   const [peerReadAt, setPeerReadAt] = useState<string | null>(null);
   // Черновик (25.12.2026): неотправленный текст хранится на телефоне и
   // возвращается в поле при следующем открытии чата.
+  // «Изменить» (Веха 87): правим это сообщение прямо в поле ввода. То,
+  // что было в поле до этого, ждёт в beforeEditRef и потом вернётся.
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const beforeEditRef = useRef("");
   const inputRef = useRef("");
-  inputRef.current = input;
+  // Черновиком сохраняем только свой новый текст, не правку.
+  inputRef.current = editing ? beforeEditRef.current : input;
+  useWebAutoGrow(textInputRef, input);
   const draftLoadedRef = useRef(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -803,7 +812,10 @@ export default function ChatScreen() {
   // …сохраняем, пока печатают (через полсекунды тишины)…
   useEffect(() => {
     if (isDemoDialog || !otherUserId || !draftLoadedRef.current) return;
-    const timer = setTimeout(() => saveDraft(otherUserId, input), 500);
+    const timer = setTimeout(
+      () => saveDraft(otherUserId, inputRef.current),
+      500,
+    );
     return () => clearTimeout(timer);
   }, [input, otherUserId]);
 
@@ -824,6 +836,11 @@ export default function ChatScreen() {
       return;
     }
     if (sending || uploading || !chatId || !input.trim()) {
+      return;
+    }
+
+    if (editing) {
+      await saveEdit(editing);
       return;
     }
 
@@ -862,8 +879,76 @@ export default function ChatScreen() {
     setMessageMenu({ message, mine, pageY });
   };
 
+  // Изменить можно своё текстовое сообщение в первые 5 минут.
+  const canEdit = (message: ChatMessage, mine: boolean) =>
+    mine &&
+    canWrite &&
+    !message.is_deleted &&
+    !message.attachment_type &&
+    Date.now() - new Date(message.created_at).getTime() < EDIT_WINDOW_MS;
+
+  const startEdit = (message: ChatMessage) => {
+    setMessageMenu(null);
+    if (isDemoDialog) {
+      setAttachError(demoOffText);
+      return;
+    }
+    if (!editing) beforeEditRef.current = input;
+    setReplyTo(null);
+    setAttachError("");
+    setEditing(message);
+    setInput(message.text);
+    setTimeout(() => textInputRef.current?.focus(), 60);
+  };
+
+  const stopEdit = () => {
+    setEditing(null);
+    setInput(beforeEditRef.current);
+    beforeEditRef.current = "";
+    setAttachError("");
+  };
+
+  const saveEdit = async (message: ChatMessage) => {
+    const text = input.trim();
+    if (text === message.text) {
+      stopEdit();
+      return;
+    }
+    setSending(true);
+    setAttachError("");
+    try {
+      const result = await editMyMessage(message.id, text);
+      if (result !== "ok") {
+        // Правку не стираем: её можно скопировать и отправить заново.
+        setAttachError(
+          t(result === "late" ? "chat.edit.late" : "post.error.action"),
+        );
+        return;
+      }
+      setMessages((prev) => {
+        const next = prev.map((m) => {
+          if (m.id === message.id) {
+            return { ...m, text, edited_at: new Date().toISOString() };
+          }
+          if (m.reply_to === message.id && m.replyPreview) {
+            return { ...m, replyPreview: { ...m.replyPreview, text } };
+          }
+          return m;
+        });
+        persistDialog(next);
+        return next;
+      });
+      stopEdit();
+    } catch {
+      setAttachError(t("post.error.action"));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const startReply = (message: ChatMessage) => {
     setMessageMenu(null);
+    if (editing) stopEdit();
     setReplyTo(message);
     // Дать полоске с цитатой встать на место, потом — клавиатуру.
     setTimeout(() => textInputRef.current?.focus(), 60);
@@ -886,6 +971,7 @@ export default function ChatScreen() {
     try {
       await deleteMyMessage(message);
       if (replyTo?.id === message.id) setReplyTo(null);
+      if (editing?.id === message.id) stopEdit();
       setMessages((prev) => {
         const next = prev.map((m) => {
           if (m.id === message.id) return { ...m, is_deleted: true, text: "" };
@@ -1309,6 +1395,9 @@ export default function ChatScreen() {
                   message.mine && styles.myMessageTime,
                 ]}
               >
+                {message.edited_at && !message.is_deleted
+                  ? `${t("chat.msg.edited")} · `
+                  : ""}
                 {formatTime(message.created_at)}
               </Text>
             </Pressable>
@@ -1595,7 +1684,7 @@ export default function ChatScreen() {
                   styles.messagesContainer,
                   messages.length === 0 && styles.messagesContainerEmpty,
                   // Полоска с цитатой над полем не закрывает последнее.
-                  !!replyTo && styles.messagesContainerReply,
+                  (!!replyTo || !!editing) && styles.messagesContainerReply,
                 ]}
                 onLayout={(e) => {
                   const h = e.nativeEvent.layout.height;
@@ -1784,12 +1873,33 @@ export default function ChatScreen() {
                 </View>
               )}
 
+              {/* Правим сообщение: крестик — оставить как было. */}
+              {editing && (
+                <View style={styles.replyBar}>
+                  <Ionicons name="pencil-outline" size={18} color="#69B78D" />
+                  <View style={styles.replyBarInfo}>
+                    <Text style={styles.quoteName} numberOfLines={1}>
+                      {t("chat.edit.title")}
+                    </Text>
+                    <Text style={styles.quoteText} numberOfLines={1}>
+                      {editing.text}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    onPress={stopEdit}
+                  >
+                    <Ionicons name="close" size={20} color="#96AC9E" />
+                  </TouchableOpacity>
+                </View>
+              )}
+
               <View style={styles.inputCapsule}>
                 {/* Скрепка. Пока файл летит на сервер — крутилка. */}
                 <TouchableOpacity
                   style={styles.attachButton}
                   activeOpacity={0.7}
-                  disabled={uploading || sending}
+                  disabled={uploading || sending || !!editing}
                   onPress={() =>
                     isDemoDialog
                       ? setAttachError(demoOffText)
@@ -1808,6 +1918,7 @@ export default function ChatScreen() {
                   placeholder={t("chat.inputPh")}
                   placeholderTextColor="#8FA79A"
                   style={styles.input}
+                  {...oneRow}
                   value={input}
                   onChangeText={setInput}
                   multiline
@@ -1840,7 +1951,7 @@ export default function ChatScreen() {
                   activeOpacity={0.85}
                 >
                   <Text style={styles.sendButtonText}>
-                    {sending ? "…" : "→"}
+                    {sending ? "…" : editing ? "✓" : "→"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1871,10 +1982,15 @@ export default function ChatScreen() {
               {
                 top: Math.min(
                   Math.max(
-                    messageMenu.pageY - (messageMenu.mine ? 168 : 122),
+                    messageMenu.pageY -
+                      (messageMenu.mine
+                        ? canEdit(messageMenu.message, true)
+                          ? 214
+                          : 168
+                        : 122),
                     insets.top + 64,
                   ),
-                  winH - 240,
+                  winH - 290,
                 ),
               },
             ]}
@@ -1902,6 +2018,19 @@ export default function ChatScreen() {
                 >
                   <Ionicons name="copy-outline" size={19} color="#3F6B5B" />
                   <Text style={styles.menuItemText}>{t("inv.copy")}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+            {canEdit(messageMenu.message, messageMenu.mine) && (
+              <>
+                <View style={styles.menuDivider} />
+                <TouchableOpacity
+                  style={styles.messageMenuItem}
+                  activeOpacity={0.7}
+                  onPress={() => startEdit(messageMenu.message)}
+                >
+                  <Ionicons name="pencil-outline" size={19} color="#3F6B5B" />
+                  <Text style={styles.menuItemText}>{t("chat.msg.edit")}</Text>
                 </TouchableOpacity>
               </>
             )}

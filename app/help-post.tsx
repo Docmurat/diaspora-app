@@ -70,6 +70,7 @@ import { subscribeToChanges } from "../services/liveService";
 import { t, tCategory, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
 import PhotoViewer from "../components/PhotoViewer";
+import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
@@ -206,6 +207,7 @@ export default function HelpPostScreen() {
   const [error, setError] = useState("");
 
   const [input, setInput] = useState("");
+  useWebAutoGrow(inputRef, input);
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState<HelpCommentItem | null>(null);
   const [actionError, setActionError] = useState("");
@@ -1313,6 +1315,7 @@ export default function HelpPostScreen() {
                   placeholder={replyTo ? t("post.replyPh") : t("post.commentPh")}
                   placeholderTextColor="#8FA79A"
                   style={styles.input}
+                  {...oneRow}
                   value={input}
                   onChangeText={setInput}
                   multiline

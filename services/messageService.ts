@@ -10,6 +10,7 @@ export type ChatMessage = {
   created_at: string;
   updated_at: string;
   is_deleted: boolean;
+  edited_at?: string | null; // «изменено» (Веха 87)
   // Вложение (пусто у обычных текстовых сообщений).
   attachment_path: string | null;
   attachment_type: "image" | "file" | null;
@@ -75,6 +76,7 @@ const MESSAGE_FIELDS = `
   created_at,
   updated_at,
   is_deleted,
+  edited_at,
   attachment_path,
   attachment_type,
   attachment_name,
@@ -378,6 +380,22 @@ export async function sendAttachmentMessage(
   }
 
   return data as ChatMessage;
+}
+
+// Изменить СВОЁ текстовое сообщение (Веха 87): предлагаем первые 5
+// минут, база принимает ещё 2 минуты сверху — дописать начатое.
+export const EDIT_WINDOW_MS = 5 * 60 * 1000;
+
+export async function editMyMessage(
+  messageId: string,
+  text: string,
+): Promise<"ok" | "late" | "denied"> {
+  const { data, error } = await supabase.rpc("edit_my_message", {
+    p_message_id: messageId,
+    p_text: text,
+  });
+  if (error) throw new Error(error.message);
+  return data as "ok" | "late" | "denied";
 }
 
 // Удалить СВОЁ сообщение у обоих (Веха 81). Всё делает функция базы:

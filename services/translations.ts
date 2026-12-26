@@ -1027,6 +1027,27 @@ export const STRINGS: Record<string, Entry> = {
     en: "Type a message…",
     kb: "Письмо джазыгъыз…",
   },
+  // Веха 87. Карачаевский — от владельца (пока русский).
+  "chat.msg.edit": {
+    ru: "Изменить",
+    en: "Edit",
+    kb: null,
+  },
+  "chat.msg.edited": {
+    ru: "изменено",
+    en: "edited",
+    kb: null,
+  },
+  "chat.edit.title": {
+    ru: "Изменение сообщения",
+    en: "Edit message",
+    kb: null,
+  },
+  "chat.edit.late": {
+    ru: "Прошло больше 5 минут — сообщение уже нельзя изменить",
+    en: "More than 5 minutes have passed — the message can no longer be edited",
+    kb: null,
+  },
   "chat.msg.deleted": {
     ru: "Сообщение удалено",
     en: "Message deleted",
