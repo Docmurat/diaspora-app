@@ -58,6 +58,7 @@ const CATEGORY_LABELS: Record<string, { en: string | null; kb: string | null }> 
   "Наука и исследования": { en: "Science & Research", kb: "Илму эмда тинтиуле" },
   "Спорт и здоровье": { en: "Sports & Health", kb: "Спорт эмда саулукъ" },
   "Дом и быт": { en: "Home & Household", kb: "Юй эмда турмуш" },
+  "Студент": { en: "Student", kb: "Студент" },
   "Другое": { en: "Other", kb: "Башха" },
 };
 function t(

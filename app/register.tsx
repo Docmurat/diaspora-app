@@ -55,26 +55,9 @@ import {
   workplacesProblem,
 } from "../components/workplaces";
 import GrowingInput from "../components/GrowingInput";
+import { HELP_CATEGORIES as categories, STUDENT_CATEGORY } from "../services/helpService";
 import { C, barStyle } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
-const categories = [
-  "Медицина",
-  "Юриспруденция",
-  "Образование",
-  "IT и технологии",
-  "Бизнес и финансы",
-  "Строительство и недвижимость",
-  "Логистика и транспорт",
-  "Услуги и сервис",
-  "Маркетинг и медиа",
-  "Дизайн и творчество",
-  "Государственная служба",
-  "Наука и исследования",
-  "Спорт и здоровье",
-  "Дом и быт",
-  "Другое",
-];
-
 const professions = [
   "Стоматолог",
   "Терапевт",
@@ -101,6 +84,7 @@ const professions = [
   "Тренер",
   "Исследователь",
   "Госслужащий",
+  "Студент",
 ];
 
 const LOCATION_LABELS = ["Страна", "Город"];
@@ -164,6 +148,8 @@ export default function RegisterScreen() {
   ]);
   const [category, setCategory] = useState("");
   const [profession, setProfession] = useState("");
+  const isStudent =
+    category.trim().toLowerCase() === STUDENT_CATEGORY.toLowerCase();
   const [bio, setBio] = useState("");
   const [workplaces, setWorkplaces] = useState<WorkplaceRow[]>([]);
   const [telegram, setTelegram] = useState("");
@@ -860,7 +846,7 @@ export default function RegisterScreen() {
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
-                placeholder={t("register.ph.profession")}
+                placeholder={t(isStudent ? "register.ph.studentOf" : "register.ph.profession")}
                 placeholderTextColor={C.placeholder}
                 style={styles.input}
                 value={profession}
@@ -1095,11 +1081,12 @@ export default function RegisterScreen() {
             большая кнопка, как «Готово» (решение владельца, Веха 85). */}
         {step === 4 && (
           <>
-            <Text style={styles.workTitle}>{t("work.title")}</Text>
+            <Text style={styles.workTitle}>{t(isStudent ? "work.titleStudent" : "work.title")}</Text>
             <Text style={styles.workOptional}>{t("work.optional")}</Text>
             <Text style={styles.workHint}>{t("work.hint")}</Text>
 
             <WorkplaceFields
+              student={isStudent}
               places={workplaces}
               onChange={(next) => {
                 setWorkplaces(next);

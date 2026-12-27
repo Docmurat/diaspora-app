@@ -34,7 +34,7 @@ import {
   isFavoriteInDb,
   removeFavoriteFromDb,
 } from "../services/favoritesService";
-import { SENSITIVE_CATEGORIES } from "../services/helpService";
+import { SENSITIVE_CATEGORIES, STUDENT_CATEGORY } from "../services/helpService";
 import {
   assignModerator,
   blockUser,
@@ -1215,7 +1215,7 @@ export default function UserProfileScreen() {
               style={styles.infoBlock}
             >
               <HoloEdge rich of={styles.infoBlock} />
-              <Text style={styles.infoTitle}>{t("profile.h.work")}</Text>
+              <Text style={styles.infoTitle}>{t(user.category === STUDENT_CATEGORY ? "work.labelStudent" : "profile.h.work")}</Text>
               {parseWorkplaces((user as any).workplaces).map((item, index) => (
                 <Text key={index} style={styles.infoText}>
                   {formatWorkplace(item, user.city)}

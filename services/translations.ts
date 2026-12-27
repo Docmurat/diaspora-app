@@ -224,6 +224,21 @@ export const STRINGS: Record<string, Entry> = {
     en: "Where do you work?",
     kb: null,
   },
+  "work.labelStudent": {
+    ru: "МЕСТО УЧЁБЫ ИЛИ РАБОТЫ",
+    en: "PLACE OF STUDY OR WORK",
+    kb: null,
+  },
+  "work.titleStudent": {
+    ru: "Где вы учитесь или работаете?",
+    en: "Where do you study or work?",
+    kb: null,
+  },
+  "work.ph.orgStudent": {
+    ru: "Место учёбы или работы (название)",
+    en: "Place of study or work (name)",
+    kb: null,
+  },
   "work.optional": {
     ru: "Необязательно — можно пропустить и указать позже в профиле.",
     en: "Optional — you can skip this and add it later in your profile.",
@@ -436,6 +451,11 @@ export const STRINGS: Record<string, Entry> = {
     ru: "Профессия *",
     en: "Profession *",
     kb: "Усталыкъ *",
+  },
+  "register.ph.studentOf": {
+    ru: "Например: студент-медик *",
+    en: "E.g. medical student *",
+    kb: null,
   },
   "register.ph.bio": {
     ru: "Чем я могу быть полезен сообществу? *",
@@ -2932,7 +2952,7 @@ export const STRINGS: Record<string, Entry> = {
   },
 };
 
-// Показ 15 сфер деятельности (в базе значения остаются по-русски).
+// Показ 16 сфер деятельности (в базе значения остаются по-русски).
 export const CATEGORY_LABELS: Record<
   string,
   { en: string | null; kb: string | null }
@@ -2963,5 +2983,6 @@ export const CATEGORY_LABELS: Record<
   },
   "Спорт и здоровье": { en: "Sports & Health", kb: "Спорт эмда саулукъ" },
   "Дом и быт": { en: "Home & Household", kb: "Юй эмда турмуш" },
+  Студент: { en: "Student", kb: "Студент" },
   Другое: { en: "Other", kb: "Башха" },
 };

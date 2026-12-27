@@ -56,26 +56,9 @@ import {
   workplacesProblem,
 } from "../components/workplaces";
 import GrowingInput from "../components/GrowingInput";
+import { HELP_CATEGORIES as categories } from "../services/helpService";
 import { C, barStyle } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
-
-const categories = [
-  "Медицина",
-  "Юриспруденция",
-  "Образование",
-  "IT и технологии",
-  "Бизнес и финансы",
-  "Строительство и недвижимость",
-  "Логистика и транспорт",
-  "Услуги и сервис",
-  "Маркетинг и медиа",
-  "Дизайн и творчество",
-  "Государственная служба",
-  "Наука и исследования",
-  "Спорт и здоровье",
-  "Дом и быт",
-  "Другое",
-];
 
 const webNoOutline =
   Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {};

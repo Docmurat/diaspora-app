@@ -110,10 +110,12 @@ export function WorkplaceFields({
   places,
   onChange,
   cities,
+  student = false,
 }: {
   places: WorkplaceRow[];
   onChange: (next: WorkplaceRow[]) => void;
   cities: string[]; // города из анкеты (formCities)
+  student?: boolean; // студенту — «место учёбы или работы»
 }) {
   useLanguage();
   useEffect(() => {
@@ -131,7 +133,7 @@ export function WorkplaceFields({
           {(index > 0 || !!row.org) && (
             <View style={styles.head}>
               <Text style={styles.label}>
-                {t("work.label")}
+                {t(student ? "work.labelStudent" : "work.label")}
                 {rows.length > 1 ? ` ${index + 1}` : ""}
               </Text>
               <TouchableOpacity
@@ -145,7 +147,7 @@ export function WorkplaceFields({
           )}
 
           <TextInput
-            placeholder={t("work.ph.org")}
+            placeholder={t(student ? "work.ph.orgStudent" : "work.ph.org")}
             placeholderTextColor={C.placeholder}
             style={styles.input}
             value={row.org}

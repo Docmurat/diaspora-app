@@ -28,7 +28,7 @@ import { Glass, Tekmet } from "../../components/mingi";
 import { HoloEdge } from "../../components/Shimmer";
 import { supabase } from "../../lib/supabase";
 import { formatHandle, formatPhone } from "../../services/contactsService";
-import { SENSITIVE_CATEGORIES } from "../../services/helpService";
+import { SENSITIVE_CATEGORIES, STUDENT_CATEGORY } from "../../services/helpService";
 import {
   getModerationTaskCount,
   sendAppealMessage,
@@ -677,7 +677,7 @@ export default function ProfileScreen() {
               style={styles.infoBlock}
             >
               <HoloEdge rich of={styles.infoBlock} />
-              <Text style={styles.infoTitle}>{t("profile.h.work")}</Text>
+              <Text style={styles.infoTitle}>{t(user.category === STUDENT_CATEGORY ? "work.labelStudent" : "profile.h.work")}</Text>
               {parseWorkplaces((user as any).workplaces).map((item, index) => (
                 <Text key={index} style={styles.infoText}>
                   {formatWorkplace(item, user.city)}

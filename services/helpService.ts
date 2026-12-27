@@ -8,9 +8,14 @@ import { readUploadBody } from "../lib/uploadBody";
 import { t } from "./i18nService";
 import { getSessionUser } from "../lib/authFast";
 // ─────────────────────────────────────────────────────────────────────
-// Категории. Источник истины — список categories в app/register.tsx:
-// при изменении там НЕ ЗАБЫТЬ поправить здесь (и наоборот).
-export const HELP_CATEGORIES = [
+// Студент (28.12.2026): анкета спрашивает «на кого учитесь» и место учёбы.
+export const STUDENT_CATEGORY = "Студент";
+
+// Категории (сферы) — ЕДИНСТВЕННЫЙ список на всё приложение: анкета,
+// правка профиля, модерация, Стена (28.12.2026; раньше было 4 копии).
+// Новая сфера: дописать сюда + перевод в services/translations.ts и
+// supabase/functions/send-push/i18n.ts + фигурки в lib/categoryIcons.ts.
+export const HELP_CATEGORIES: string[] = [
   "Медицина",
   "Юриспруденция",
   "Образование",
@@ -25,6 +30,7 @@ export const HELP_CATEGORIES = [
   "Наука и исследования",
   "Спорт и здоровье",
   "Дом и быт",
+  STUDENT_CATEGORY,
   "Другое",
 ];
 
