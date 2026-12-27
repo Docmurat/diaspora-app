@@ -136,6 +136,8 @@ const light = {
   tekmetLine: "#CBE2D3",
   chatPattern: "#5D8C78", // горы в чате
   categoryArt: "#69B78D", // фигурки по сфере вокруг аватарки
+  avatarRing: "#5FB186", // кольцо вокруг аватарки: слева вверху
+  avatarRingLight: "#A9DFC2", // оно же: справа внизу
   qrInk: "#1F3A2E", // QR-код — всегда тёмный
   blob1: "#A8D8C0", // пятна живого фона
   blob2: "#C2E3CF",
@@ -359,6 +361,8 @@ function makeDark(b: DarkBase): Palette {
     tekmetLine: "#3D5B4B",
     chatPattern: "#8FC4AA",
     categoryArt: "#8FC4AA",
+    avatarRing: "#4FA67C",
+    avatarRingLight: "#A5DDBF",
     blob1: b.blobs[0],
     blob2: b.blobs[1],
     blob3: b.blobs[2],

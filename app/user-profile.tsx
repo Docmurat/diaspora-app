@@ -1537,7 +1537,7 @@ const styles = StyleSheet.create({
     fontSize: 21,
     color: C.title,
     textAlign: "center",
-    marginTop: 10,
+    marginTop: 15,
   },
 
   subInfo: {

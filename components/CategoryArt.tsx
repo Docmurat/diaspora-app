@@ -6,10 +6,24 @@
 // Расстановка всегда одна и та же для сферы: случайность — от её названия.
 import { memo, useCallback, useMemo, useState } from "react";
 import { LayoutChangeEvent, StyleSheet, View } from "react-native";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+} from "react-native-svg";
 
 import { CATEGORY_ICONS } from "../lib/categoryIcons";
 import { C, isDark } from "../lib/theme";
+
+// Кольцо вокруг аватарки: зазор и толщина. Фигурки держатся от него
+// подальше, чтобы не давили на фото.
+const RING_GAP = 4;
+const RING_LINE = 2;
+const RING = RING_GAP + RING_LINE;
+const CLEAR = 9;
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -49,7 +63,9 @@ function place(
   avatar: Box,
   bottom: number,
   top: number,
-  textHalf: number,
+  sub: Box,
+  nameHalf: number,
+  subHalf: number,
   leftBusy: boolean,
 ): Figure[] {
   const icons = CATEGORY_ICONS[category] || CATEGORY_ICONS["Другое"];
@@ -64,22 +80,26 @@ function place(
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   // 1 у самой аватарки, плавно к 0 вдали.
-  const gauss = (r: number) => Math.exp(-((r - R - 8) ** 2) / (2 * 78 * 78));
+  const gauss = (r: number) => Math.exp(-((r - R - 16) ** 2) / (2 * 78 * 78));
   const textTop = avatar.y + avatar.height;
 
   const placed: { x: number; y: number; s: number; r: number; k: number }[] =
     [];
-  for (let r = R + 12; r < R + 190; r += 0.8) {
+  for (let r = R + RING + CLEAR + 6; r < R + 195; r += 0.8) {
     for (let q = 0; q < 14; q++) {
       const s = 15 + 17 * (1 - gauss(r));
       const h = s / 2;
       const a = random() * Math.PI * 2;
       const x = cx + Math.cos(a) * r;
       const y = cy + Math.sin(a) * r;
-      if (r < R + h + 6 || y + h > bottom || y - h < top + 4) continue;
+      if (r < R + RING + CLEAR + h || y + h > bottom || y - h < top + 4) continue;
       if (x < -h * 0.3 || x > width + h * 0.3) continue;
-      // имя, город, возраст
-      if (y + h > textTop + 4 && Math.abs(x - cx) < textHalf + h) continue;
+      // Имя, сфера с городом, возраст — каждая строка сама по себе: из-за
+      // длинной сферы не должно пустеть место рядом с именем.
+      const side = Math.abs(x - cx) - h;
+      if (y + h > textTop + 4 && side < nameHalf) continue;
+      if (y + h > sub.y && y - h < sub.y + sub.height && side < subHalf)
+        continue;
       // «Назад» (сайт) слева и «⋮» справа
       if (y - h < top + 50 && ((leftBusy && x - h < 100) || x + h > width - 52))
         continue;
@@ -154,24 +174,36 @@ function CategoryArt({
   const last = hasAge ? places.age : places.sub;
   const bottom = last ? last.y + last.height : 0;
 
-  // Половина ширины самой длинной строки под аватаркой (с запасом).
-  const textHalf =
-    Math.max(name.length * nameSize * 0.56, subInfo.length * 7.6) / 2 + 14;
+  // Половина ширины строк под аватаркой (с запасом).
+  const nameHalf = (name.length * nameSize * 0.54) / 2 + 12;
+  const subHalf = (subInfo.length * 7.4) / 2 + 5;
 
   const figures = useMemo(
     () =>
-      width > 0 && avatar && bottom > avatar.y
+      width > 0 && avatar && places.sub && bottom > avatar.y
         ? place(
             category || "Другое",
             width,
             avatar,
             bottom,
             top,
-            textHalf,
+            places.sub,
+            nameHalf,
+            subHalf,
             leftBusy,
           )
         : [],
-    [category, width, avatar, bottom, top, textHalf, leftBusy],
+    [
+      category,
+      width,
+      avatar,
+      places.sub,
+      bottom,
+      top,
+      nameHalf,
+      subHalf,
+      leftBusy,
+    ],
   );
 
   const fadeFrom = avatar ? avatar.y + avatar.height - 35 : 0;
@@ -197,6 +229,10 @@ function CategoryArt({
                 />
               ))}
             </LinearGradient>
+            <LinearGradient id="artRing" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset={0} stopColor={C.avatarRing} />
+              <Stop offset={1} stopColor={C.avatarRingLight} />
+            </LinearGradient>
           </Defs>
           {figures.map((f, i) => (
             <Path
@@ -219,6 +255,16 @@ function CategoryArt({
             height={bottom + 1 - fadeFrom}
             fill="url(#artFade)"
           />
+          {avatar && (
+            <Circle
+              cx={avatar.x + avatar.width / 2}
+              cy={avatar.y + avatar.height / 2}
+              r={avatar.width / 2 + RING_GAP + RING_LINE / 2}
+              fill="none"
+              stroke="url(#artRing)"
+              strokeWidth={RING_LINE}
+            />
+          )}
         </Svg>
       )}
     </View>
