@@ -150,6 +150,21 @@ const light = {
   // ── ТЕНИ
   shadowAccent: "#69B78D",
   shadowDeep: "#3F6B5B",
+  // «Истории» Поиска и Стены (TabGuide): одинаковы во всех темах
+  storyTop: "#2A7A5B", // фон сверху вниз
+  storyMid: "#0F3A2B",
+  storyBottom: "#081E16",
+  storyText2: "rgba(255,255,255,0.86)", // текст на фоне
+  storyBar: "rgba(255,255,255,0.32)", // полоски вверху
+  storyScreen: "#EEF6F1", // приглушённый телефон
+  storyCard: "#FFFFFF", // карточка впереди
+  storyField: "#EEF4F0",
+  storyTitle: "#1F4A39",
+  storyText: "#24382F",
+  storyCaption: "#6C8478",
+  storyLine: "#B9CCC1",
+  storyAccent: "#3E9A70",
+
   boxShadowFrame: "0 0 24px rgba(27, 67, 50, 0.10)", // сайт: рамка колонки
   boxShadowPanel: "0 8px 24px rgba(63,107,91,0.18)", // сайт: панель вкладок
   boxShadowSpinner: "0 3px 10px rgba(63,107,91,0.18)", // сайт: кружок обновления

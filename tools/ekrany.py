@@ -148,6 +148,9 @@ def snyat(build, out, tema="light", width=409, height=880):
                                       reduced_motion="reduce", timezone_id="Europe/Moscow")
             ctx.route("**://example.test/**", route)
             ctx.add_init_script("localStorage.setItem('mingi-theme','%s')" % tema)
+            # Подсказки по вкладкам закрыты — иначе они заслонят экраны.
+            ctx.add_init_script("localStorage.setItem('mingi.tabGuides.v3',"
+                                "'[\"index\",\"help\"]')")
             if logged:
                 ctx.add_init_script("localStorage.setItem('sb-example-auth-token',%s)"
                                     % json.dumps(json.dumps(SESSION)))

@@ -1799,6 +1799,257 @@ export const STRINGS: Record<string, Entry> = {
     en: "Close and reopen the app to apply the theme",
     kb: null,
   },
+  // Истории о Поиске и Стене (28.12.2026). Карачаевский — от владельца.
+  "guide.next": {
+    ru: "Далее",
+    en: "Next",
+    kb: null,
+  },
+  "guide.ok": {
+    ru: "Понятно",
+    en: "Got it",
+    kb: null,
+  },
+  "guide.close": {
+    ru: "Закрыть",
+    en: "Close",
+    kb: null,
+  },
+  "guide.index.section": {
+    ru: "Как искать людей",
+    en: "How to find people",
+    kb: null,
+  },
+  "guide.help.section": {
+    ru: "Как работает Стена помощи",
+    en: "How the Help Wall works",
+    kb: null,
+  },
+  "guide.job.title": {
+    ru: "Ищите по профессии",
+    en: "Search by profession",
+    kb: null,
+  },
+  "guide.job.text": {
+    ru: "Напишите, кто вам нужен и где: «стоматолог Москва» или «юрист Нальчик». Мы покажем тех, кто живёт или бывает в этом городе.",
+    en: "Type who you need and where: “dentist Moscow” or “lawyer Nalchik”. We’ll show people who live or spend time in that city.",
+    kb: null,
+  },
+  "guide.work.title": {
+    ru: "Нужен свой человек?",
+    en: "Need someone on the inside?",
+    kb: null,
+  },
+  "guide.work.text": {
+    ru: "В больнице, университете, банке или любой другой организации. Напишите название, к примеру «ГКБ 5 хирург» или «РУДН Москва», и свой человек найдётся.",
+    en: "In a hospital, a university, a bank or any other organisation. Type its name, for example “hospital 5 surgeon” or “RUDN Moscow”, and you’ll find someone of ours.",
+    kb: null,
+  },
+  "guide.me.title": {
+    ru: "Пусть найдут и вас",
+    en: "Let others find you too",
+    kb: null,
+  },
+  "guide.me.text": {
+    ru: "Поиск видит то, что написано в анкете. Укажите профессию, города, где вы бываете, и место работы. Возможно, в вашей помощи сейчас нуждаются.",
+    en: "Search sees what is written in your profile. Add your profession, the cities where you can be found and your workplace. Someone may need your help right now.",
+    kb: null,
+  },
+  "guide.ask.title": {
+    ru: "Спросите или помогите",
+    en: "Ask or offer help",
+    kb: null,
+  },
+  "guide.ask.text": {
+    ru: "Нажмите на плюс и выберите: у вас вопрос или вы сами готовы помочь. Напишите обычными словами, как написали бы другу.",
+    en: "Tap the plus and choose: you have a question, or you can help. Write in plain words, the way you would write to a friend.",
+    kb: null,
+  },
+  "guide.category.title": {
+    ru: "Выберите, о чём пост",
+    en: "Choose the topic",
+    kb: null,
+  },
+  "guide.category.text": {
+    ru: "По категории вопрос быстрее попадёт к тем, кто в нём разбирается: участникам, которые следят за этой темой, придёт уведомление.",
+    en: "The category helps your question reach those who know the subject: members who follow this topic will be notified.",
+    kb: null,
+  },
+  "guide.hidden.title": {
+    ru: "Личное спрячьте от всех",
+    en: "Keep private things private",
+    kb: null,
+  },
+  "guide.hidden.text": {
+    ru: "В вопросах по медицине и праву есть скрытый блок для диагноза, снимков и документов. Он откроется врачам или юристам, чью квалификацию мы подтвердили. Обсуждение тоже закрыто от посторонних глаз.",
+    en: "Medical and legal questions have a hidden section. Put a diagnosis, scans or documents there: they open to doctors or lawyers whose qualification we have verified. The discussion under such a post is closed to outsiders too.",
+    kb: null,
+  },
+  "guide.done.title": {
+    ru: "Вопрос решён?",
+    en: "Question solved?",
+    kb: null,
+  },
+  "guide.done.text": {
+    ru: "Если вам помогли, обязательно завершите пост. Так все увидят, что ответ найден, а внимание достанется тем, кому помощь ещё нужна.",
+    en: "If you got help, please be sure to close the post. Everyone will see the answer has been found, and attention will go to those who still need help.",
+    kb: null,
+  },
+  "guide.pic.q1": {
+    ru: "стоматолог Москва",
+    en: "dentist Moscow",
+    kb: null,
+  },
+  "guide.pic.q2": {
+    ru: "ГКБ 5 хирург",
+    en: "hospital 5 surgeon",
+    kb: null,
+  },
+  "guide.pic.p1": {
+    ru: "Марьям",
+    en: "Maryam",
+    kb: null,
+  },
+  "guide.pic.p1Job": {
+    ru: "Стоматолог · Москва",
+    en: "Dentist · Moscow",
+    kb: null,
+  },
+  "guide.pic.p1Job1": {
+    ru: "Стоматолог",
+    en: "Dentist",
+    kb: null,
+  },
+  "guide.pic.p2": {
+    ru: "Аслан",
+    en: "Aslan",
+    kb: null,
+  },
+  "guide.pic.p2Job": {
+    ru: "Хирург · Москва",
+    en: "Surgeon · Moscow",
+    kb: null,
+  },
+  "guide.pic.p2Org": {
+    ru: "ГКБ №5",
+    en: "City Hospital No. 5",
+    kb: null,
+  },
+  "guide.pic.form": {
+    ru: "Ваша анкета",
+    en: "Your profile",
+    kb: null,
+  },
+  "guide.pic.formJob": {
+    ru: "Профессия",
+    en: "Profession",
+    kb: null,
+  },
+  "guide.pic.formCity": {
+    ru: "Где можно меня найти?",
+    en: "Where can I be found?",
+    kb: null,
+  },
+  "guide.pic.formCities": {
+    ru: "Москва, Черкесск",
+    en: "Moscow, Cherkessk",
+    kb: null,
+  },
+  "guide.pic.formWork": {
+    ru: "Место работы",
+    en: "Workplace",
+    kb: null,
+  },
+  "guide.pic.formOrg": {
+    ru: "Клиника «Пример»",
+    en: "Example Clinic",
+    kb: null,
+  },
+  "guide.pic.screenForm": {
+    ru: "Минги-Тау",
+    en: "Mingi-Tau",
+    kb: null,
+  },
+  "guide.pic.screenWall": {
+    ru: "Стена помощи",
+    en: "Help Wall",
+    kb: null,
+  },
+  "guide.pic.finish": {
+    ru: "Завершить пост",
+    en: "Close the post",
+    kb: null,
+  },
+  "guide.pic.ask": {
+    ru: "Салам! Подскажите, пожалуйста, есть ли у кого знакомый хороший проверенный ангиохирург, кто может помочь в оформлении квоты для ребёнка? Город Краснодар",
+    en: "Salam! Does anyone know a good, trusted vascular surgeon who could help arrange state-funded treatment for a child? We are in Krasnodar",
+    kb: null,
+  },
+  "guide.pic.solved": {
+    ru: "Салам! Подскажите проверенную няню в Ростове-на-Дону, желательно из наших. Очень нужно!",
+    en: "Salam! Can you recommend a trusted nanny in Rostov-on-Don, ideally one of ours? We really need one!",
+    kb: null,
+  },
+  "guide.pic.category": {
+    ru: "Категория",
+    en: "Category",
+    kb: null,
+  },
+  "guide.pic.topic1": {
+    ru: "Медицина",
+    en: "Medicine",
+    kb: null,
+  },
+  "guide.pic.topic2": {
+    ru: "Юриспруденция",
+    en: "Law",
+    kb: null,
+  },
+  "guide.pic.topic3": {
+    ru: "Образование",
+    en: "Education",
+    kb: null,
+  },
+  "guide.pic.topic4": {
+    ru: "Дом и быт",
+    en: "Home",
+    kb: null,
+  },
+  "guide.pic.hidden": {
+    ru: "Скрытый блок",
+    en: "Hidden section",
+    kb: null,
+  },
+  "guide.pic.hiddenNote": {
+    ru: "Закрыто от посторонних",
+    en: "Closed to outsiders",
+    kb: null,
+  },
+  "guide.pic.hiddenText": {
+    ru: "Заключение и снимок прикладываю",
+    en: "Attaching the report and the scan",
+    kb: null,
+  },
+  "set.block.guides": {
+    ru: "ПОДСКАЗКИ",
+    en: "TIPS",
+    kb: null,
+  },
+  "set.guides.label": {
+    ru: "Показать подсказки снова",
+    en: "Show the tips again",
+    kb: null,
+  },
+  "set.guides.hint": {
+    ru: "Как работают Поиск и Стена помощи",
+    en: "How Search and the Help Wall work",
+    kb: null,
+  },
+  "set.guides.done": {
+    ru: "Готово: откройте Поиск или Стену",
+    en: "Done: open Search or the Wall",
+    kb: null,
+  },
   // Эффект голограммы (27.12.2026). Карачаевский — от владельца.
   "set.block.holo": {
     ru: "ЭФФЕКТ ГОЛОГРАММЫ",

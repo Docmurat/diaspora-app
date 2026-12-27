@@ -48,6 +48,7 @@ import {
   ThemeChoice,
 } from "../lib/theme";
 import { askTiltPermission, holoOn, saveHolo } from "../lib/shimmer";
+import { resetTabGuides } from "../lib/tabGuides";
 import { paintWindow } from "../lib/windowColor";
 import { HoloEdge } from "../components/Shimmer";
 
@@ -55,7 +56,7 @@ const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — эффект голограммы";
+const CODE_MARK = "28.12 — истории о Поиске и Стене";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -169,6 +170,7 @@ export default function SettingsScreen() {
   // одинаково и в браузере, и на телефоне.
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [guidesReset, setGuidesReset] = useState(false);
 
   // Пуш-уведомления (Веха 65): только в браузере. null — ещё выясняем.
   const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
@@ -455,6 +457,22 @@ export default function SettingsScreen() {
             </View>
           </>
         )}
+
+        {/* Подсказки «как пользоваться вкладкой» (components/TabGuide.tsx) */}
+        <Text style={styles.blockLabel}>{t("set.block.guides")}</Text>
+        <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
+          <SettingsRow
+            icon="bulb-outline"
+            label={t("set.guides.label")}
+            hint={t(guidesReset ? "set.guides.done" : "set.guides.hint")}
+            onPress={() => {
+              resetTabGuides();
+              setGuidesReset(true);
+            }}
+            last
+          />
+        </View>
 
         {Platform.OS === "web" && pushStatus !== null && (
           <>
