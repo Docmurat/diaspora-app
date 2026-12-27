@@ -55,7 +55,7 @@ export default function SplashScreen() {
         {fontsLoaded && (
           <>
             <Text style={styles.title}>{t("common.appName")}</Text>
-            <Tekmet style={styles.tekmet} />
+            <Tekmet still style={styles.tekmet} />
           </>
         )}
       </View>

@@ -53,6 +53,8 @@ const light = {
   actionText: "#5D8C78", // «Ответить» под комментарием
   chatSeenText: "#7A8F84", // «Прочитано» в чате
   closedText: "#6B7570", // текст у завершённого поста
+  closedName: "#3F6B5B", // имя автора в завершённом посте
+  closedBody: "#2F4A3C", // сам текст завершённого поста
   iconIdle: "#A8BDB1", // неяркие значки, стрелки
   iconOff: "#B9C8BF", // выключенный значок
   quoteMark: "#9FC5AF", // кавычка в «О себе»
@@ -234,6 +236,7 @@ type DarkBase = {
   outside: string; // сайт: поля вокруг колонки
   chat: string; // лента переписки
   soft: string; // мягкий блок
+  closed: string; // завершённый пост
   card: string; // карточки, поля
   panel: string; // меню, парящие панели
   stub: string; // место картинки, серые заливки
@@ -272,7 +275,9 @@ function makeDark(b: DarkBase): Palette {
     card: b.card,
     cardFocused: b.panel,
     cardPast: b.soft,
-    closedFill: b.soft,
+    // Завершённое — нейтрально-серое, СВЕТЛЕЕ обычной карточки: на
+    // тёмном фоне иначе не видно, что пост в архиве (27.12).
+    closedFill: b.closed,
     commentFill: b.card,
     soft: b.soft,
     menu: b.panel,
@@ -297,7 +302,9 @@ function makeDark(b: DarkBase): Palette {
     placeholder: b.faint,
     actionText: b.title,
     chatSeenText: b.caption,
-    closedText: b.caption,
+    closedText: "#B3B8B6",
+    closedName: "#A9AEAC",
+    closedBody: "#A9AEAC",
     iconIdle: b.faint,
     iconOff: OFF,
     quoteMark: "#6E9C84",
@@ -333,7 +340,7 @@ function makeDark(b: DarkBase): Palette {
     disabledFill: b.stub,
     disabledEdge: line(0.28),
     avatarOff: "#5E6F66",
-    closedEdge: line(0.28),
+    closedEdge: "rgba(255,255,255,0.14)",
     switchOn: "#2F6B4E",
     switchOff: "#46574E",
     switchOnAlt: "#2F6B4E",
@@ -427,8 +434,8 @@ function makeDark(b: DarkBase): Palette {
     grayTint12: line(0.13),
     darkLine45: line(0.36),
     darkTint10: line(0.11),
-    closedLine32: line(0.26),
-    closedTint14: line(0.15),
+    closedLine32: "rgba(255,255,255,0.12)",
+    closedTint14: "rgba(255,255,255,0.12)",
   };
 }
 
@@ -437,6 +444,7 @@ const green = makeDark({
   outside: "#0B1711",
   chat: "#0F1F17",
   soft: "#172B20",
+  closed: "#303433",
   card: "#1B3226",
   panel: "#233F30",
   stub: "#2A4637",
@@ -457,6 +465,7 @@ const black = makeDark({
   outside: "#000000",
   chat: "#080A09",
   soft: "#111413",
+  closed: "#2B2D2C",
   card: "#161918",
   panel: "#1E2220",
   stub: "#272C29",

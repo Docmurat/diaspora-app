@@ -14,7 +14,7 @@ import { splitLinks } from "../lib/links";
 import CachedImage from "./CachedImage";
 import ChatPhoto from "./ChatPhoto";
 import { openLink } from "./LinkedText";
-import { C } from "../lib/theme";
+import { C, isDark } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
 import { HoloEdge } from "./Shimmer";
 
@@ -144,11 +144,14 @@ export default function HelpPostCard({
                 ? { uri: post.author.avatar_path }
                 : defaultAvatar
             }
-            style={styles.cardAvatar}
+            style={[styles.cardAvatar, isClosed && styles.avatarClosed]}
           />
 
           <View style={styles.cardTopInfo}>
-            <Text style={styles.cardName} numberOfLines={1}>
+            <Text
+              style={[styles.cardName, isClosed && styles.nameClosed]}
+              numberOfLines={1}
+            >
               {authorName}
             </Text>
             {!!post.author?.profession && (
@@ -193,7 +196,7 @@ export default function HelpPostCard({
         {/* У объявления категории нет — чип не показываем */}
         {!!post.category && (
           <View style={styles.categoryChip}>
-            <HoloEdge of={styles.categoryChip} />
+            {!isClosed && !isBlocked && <HoloEdge of={styles.categoryChip} />}
             <Text style={styles.categoryChipText}>{tCategory(post.category)}</Text>
           </View>
         )}
@@ -213,7 +216,10 @@ export default function HelpPostCard({
         )}
       </View>
 
-      <Text style={styles.cardBody} numberOfLines={4}>
+      <Text
+        style={[styles.cardBody, isClosed && styles.bodyClosed]}
+        numberOfLines={4}
+      >
         {linkifyText(post.body, post.id)}
       </Text>
 
@@ -278,6 +284,11 @@ const styles = StyleSheet.create({
   },
 
   // Закрытый пост: чисто серый, без желтизны.
+  // В светлой теме эти цвета равны обычным, в тёмных — серые.
+  avatarClosed: isDark ? { opacity: 0.55 } : {},
+  nameClosed: { color: C.closedName },
+  bodyClosed: { color: C.closedBody },
+
   cardClosed: {
     backgroundColor: C.closedFill,
     borderColor: C.closedLine32,

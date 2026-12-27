@@ -235,8 +235,15 @@ export function Glass({
 }
 
 // Текмет-разделитель: линия — круг с ромбом и точкой — линия
-export function Tekmet({ style }: { style?: ViewStyle }) {
-  if (holoOn) return <ShimmerTekmet style={style} />;
+// still — не переливается и при включённой голограмме (экран с горой)
+export function Tekmet({
+  style,
+  still = false,
+}: {
+  style?: ViewStyle;
+  still?: boolean;
+}) {
+  if (holoOn && !still) return <ShimmerTekmet style={style} />;
   return (
     <Svg
       width={ui(120)}
