@@ -47,13 +47,14 @@ import {
   saveTheme,
   ThemeChoice,
 } from "../lib/theme";
+import { setShimmer, useShimmerOn } from "../lib/shimmer";
 import { paintWindow } from "../lib/windowColor";
 
 const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — кольцо у аватарки";
+const CODE_MARK = "27.12 — переливы (опыт 2)";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -189,6 +190,7 @@ export default function SettingsScreen() {
   // «не приходят уведомления». Обычным участникам он не нужен: пуши
   // включаются сами, молча (components/PushBridge.tsx).
   const [isOwner, setIsOwner] = useState(false);
+  const shimmer = useShimmerOn();
   useEffect(() => {
     if (Platform.OS !== "android") return;
     getMyProfile()
@@ -399,6 +401,22 @@ export default function SettingsScreen() {
             />
           ))}
         </View>
+
+        {/* Эксперимент (lib/shimmer.ts) — виден только основателю. */}
+        {isOwner && (
+          <>
+            <Text style={styles.blockLabel}>ЭКСПЕРИМЕНТ</Text>
+            <View style={styles.sectionCard}>
+              <SettingsRow
+                icon={shimmer ? "checkbox-outline" : "square-outline"}
+                label="Переливы при наклоне"
+                hint="Линии в карточке участника и в вашем профиле переливаются, когда вы наклоняете телефон. Видите только вы."
+                onPress={() => setShimmer(!shimmer)}
+                last
+              />
+            </View>
+          </>
+        )}
 
         {/* Размер текста и кнопок (27.12.2026): только на узких экранах
             Android, на остальных менять нечего (lib/uiScale.ts). */}

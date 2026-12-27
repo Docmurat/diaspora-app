@@ -17,6 +17,7 @@ import Svg, {
 
 import { CATEGORY_ICONS } from "../lib/categoryIcons";
 import { C, isDark } from "../lib/theme";
+import { BeetleGradient, LAYERS, ShimmerLayer, useShimmer } from "./Shimmer";
 
 // Кольцо вокруг аватарки: зазор и толщина. Фигурки держатся от него
 // подальше, чтобы не давили на фото.
@@ -55,7 +56,13 @@ export function useArtPlaces() {
   return { avatar, sub, age, onAvatar, onSub, onAge };
 }
 
-type Figure = { d: string; matrix: string; opacity: number; line: number };
+type Figure = {
+  d: string;
+  matrix: string;
+  opacity: number;
+  line: number;
+  bin: number; // место в волне перелива
+};
 
 function place(
   category: string,
@@ -146,9 +153,99 @@ function place(
       matrix: `matrix(${[c, n, -n, c, tx, ty].map((v) => v.toFixed(3)).join(",")})`,
       opacity: (0.26 + 0.5 * g) * (isDark ? 0.75 : 1) * edge,
       line: (1.5 - 0.25 * g) / z,
+      bin: Math.floor(((p.x + p.y * 0.8) / 420) * 8) & 7,
     };
   });
 }
+
+// layer есть — это слой с переливом (components/Shimmer.tsx).
+const BINS = [0, 1, 2, 3, 4, 5, 6, 7];
+
+const Figures = memo(function Figures({
+  figures,
+  width,
+  height,
+  layer,
+}: {
+  figures: Figure[];
+  width: number;
+  height: number;
+  layer?: number;
+}) {
+  const shine = layer !== undefined;
+  return (
+    <Svg width={width} height={height}>
+      {shine && (
+        <Defs>
+          {BINS.map((b) => (
+            <BeetleGradient
+              key={b}
+              id={`fg${layer}_${b}`}
+              from={b / BINS.length + layer / LAYERS.length}
+              span={0.3}
+            />
+          ))}
+        </Defs>
+      )}
+      {figures.map((f, i) => (
+        <Path
+          key={i}
+          d={f.d}
+          transform={f.matrix}
+          opacity={shine ? Math.min(1, f.opacity * 1.25) : f.opacity}
+          stroke={shine ? `url(#fg${layer}_${f.bin})` : C.categoryArt}
+          strokeWidth={f.line}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      ))}
+    </Svg>
+  );
+});
+
+const Ring = memo(function Ring({
+  avatar,
+  layer,
+}: {
+  avatar: Box;
+  layer?: number;
+}) {
+  const size = avatar.width + RING * 2 + 2;
+  return (
+    <Svg
+      width={size}
+      height={size}
+      style={[
+        art.fade,
+        { left: avatar.x - RING - 1, top: avatar.y - RING - 1 },
+      ]}
+    >
+      <Defs>
+        {layer !== undefined ? (
+          <BeetleGradient
+            id={`ring${layer}`}
+            from={layer / LAYERS.length}
+            span={0.8}
+          />
+        ) : (
+          <LinearGradient id="artRing" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset={0} stopColor={C.avatarRing} />
+            <Stop offset={1} stopColor={C.avatarRingLight} />
+          </LinearGradient>
+        )}
+      </Defs>
+      <Circle
+        cx={size / 2}
+        cy={size / 2}
+        r={avatar.width / 2 + RING_GAP + RING_LINE / 2}
+        fill="none"
+        stroke={layer !== undefined ? `url(#ring${layer})` : "url(#artRing)"}
+        strokeWidth={RING_LINE}
+      />
+    </Svg>
+  );
+});
 
 function CategoryArt({
   category,
@@ -169,6 +266,7 @@ function CategoryArt({
   top: number;
   leftBusy?: boolean;
 }) {
+  const phase = useShimmer();
   const [width, setWidth] = useState(0);
   const { avatar } = places;
   const last = hasAge ? places.age : places.sub;
@@ -211,61 +309,68 @@ function CategoryArt({
   return (
     <View
       pointerEvents="none"
-      style={art.layer}
+      style={[art.layer, { height: bottom + 1 }]}
       onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       {figures.length > 0 && (
-        <Svg width={width} height={bottom + 1}>
-          <Defs>
-            <LinearGradient id="artFade" x1="0" y1="0" x2="0" y2="1">
-              {[0, 0.2, 0.4, 0.5, 0.6, 0.8, 1].map((q) => (
-                <Stop
-                  key={q}
-                  offset={q}
-                  stopColor={C.screen}
-                  stopOpacity={q * q * (3 - 2 * q)}
+        <>
+          {phase && avatar ? (
+            LAYERS.map((i) => (
+              <ShimmerLayer key={i} phase={phase} index={i}>
+                <Figures
+                  figures={figures}
+                  width={width}
+                  height={bottom + 1}
+                  layer={i}
                 />
-              ))}
-            </LinearGradient>
-            <LinearGradient id="artRing" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset={0} stopColor={C.avatarRing} />
-              <Stop offset={1} stopColor={C.avatarRingLight} />
-            </LinearGradient>
-          </Defs>
-          {figures.map((f, i) => (
-            <Path
-              key={i}
-              d={f.d}
-              transform={f.matrix}
-              opacity={f.opacity}
-              stroke={C.categoryArt}
-              strokeWidth={f.line}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          ))}
-          {/* Затухание к имени: сверху ложится цвет самого экрана. */}
-          <Rect
-            x={0}
-            y={fadeFrom}
-            width={width}
-            height={bottom + 1 - fadeFrom}
-            fill="url(#artFade)"
-          />
-          {avatar && (
-            <Circle
-              cx={avatar.x + avatar.width / 2}
-              cy={avatar.y + avatar.height / 2}
-              r={avatar.width / 2 + RING_GAP + RING_LINE / 2}
-              fill="none"
-              stroke="url(#artRing)"
-              strokeWidth={RING_LINE}
+              </ShimmerLayer>
+            ))
+          ) : (
+            <Figures
+              figures={figures}
+              width={width}
+              height={bottom + 1}
             />
           )}
-        </Svg>
+          {/* Затухание к имени: сверху ложится цвет самого экрана. */}
+          <Svg
+            width={width}
+            height={bottom + 1 - fadeFrom}
+            style={[art.fade, { top: fadeFrom }]}
+          >
+            <Defs>
+              <LinearGradient id="artFade" x1="0" y1="0" x2="0" y2="1">
+                {[0, 0.2, 0.4, 0.5, 0.6, 0.8, 1].map((q) => (
+                  <Stop
+                    key={q}
+                    offset={q}
+                    stopColor={C.screen}
+                    stopOpacity={q * q * (3 - 2 * q)}
+                  />
+                ))}
+              </LinearGradient>
+            </Defs>
+            <Rect
+              x={0}
+              y={0}
+              width={width}
+              height={bottom + 1 - fadeFrom}
+              fill="url(#artFade)"
+            />
+          </Svg>
+          {avatar &&
+            (phase ? (
+              LAYERS.map((i) => (
+                <ShimmerLayer key={i} phase={phase} index={i}>
+                  <Ring avatar={avatar} layer={i} />
+                </ShimmerLayer>
+              ))
+            ) : (
+              <Ring avatar={avatar} />
+            ))}
+        </>
       )}
     </View>
   );
@@ -273,6 +378,7 @@ function CategoryArt({
 
 const art = StyleSheet.create({
   layer: { position: "absolute", top: 0, left: 0, right: 0 },
+  fade: { position: "absolute", left: 0 },
 });
 
 export default memo(CategoryArt);

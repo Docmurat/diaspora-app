@@ -24,7 +24,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Glass, Tekmet } from "../../components/mingi";
+import { Glass } from "../../components/mingi";
+import {
+  ShimmerArea,
+  ShimmerEdge,
+  ShimmerTekmet,
+} from "../../components/Shimmer";
 import { supabase } from "../../lib/supabase";
 import { formatHandle, formatPhone } from "../../services/contactsService";
 import { SENSITIVE_CATEGORIES } from "../../services/helpService";
@@ -376,7 +381,7 @@ export default function ProfileScreen() {
         : null;
 
   return (
-    <>
+    <ShimmerArea>
       <View style={styles.screen}>
         <StatusBar style={barStyle} />
 
@@ -450,6 +455,7 @@ export default function ProfileScreen() {
             activeOpacity={0.85}
             style={styles.editButton}
           >
+            <ShimmerEdge place={0} inset={-0.6} cover={null} />
             <Glass
               radius={18}
               tintColor={C.field}
@@ -464,9 +470,10 @@ export default function ProfileScreen() {
             </Glass>
           </TouchableOpacity>
 
-          <Tekmet style={styles.tekmet} />
+          <ShimmerTekmet style={styles.tekmet} />
 
           <View style={styles.sectionCard}>
+            <ShimmerEdge place={1} inset={0} />
             {/* Красным с сердечком — по решению владельца (Веха 60) */}
             <SectionRow
               icon="heart"
@@ -578,6 +585,7 @@ export default function ProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
+            <ShimmerEdge place={2} />
             <Text style={styles.infoTitle}>{t("cab.h.category")}</Text>
             <Text style={styles.infoText}>
               {user.category ? tCategory(user.category) : "—"}
@@ -636,6 +644,7 @@ export default function ProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
+            <ShimmerEdge place={3} />
             <Text style={styles.infoTitle}>{t("profile.h.profession")}</Text>
             <Text style={styles.infoText}>{user.profession || "—"}</Text>
           </TouchableOpacity>
@@ -651,6 +660,7 @@ export default function ProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
+            <ShimmerEdge place={4} />
             <Text style={styles.infoTitle}>{t("profile.h.location")}</Text>
             <Text style={styles.infoText}>
               {formatLocations(user.country, user.city) || "—"}
@@ -671,6 +681,7 @@ export default function ProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
+              <ShimmerEdge place={5} />
               <Text style={styles.infoTitle}>{t("profile.h.work")}</Text>
               {parseWorkplaces((user as any).workplaces).map((item, index) => (
                 <Text key={index} style={styles.infoText}>
@@ -686,6 +697,7 @@ export default function ProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
+            <ShimmerEdge place={6} />
             <Text style={styles.infoTitle}>{t("cab.h.bio")}</Text>
             <LinkedText text={user.bio} style={styles.infoText} />
           </TouchableOpacity>
@@ -700,6 +712,7 @@ export default function ProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
+              <ShimmerEdge place={7} />
               <Text style={styles.infoTitle}>{t("profile.h.email")}</Text>
               <Text style={styles.linkText}>{user.email}</Text>
             </TouchableOpacity>
@@ -713,6 +726,7 @@ export default function ProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
+            <ShimmerEdge place={8} />
             <Text style={styles.infoTitle}>{t("profile.h.phone")}</Text>
             <Text style={styles.infoText}>
               {formatPhone(user.phone) || "—"}
@@ -730,6 +744,7 @@ export default function ProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
+              <ShimmerEdge place={9} />
               <Text style={styles.infoTitle}>TELEGRAM</Text>
               <Text style={styles.linkText}>{formatHandle(user.telegram)}</Text>
             </TouchableOpacity>
@@ -743,6 +758,7 @@ export default function ProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
+              <ShimmerEdge place={10} />
               <Text style={styles.infoTitle}>INSTAGRAM</Text>
               <Text style={styles.linkText}>
                 {formatHandle(user.instagram)}
@@ -759,6 +775,7 @@ export default function ProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
+              <ShimmerEdge place={11} />
               <Text style={styles.infoTitle}>{t("profile.h.extra")}</Text>
               <LinkedText text={user.extra_info} style={styles.infoText} />
             </TouchableOpacity>
@@ -781,7 +798,7 @@ export default function ProfileScreen() {
         }
         onClose={() => setAvatarModalVisible(false)}
       />
-    </>
+    </ShimmerArea>
   );
 }
 
