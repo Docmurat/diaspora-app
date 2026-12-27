@@ -6,6 +6,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import InstallGuides from "../components/InstallGuides";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -401,6 +402,8 @@ export default function Invites() {
             </View>
           </Glass>
         </TouchableOpacity>
+
+        <InstallGuides />
 
         {/* Заголовок раздела показываем, только когда в нём что-то есть:
             у пустого раздела и так стоит поясняющая строка (Веха 65). */}

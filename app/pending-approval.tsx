@@ -7,6 +7,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -21,6 +22,7 @@ import { signOutUser } from "../services/sessionService";
 import { t, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { getSessionUser } from "../lib/authFast";
+import { describeUpdate, useAppUpdate } from "../lib/appUpdate";
 import { useStackRoot } from "../lib/useStackRoot";
 import GrowingInput from "../components/GrowingInput";
 import { C } from "../lib/theme";
@@ -47,6 +49,7 @@ export default function PendingApprovalScreen() {
     Philosopher_700Bold,
   });
 
+  const { state: updateState, run: updateApp } = useAppUpdate();
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
@@ -448,6 +451,36 @@ export default function PendingApprovalScreen() {
           </TouchableOpacity>
         )}
 
+        {/* Человек ждёт проверки — самое время поставить свежую версию
+            (28.12.2026). При доработке не показываем: перезапуск стёр бы
+            набранное сообщение. */}
+        {Platform.OS === "android" && !isRejected && !showRevisionActions && (
+          <>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={updateApp}
+              accessibilityRole="button"
+              style={styles.updateWrap}
+            >
+              <Glass
+                radius={18}
+                tintColor={C.glass50}
+                borderColor={C.line45}
+                borderWidth={0.75}
+              >
+                <View style={styles.buttonInner}>
+                  <Text style={styles.secondaryButtonText}>
+                    {t("pending.update")}
+                  </Text>
+                </View>
+              </Glass>
+            </TouchableOpacity>
+            <Text style={styles.updateHint}>
+              {describeUpdate(updateState, lang)}
+            </Text>
+          </>
+        )}
+
         <TouchableOpacity
           onPress={async () => {
             await signOutUser();
@@ -541,6 +574,18 @@ const styles = StyleSheet.create({
   secondaryWrap: {
     marginTop: 8,
     marginBottom: 16,
+  },
+
+  updateWrap: {
+    marginTop: 14,
+  },
+
+  updateHint: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: C.textFaint,
+    textAlign: "center",
+    marginTop: 8,
   },
 
   inputLabel: {

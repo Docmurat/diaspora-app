@@ -2612,6 +2612,28 @@ export const STRINGS: Record<string, Entry> = {
     en: "I invite you to Mingi-Tau, a private community of Karachays and Balkars. My invite code: {код}",
     kb: "Сизни «Минги-Тау»-гъа чакъырама — къарачай бла малкъар миллетни джабыкъ сообществогъа. Мени чакъырыу кодум: {код}",
   },
+  // Инструкции по установке и кнопка обновления (28.12.2026).
+  // Карачаевский — от владельца.
+  "inv.how.section": {
+    ru: "КАК УСТАНОВИТЬ",
+    en: "HOW TO INSTALL",
+    kb: null,
+  },
+  "inv.how.android": {
+    ru: "Как установить «Минги-Тау» на Android:\n1. Установите приложение из RuStore: по ссылке https://www.rustore.ru/catalog/app/ru.mingitau.app или наберите в поиске RuStore «Минги-Тау».\n2. Нажмите «Регистрация», введите инвайт-код и заполните анкету.\n3. Чтобы приложение обновилось до последней версии, просто закройте его и откройте снова.",
+    en: "How to install Mingi-Tau on Android:\n1. Install the app from RuStore: use the link https://www.rustore.ru/catalog/app/ru.mingitau.app or search RuStore for «Минги-Тау».\n2. Tap “Sign up”, enter the invite code and fill in your profile.\n3. To update the app to the latest version, simply close it and open it again.",
+    kb: null,
+  },
+  "inv.how.iphone": {
+    ru: "Как установить «Минги-Тау» на iPhone:\n1. Откройте в Safari сайт https://mingi-tau.ru\n2. Нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить».\n3. Откройте Минги-Тау с новой иконки, нажмите «Регистрация», введите инвайт-код и заполните анкету.\n4. Когда анкету одобрят, включите уведомления: Стена → фото слева вверху → Настройки → «Пуш-уведомления» → «Разрешить».",
+    en: "How to install Mingi-Tau on iPhone:\n1. Open https://mingi-tau.ru in Safari\n2. Tap “Share” (a square with an arrow) → “Add to Home Screen” → “Add”.\n3. Open Mingi-Tau from the new icon, tap “Sign up”, enter the invite code and fill in your profile.\n4. Once approved, turn on notifications: the Wall → photo at the top left → Settings → push notifications → “Allow”.",
+    kb: null,
+  },
+  "pending.update": {
+    ru: "Обновить приложение",
+    en: "Update the app",
+    kb: null,
+  },
   "inv.counter.created": { ru: "Создано", en: "Created", kb: "Къуралды" },
   "inv.counter.sent": { ru: "Передано", en: "Given out", kb: "Берилди" },
   "inv.counter.invited": { ru: "Пришли", en: "Joined", kb: "Келдиле" },

@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Tekmet } from "../components/mingi";
 import { getMyProfile, softDeleteMyAccount } from "../services/profileService";
-import { withTimeout } from "../lib/offline";
+import { describeUpdate, getUpdates, useAppUpdate } from "../lib/appUpdate";
 import { setLanguage, t, useLanguage } from "../services/i18nService";
 import {
   disablePush,
@@ -56,72 +56,12 @@ const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "28.12 — истории о Поиске и Стене";
+const CODE_MARK = "28.12 — инструкции по установке";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
 // владельцу. ⚠️ Перед открытым выпуском в магазинах решить, оставлять ли.
 const UPDATE_BUTTON_FOR_ALL = true;
-
-// expo-updates берём осторожно: на сайте и в Expo Go он не работает.
-function getUpdates(): typeof import("expo-updates") | null {
-  if (Platform.OS === "web") return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const updates = require("expo-updates");
-    return updates?.isEnabled ? updates : null;
-  } catch {
-    return null;
-  }
-}
-
-type UpdateState = "idle" | "checking" | "loading" | "latest" | "failed";
-
-// Подпись под кнопкой. Владелец видит ещё и метку кода; участник — дату,
-// чтобы мог назвать её в отзыве.
-// ⚠️ Перевод пока здесь; карачаевский — от владельца, потом в словарь.
-function describeUpdate(
-  state: UpdateState,
-  isOwner: boolean,
-  lang: string,
-): string {
-  const L = (ru: string, en: string) => (lang === "en" ? en : ru);
-  if (state === "checking") return L("Проверяем…", "Checking…");
-  if (state === "loading") {
-    return L(
-      "Скачиваем. Приложение само перезапустится",
-      "Downloading. The app will restart by itself",
-    );
-  }
-
-  const updates = getUpdates();
-  let version: string;
-  if (!updates) {
-    version = L("Режим проверки (Expo Go)", "Test mode (Expo Go)");
-  } else if (updates.isEmbeddedLaunch || !updates.createdAt) {
-    version = L("Версия из магазина", "Store version");
-  } else {
-    const d = updates.createdAt;
-    const two = (n: number) => String(n).padStart(2, "0");
-    const when = `${two(d.getDate())}.${two(d.getMonth() + 1)}, ${two(d.getHours())}:${two(d.getMinutes())}`;
-    version = `${L("Обновление от", "Updated")} ${when}`;
-  }
-  if (isOwner) version = `${CODE_MARK}. ${version}`;
-
-  if (state === "latest") {
-    return `${L("У вас последняя версия", "You have the latest version")}. ${version}`;
-  }
-  if (state === "failed") {
-    const why = isOwner
-      ? "Не удалось проверить — включите VPN и нажмите ещё раз"
-      : L(
-          "Не удалось проверить. Попробуйте позже или через другую сеть",
-          "Couldn't check. Try again later or on another network",
-        );
-    return `${why}. ${version}`;
-  }
-  return version;
-}
 
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -216,26 +156,7 @@ export default function SettingsScreen() {
       .catch(() => {});
   }, []);
   // Какое обновление стоит на телефоне; нажатие — проверить и поставить.
-  const [updateState, setUpdateState] = useState<UpdateState>("idle");
-  const handleCheckUpdate = async () => {
-    if (updateState === "checking" || updateState === "loading") return;
-    const updates = getUpdates();
-    if (!updates) return;
-    setUpdateState("checking");
-    try {
-      // Сервер обновлений может не отвечать — ждём не дольше 20 секунд.
-      const found = await withTimeout(updates.checkForUpdateAsync(), 20000);
-      if (!found.isAvailable) {
-        setUpdateState("latest");
-        return;
-      }
-      setUpdateState("loading");
-      await withTimeout(updates.fetchUpdateAsync(), 120000);
-      await updates.reloadAsync();
-    } catch {
-      setUpdateState("failed");
-    }
-  };
+  const { state: updateState, run: handleCheckUpdate } = useAppUpdate();
 
   // Новый размер действует после перезапуска: стили считаются один раз,
   // при старте. Перезапускаем сами; не вышло — просим человека.
@@ -507,7 +428,11 @@ export default function SettingsScreen() {
               <SettingsRow
                 icon="cloud-download-outline"
                 label={lang === "en" ? "Update the app" : "Обновить приложение"}
-                hint={describeUpdate(updateState, isOwner, lang)}
+                hint={describeUpdate(
+                  updateState,
+                  lang,
+                  isOwner ? CODE_MARK : undefined,
+                )}
                 onPress={handleCheckUpdate}
                 last
               />
