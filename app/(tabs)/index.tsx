@@ -59,6 +59,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ui } from "../../lib/uiScale";
 import { C } from "../../lib/theme";
 import { defaultAvatar } from "../../lib/defaultAvatar";
+import { HoloEdge } from "../../components/Shimmer";
 
 type PreparedUser = DirectoryUser & {
   fullName: string;
@@ -465,6 +466,7 @@ export default function HomeScreen() {
     <>
       <View style={styles.searchRow}>
         <View style={[styles.inputPlain, styles.inputWrap]}>
+          <HoloEdge of={[styles.inputPlain, styles.inputWrap]} />
           <View style={styles.inputInner}>
             <TextInput
               placeholder={t("people.searchPh")}

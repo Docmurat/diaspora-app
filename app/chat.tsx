@@ -80,6 +80,7 @@ import { copyText } from "../lib/copyText";
 import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 import { ui } from "../lib/uiScale";
 import { C, barStyle } from "../lib/theme";
+import { HoloEdge } from "../components/Shimmer";
 
 // Ключ запоминания фото переписки — путь файла в хранилище: одинаковый
 // у живой ссылки и у переписки из памяти (24.12.2026).
@@ -1193,7 +1194,7 @@ export default function ChatScreen() {
           </Text>
         </Reanimated.View>
       ) : (
-        groupedMessages.map((message) => (
+        groupedMessages.map((message, index) => (
           <Fragment key={message.id}>
           <View
             style={[
@@ -1217,6 +1218,10 @@ export default function ChatScreen() {
                 openMessageMenu(message, message.mine, e.nativeEvent.pageY)
               }
             >
+              <HoloEdge still={index < groupedMessages.length - 12} of={[
+                styles.messageBubble,
+                message.mine ? styles.myMessage : styles.otherMessage,
+              ]} />
               {/* Цитата: на что отвечает это сообщение. */}
               {!message.is_deleted && !!message.reply_to && (
                 <TouchableOpacity
@@ -1529,6 +1534,7 @@ export default function ChatScreen() {
             }}
           />
           <View style={styles.menuCard}>
+            <HoloEdge of={styles.menuCard} />
             {/* У недоступного собеседника профиля и жалобы нет —
                 остаётся только очистка (убрать диалог из списка). */}
             {!otherUnavailable && (
@@ -1815,6 +1821,7 @@ export default function ChatScreen() {
               {/* Меню скрепки: Фото / Документ. */}
               {attachMenuOpen && (
                 <View style={styles.attachMenuCard}>
+                  <HoloEdge of={styles.attachMenuCard} />
                   <TouchableOpacity
                     style={styles.attachMenuItem}
                     activeOpacity={0.7}
@@ -1853,6 +1860,7 @@ export default function ChatScreen() {
               {/* На что отвечаем: цитата над полем, крестик — передумал. */}
               {replyTo && (
                 <View style={styles.replyBar}>
+                  <HoloEdge of={styles.replyBar} />
                   <Ionicons
                     name="return-down-forward-outline"
                     size={18}
@@ -1878,6 +1886,7 @@ export default function ChatScreen() {
               {/* Правим сообщение: крестик — оставить как было. */}
               {editing && (
                 <View style={styles.replyBar}>
+                  <HoloEdge of={styles.replyBar} />
                   <Ionicons name="pencil-outline" size={18} color={C.accent} />
                   <View style={styles.replyBarInfo}>
                     <Text style={styles.quoteName} numberOfLines={1}>
@@ -1897,6 +1906,7 @@ export default function ChatScreen() {
               )}
 
               <View style={styles.inputCapsule}>
+                <HoloEdge of={styles.inputCapsule} />
                 {/* Скрепка. Пока файл летит на сервер — крутилка. */}
                 <TouchableOpacity
                   style={styles.attachButton}
@@ -1997,6 +2007,24 @@ export default function ChatScreen() {
               },
             ]}
           >
+            <HoloEdge of={[
+              styles.messageMenu,
+              messageMenu.mine ? { right: 14 } : { left: 14 },
+              {
+                top: Math.min(
+                  Math.max(
+                    messageMenu.pageY -
+                      (messageMenu.mine
+                        ? canEdit(messageMenu.message, true)
+                          ? 214
+                          : 168
+                        : 122),
+                    insets.top + 64,
+                  ),
+                  winH - 290,
+                ),
+              },
+            ]} />
             {canWrite && (
               <TouchableOpacity
                 style={styles.messageMenuItem}

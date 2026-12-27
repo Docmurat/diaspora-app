@@ -24,12 +24,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { firstCity, formatLocations } from "../components/locations";
-import { Glass } from "../components/mingi";
-import {
-  ShimmerArea,
-  ShimmerEdge,
-  ShimmerTekmet,
-} from "../components/Shimmer";
+import { Glass, Tekmet } from "../components/mingi";
+import { HoloEdge } from "../components/Shimmer";
 import { getDemoUser } from "../lib/demoData";
 import { supabase } from "../lib/supabase";
 import { formatPhone, whatsappDigits } from "../services/contactsService";
@@ -1048,7 +1044,7 @@ export default function UserProfileScreen() {
           onPress={handleToggleFavorite}
           activeOpacity={0.8}
         >
-          <ShimmerEdge place={2} radius={14} />
+          <HoloEdge rich of={styles.bookmarkButton} />
           <Ionicons
             name={isFavorite ? "bookmark" : "bookmark-outline"}
             size={19}
@@ -1060,7 +1056,7 @@ export default function UserProfileScreen() {
   };
 
   return (
-    <ShimmerArea>
+    <>
       <View style={styles.screen}>
         <StatusBar style={barStyle} />
 
@@ -1169,7 +1165,7 @@ export default function UserProfileScreen() {
             </View>
           )}
 
-          <ShimmerTekmet style={styles.tekmet} />
+          <Tekmet style={styles.tekmet} />
 
           {renderActions()}
 
@@ -1181,7 +1177,7 @@ export default function UserProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
-            <ShimmerEdge place={1} />
+            <HoloEdge rich of={styles.infoBlock} />
             <Text style={styles.infoTitle}>{t("profile.h.profession")}</Text>
             <Text style={styles.infoText}>{user.profession || "—"}</Text>
           </TouchableOpacity>
@@ -1197,7 +1193,7 @@ export default function UserProfileScreen() {
             delayLongPress={300}
             style={styles.infoBlock}
           >
-            <ShimmerEdge place={2} />
+            <HoloEdge rich of={styles.infoBlock} />
             <Text style={styles.infoTitle}>{t("profile.h.location")}</Text>
             <Text style={styles.infoText}>
               {formatLocations(user.country, user.city) || "—"}
@@ -1218,7 +1214,7 @@ export default function UserProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
-              <ShimmerEdge place={3} />
+              <HoloEdge rich of={styles.infoBlock} />
               <Text style={styles.infoTitle}>{t("profile.h.work")}</Text>
               {parseWorkplaces((user as any).workplaces).map((item, index) => (
                 <Text key={index} style={styles.infoText}>
@@ -1234,7 +1230,7 @@ export default function UserProfileScreen() {
             delayLongPress={300}
             style={styles.quoteBlock}
           >
-            <ShimmerEdge place={4} cover={C.screen} tint={C.accentTint08} />
+            <HoloEdge rich of={styles.quoteBlock} />
             <Text style={styles.quoteMark}>“</Text>
             <LinkedText text={user.bio} style={styles.quoteText} />
           </TouchableOpacity>
@@ -1242,17 +1238,17 @@ export default function UserProfileScreen() {
           {(me as any)?.is_demo && (
             <>
               <View style={styles.infoBlock}>
-                <ShimmerEdge place={5} />
+                <HoloEdge rich of={styles.infoBlock} />
                 <Text style={styles.infoTitle}>{t("profile.h.email")}</Text>
                 <Text style={styles.demoHiddenText}>Скрыто в демо-режиме</Text>
               </View>
               <View style={styles.infoBlock}>
-                <ShimmerEdge place={6} />
+                <HoloEdge rich of={styles.infoBlock} />
                 <Text style={styles.infoTitle}>{t("profile.h.phone")}</Text>
                 <Text style={styles.demoHiddenText}>Скрыто в демо-режиме</Text>
               </View>
               <View style={styles.infoBlock}>
-                <ShimmerEdge place={7} />
+                <HoloEdge rich of={styles.infoBlock} />
                 <Text style={styles.infoTitle}>Telegram</Text>
                 <Text style={styles.demoHiddenText}>Скрыто в демо-режиме</Text>
               </View>
@@ -1269,7 +1265,7 @@ export default function UserProfileScreen() {
               delayLongPress={300}
               activeOpacity={0.9}
             >
-              <ShimmerEdge place={8} />
+              <HoloEdge rich of={styles.infoBlock} />
               <Text style={styles.infoTitle}>{t("profile.h.email")}</Text>
               <Text style={styles.linkText}>{user.email}</Text>
             </TouchableOpacity>
@@ -1284,7 +1280,7 @@ export default function UserProfileScreen() {
               delayLongPress={300}
               style={styles.infoBlock}
             >
-              <ShimmerEdge place={9} />
+              <HoloEdge rich of={styles.infoBlock} />
               <Text style={styles.infoTitle}>{t("profile.h.phone")}</Text>
               <Text style={styles.infoText}>
                 {formatPhone(user.phone) || "—"}
@@ -1294,7 +1290,7 @@ export default function UserProfileScreen() {
 
           {(showTelegram || showInstagram || showWhatsapp) && (
             <View style={styles.infoBlock}>
-              <ShimmerEdge place={10} />
+              <HoloEdge rich of={styles.infoBlock} />
               <Text style={styles.infoTitle}>{t("profile.h.contacts")}</Text>
               <View style={styles.contactRow}>
                 {showTelegram && (
@@ -1354,7 +1350,7 @@ export default function UserProfileScreen() {
               delayLongPress={300}
               activeOpacity={1}
             >
-              <ShimmerEdge place={11} />
+              <HoloEdge rich of={styles.infoBlock} />
               <Text style={styles.infoTitle}>{t("profile.h.extra")}</Text>
               <LinkedText text={user.extra_info} style={styles.infoText} />
             </TouchableOpacity>
@@ -1379,7 +1375,7 @@ export default function UserProfileScreen() {
         }
         onClose={() => setAvatarModalVisible(false)}
       />
-    </ShimmerArea>
+    </>
   );
 }
 

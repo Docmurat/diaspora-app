@@ -29,6 +29,7 @@ import { dateLocale, t, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import CachedImage from "../../components/CachedImage";
 import { C, barStyle } from "../../lib/theme";
+import { HoloEdge } from "../../components/Shimmer";
 
 function formatChatTime(dateString?: string | null) {
   if (!dateString) return "";
@@ -288,6 +289,10 @@ export default function ChatsScreen() {
                   chat.unreadCount > 0 && styles.chatCardUnread,
                 ]}
               >
+                <HoloEdge of={[
+                  styles.chatCard,
+                  chat.unreadCount > 0 && styles.chatCardUnread,
+                ]} />
                 <View style={styles.chatCardInner}>
                   {chat.otherUser?.avatar_path ? (
                     <CachedImage

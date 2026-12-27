@@ -15,8 +15,10 @@ import OfflineBanner from "../components/OfflineBanner";
 import PushBridge from "../components/PushBridge";
 import { C, barStyle, isDark } from "../lib/theme";
 import { paintWindowOnStart } from "../lib/windowColor";
+import { HoloSensor, patchIcons } from "../components/Shimmer";
 
 paintWindowOnStart();
+patchIcons(); // голограмма (lib/shimmer.ts); выключена — ничего не делает
 
 // Подложка экранов у навигации: в тёмной теме — наш тёмный фон.
 const navTheme = isDark
@@ -68,6 +70,7 @@ export default function RootLayout() {
     <KeyboardProvider>
       <ThemeProvider value={navTheme}>
         <AccountGuard />
+        <HoloSensor />
         <PushBridge />
         <AppFrame>
           {/* animation: "none" — переходы между экранами без анимации

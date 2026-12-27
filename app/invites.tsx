@@ -33,6 +33,7 @@ import {
 import CachedImage from "../components/CachedImage";
 import { C, barStyle } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
+import { HoloEdge } from "../components/Shimmer";
 
 type TabType = "created" | "sent" | "invited";
 
@@ -245,6 +246,7 @@ export default function Invites() {
 
     return (
       <View key={invite.id} style={styles.card}>
+        <HoloEdge of={styles.card} />
         <View style={styles.codeRow}>
           <Text style={styles.code}>{invite.code}</Text>
 
@@ -269,6 +271,7 @@ export default function Invites() {
             onPress={() => handleCopyInvite(invite)}
             activeOpacity={0.85}
           >
+            <HoloEdge of={styles.smallButton} />
             <Text style={styles.smallButtonText}>{t("inv.copy")}</Text>
           </TouchableOpacity>
 
@@ -277,6 +280,7 @@ export default function Invites() {
             onPress={() => handleTelegramInvite(invite)}
             activeOpacity={0.85}
           >
+            <HoloEdge of={styles.smallButton} />
             <Text style={styles.smallButtonText}>{t("inv.telegram")}</Text>
           </TouchableOpacity>
 
@@ -285,6 +289,7 @@ export default function Invites() {
             onPress={() => handleWhatsappInvite(invite)}
             activeOpacity={0.85}
           >
+            <HoloEdge of={styles.smallButton} />
             <Text style={styles.smallButtonText}>WhatsApp</Text>
           </TouchableOpacity>
 
@@ -298,6 +303,11 @@ export default function Invites() {
             disabled={isDeleting}
             activeOpacity={0.85}
           >
+            <HoloEdge of={[
+              styles.smallButton,
+              styles.dangerButton,
+              isDeleting && styles.disabled,
+            ]} />
             <Text style={[styles.smallButtonText, styles.dangerButtonText]}>
               {isDeleting
                 ? t("inv.deleting")
@@ -357,6 +367,7 @@ export default function Invites() {
                 activeOpacity={0.85}
                 onPress={() => setActiveTab(stat.key)}
               >
+                <HoloEdge of={[styles.statCard, isActive && styles.statCardActive]} />
                 <Text
                   style={[styles.statNumber, isActive && styles.statTextActive]}
                 >
@@ -441,6 +452,7 @@ export default function Invites() {
                   });
                 }}
               >
+                <HoloEdge of={styles.invitedRow} />
                 <CachedImage
                   source={
                     item.avatar_path

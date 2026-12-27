@@ -33,6 +33,7 @@ import { t, useLanguage } from "../services/i18nService";
 import { localizeNotification } from "../services/notificationI18n";
 import { getSessionUser } from "../lib/authFast";
 import { C, barStyle } from "../lib/theme";
+import { HoloEdge } from "../components/Shimmer";
 
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   message: "chatbubble-ellipses-outline",
@@ -345,6 +346,7 @@ export default function NotificationsScreen() {
                     onPress={() => handleOpen(item)}
                     style={[styles.card, !item.is_read && styles.cardUnread]}
                   >
+                    <HoloEdge of={[styles.card, !item.is_read && styles.cardUnread]} />
                     <Ionicons
                       name={ICONS[item.type] || "notifications-outline"}
                       size={20}

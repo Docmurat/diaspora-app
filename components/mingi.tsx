@@ -23,6 +23,8 @@ import Svg, {
 } from "react-native-svg";
 import { ui } from "../lib/uiScale";
 import { C, barStyle, blurTint, isDark } from "../lib/theme";
+import { holoOn } from "../lib/shimmer";
+import { HoloEdge, ShimmerTekmet } from "./Shimmer";
 
 // В вебе браузер рисует чёрную рамку фокуса поверх полей, переключателей
 // и кнопок, а панель вкладок собирается из списка — браузер добавляет ей
@@ -219,6 +221,14 @@ export function Glass({
         style={[StyleSheet.absoluteFill, { backgroundColor: tintColor }]}
         pointerEvents="none"
       />
+      <HoloEdge
+        of={{
+          borderRadius: Math.max(0, ui(radius) - borderWidth),
+          borderColor,
+          backgroundColor: tintColor,
+          overflow: "hidden",
+        }}
+      />
       <View style={{ position: "relative", zIndex: 1 }}>{children}</View>
     </View>
   );
@@ -226,6 +236,7 @@ export function Glass({
 
 // Текмет-разделитель: линия — круг с ромбом и точкой — линия
 export function Tekmet({ style }: { style?: ViewStyle }) {
+  if (holoOn) return <ShimmerTekmet style={style} />;
   return (
     <Svg
       width={ui(120)}

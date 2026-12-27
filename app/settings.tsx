@@ -47,14 +47,15 @@ import {
   saveTheme,
   ThemeChoice,
 } from "../lib/theme";
-import { setShimmer, useShimmerOn } from "../lib/shimmer";
+import { holoOn, saveHolo } from "../lib/shimmer";
 import { paintWindow } from "../lib/windowColor";
+import { HoloEdge } from "../components/Shimmer";
 
 const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — переливы (опыт 2)";
+const CODE_MARK = "27.12 — голограмма";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -190,7 +191,21 @@ export default function SettingsScreen() {
   // «не приходят уведомления». Обычным участникам он не нужен: пуши
   // включаются сами, молча (components/PushBridge.tsx).
   const [isOwner, setIsOwner] = useState(false);
-  const shimmer = useShimmerOn();
+  // Голограмма — как тема: действует после перезапуска.
+  const [holo, setHolo] = useState(holoOn);
+  const handleHolo = async () => {
+    if (!saveHolo(!holo)) return;
+    setHolo(!holo);
+    if (Platform.OS === "web") {
+      window.location.reload();
+      return;
+    }
+    try {
+      await getUpdates()?.reloadAsync();
+    } catch {
+      // подействует, когда приложение закроют и откроют
+    }
+  };
   useEffect(() => {
     if (Platform.OS !== "android") return;
     getMyProfile()
@@ -366,6 +381,7 @@ export default function SettingsScreen() {
         <Text style={styles.blockLabel}>{t("set.block.language")}</Text>
 
         <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
           <SettingsRow
             icon={lang === "ru" ? "radio-button-on" : "radio-button-off"}
             label="Русский"
@@ -390,6 +406,7 @@ export default function SettingsScreen() {
         <Text style={styles.blockLabel}>{t("set.block.theme")}</Text>
 
         <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
           {THEMES.map((name, i) => (
             <SettingsRow
               key={name}
@@ -402,16 +419,17 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* Эксперимент (lib/shimmer.ts) — виден только основателю. */}
+        {/* Голограмма (lib/shimmer.ts) — виден только основателю. */}
         {isOwner && (
           <>
-            <Text style={styles.blockLabel}>ЭКСПЕРИМЕНТ</Text>
+            <Text style={styles.blockLabel}>ГОЛОГРАММА</Text>
             <View style={styles.sectionCard}>
+              <HoloEdge of={styles.sectionCard} />
               <SettingsRow
-                icon={shimmer ? "checkbox-outline" : "square-outline"}
-                label="Переливы при наклоне"
-                hint="Линии в карточке участника и в вашем профиле переливаются, когда вы наклоняете телефон. Видите только вы."
-                onPress={() => setShimmer(!shimmer)}
+                icon={holo ? "checkbox-outline" : "square-outline"}
+                label="Линии переливаются при наклоне"
+                hint="Рамки и значки меняют цвет, когда вы наклоняете телефон. Приложение перезапустится. Видите только вы."
+                onPress={handleHolo}
                 last
               />
             </View>
@@ -425,6 +443,7 @@ export default function SettingsScreen() {
             <Text style={styles.blockLabel}>{t("set.block.size")}</Text>
 
             <View style={styles.sectionCard}>
+              <HoloEdge of={styles.sectionCard} />
               <SettingsRow
                 icon={size === "normal" ? "radio-button-on" : "radio-button-off"}
                 label={t("set.size.normal")}
@@ -446,6 +465,7 @@ export default function SettingsScreen() {
             <Text style={styles.blockLabel}>{t("set.block.push")}</Text>
 
             <View style={styles.sectionCard}>
+              <HoloEdge of={styles.sectionCard} />
               <SettingsRow
                 icon={
                   pushStatus === "on"
@@ -469,6 +489,7 @@ export default function SettingsScreen() {
               {lang === "en" ? "APP" : "ПРИЛОЖЕНИЕ"}
             </Text>
             <View style={styles.sectionCard}>
+              <HoloEdge of={styles.sectionCard} />
               <SettingsRow
                 icon="cloud-download-outline"
                 label={lang === "en" ? "Update the app" : "Обновить приложение"}
@@ -485,6 +506,7 @@ export default function SettingsScreen() {
             <Text style={styles.blockLabel}>ПУШИ (ВИДНО ТОЛЬКО ВЛАДЕЛЬЦУ)</Text>
 
             <View style={styles.sectionCard}>
+              <HoloEdge of={styles.sectionCard} />
               <SettingsRow
                 icon={
                   nativePushStatus.startsWith("включены")
@@ -509,6 +531,7 @@ export default function SettingsScreen() {
         <Text style={styles.blockLabel}>{t("set.block.login")}</Text>
 
         <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
           <SettingsRow
             icon="mail-outline"
             label={t("edit.changeEmail")}
@@ -533,6 +556,7 @@ export default function SettingsScreen() {
         <Text style={styles.blockLabel}>{t("set.block.help")}</Text>
 
         <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
           <SettingsRow
             icon="chatbubble-ellipses-outline"
             label={t("restricted.writeAdmin")}
@@ -544,6 +568,7 @@ export default function SettingsScreen() {
         <Text style={styles.blockLabel}>{t("set.block.account")}</Text>
 
         <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
           <SettingsRow
             icon="trash-outline"
             label={

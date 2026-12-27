@@ -74,6 +74,7 @@ import { oneRow, useWebAutoGrow } from "../lib/useWebAutoGrow";
 import GrowingInput from "../components/GrowingInput";
 import { C, barStyle } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
+import { HoloEdge } from "../components/Shimmer";
 
 // «14.08, 15:32» — коротко и без библиотек.
 function formatWhen(iso: string) {
@@ -160,6 +161,7 @@ function FileRow({ file }: { file: HelpAttachmentItem }) {
         if (file.signedUrl) openDocument(file.signedUrl, file.fileName);
       }}
     >
+      <HoloEdge of={styles.docRow} />
       <Ionicons name="document-text-outline" size={18} color={C.textSoft} />
       <Text style={styles.docName} numberOfLines={1}>
         {file.fileName || t("chat.attach.file")}
@@ -597,6 +599,7 @@ export default function HelpPostScreen() {
       {/* Меню «⋮» — раскрывается под шапкой */}
       {menuAvailable && post && menuOpen && (
         <View style={styles.modMenu}>
+          <HoloEdge of={styles.modMenu} />
           {isModerator && (
             <Text style={styles.modMenuTitle}>МОДЕРАЦИЯ ПОСТА</Text>
           )}
@@ -915,6 +918,7 @@ export default function HelpPostScreen() {
               {/* У объявления категории нет — только дата */}
               {!!post.category && (
                 <View style={styles.categoryChip}>
+                  <HoloEdge of={styles.categoryChip} />
                   <Text style={styles.categoryChipText}>{post.category}</Text>
                 </View>
               )}
@@ -976,6 +980,7 @@ export default function HelpPostScreen() {
             {/* Скрытый блок: содержимое при допуске, плашка — без него */}
             {post.hasHidden && post.hiddenVisible && (
               <View style={styles.hiddenBlock}>
+                <HoloEdge of={styles.hiddenBlock} />
                 <View style={styles.hiddenHeader}>
                   <Ionicons name="lock-open" size={15} color={C.title} />
                   <Text style={styles.hiddenTitle}>{t("post.hiddenTitle")}</Text>
@@ -1013,6 +1018,7 @@ export default function HelpPostScreen() {
 
             {post.hasHidden && !post.hiddenVisible && (
               <View style={styles.hiddenLockedBlock}>
+                <HoloEdge of={styles.hiddenLockedBlock} />
                 <Ionicons name="lock-closed" size={16} color={C.caption} />
                 <Text style={styles.hiddenLockedText}>
                   {t("post.hiddenNote", { категория: tCategory(post.category) })}
@@ -1033,6 +1039,11 @@ export default function HelpPostScreen() {
                 disabled={statusBusy}
                 onPress={handleToggleStatus}
               >
+                <HoloEdge of={[
+                  styles.statusButton,
+                  post.status === "archived" && styles.statusButtonReopen,
+                  closeArmed && styles.statusButtonArmed,
+                ]} />
                 {statusBusy ? (
                   <ActivityIndicator size="small" color={C.textSoft} />
                 ) : (
@@ -1086,6 +1097,7 @@ export default function HelpPostScreen() {
             {/* Плашка для тех, кому скрытое обсуждение недоступно */}
             {post.commentsHidden && !discussionAllowed && (
               <View style={styles.hiddenLockedBlock}>
+                <HoloEdge of={styles.hiddenLockedBlock} />
                 <Ionicons
                   name="chatbubbles-outline"
                   size={16}
@@ -1142,6 +1154,7 @@ export default function HelpPostScreen() {
                     </TouchableOpacity>
 
                     <View style={styles.commentBubble}>
+                      <HoloEdge of={styles.commentBubble} />
                       <View style={styles.commentTopRow}>
                         <Text style={styles.commentName} numberOfLines={1}>
                           {shortName(comment.author)}
@@ -1295,6 +1308,7 @@ export default function HelpPostScreen() {
               )}
               {replyTo && (
                 <View style={styles.replyBar}>
+                  <HoloEdge of={styles.replyBar} />
                   <Ionicons
                     name="return-down-forward-outline"
                     size={15}
@@ -1313,6 +1327,7 @@ export default function HelpPostScreen() {
               )}
 
               <View style={styles.inputCapsule}>
+                <HoloEdge of={styles.inputCapsule} />
                 <TextInput
                   ref={inputRef}
                   placeholder={replyTo ? t("post.replyPh") : t("post.commentPh")}

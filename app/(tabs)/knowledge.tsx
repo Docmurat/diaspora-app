@@ -53,6 +53,7 @@ import { usePullRefresh } from "../../lib/usePullRefresh";
 import ResourceCard from "../../components/ResourceCard";
 import { ui } from "../../lib/uiScale";
 import { C, barStyle } from "../../lib/theme";
+import { HoloEdge } from "../../components/Shimmer";
 
 // Порядок пилюль: Ресурсы · Афиша · Статьи (решение владельца 21.12 —
 // живые разделы первыми, недоработанные «Статьи» в конце).
@@ -172,6 +173,7 @@ export default function KnowledgeScreen() {
               onPress={() => setActive(section.key)}
               style={[styles.pill, isActive && styles.pillActive]}
             >
+              <HoloEdge of={[styles.pill, isActive && styles.pillActive]} />
               <Text
                 style={[styles.pillText, isActive && styles.pillTextActive]}
               >
@@ -263,6 +265,7 @@ export default function KnowledgeScreen() {
                 onPress={() => router.push("/suggest-resource" as any)}
                 style={styles.suggestButton}
               >
+                <HoloEdge of={styles.suggestButton} />
                 <Feather name="send" size={15} color={C.title} />
                 <Text style={styles.suggestButtonText}>
                   {L(

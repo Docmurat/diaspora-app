@@ -16,6 +16,7 @@ import ChatPhoto from "./ChatPhoto";
 import { openLink } from "./LinkedText";
 import { C } from "../lib/theme";
 import { defaultAvatar } from "../lib/defaultAvatar";
+import { HoloEdge } from "./Shimmer";
 
 // Живые ссылки в тексте (Веха 67, решение владельца 10.09): адресные
 // куски — нажимаемые и подчёркнутые. Что считать адресом — общее правило
@@ -104,6 +105,7 @@ export default function HelpPostCard({
         style={[styles.card, styles.cardAnnouncement]}
         {...wrapperProps}
       >
+        <HoloEdge of={[styles.card, styles.cardAnnouncement]} />
         <View style={styles.announceTopRow}>
           <View style={styles.announceChip}>
             <Ionicons name="megaphone-outline" size={12} color={C.dangerTextDeep} />
@@ -129,6 +131,11 @@ export default function HelpPostCard({
       activeOpacity={0.85}
       onPress={onPress}
     >
+      <HoloEdge of={[
+        styles.card,
+        isClosed && styles.cardClosed,
+        isBlocked && styles.cardBlocked,
+      ]} />
       <View style={styles.cardTop}>
         <View style={styles.cardAuthor}>
           <CachedImage
@@ -186,6 +193,7 @@ export default function HelpPostCard({
         {/* У объявления категории нет — чип не показываем */}
         {!!post.category && (
           <View style={styles.categoryChip}>
+            <HoloEdge of={styles.categoryChip} />
             <Text style={styles.categoryChipText}>{tCategory(post.category)}</Text>
           </View>
         )}

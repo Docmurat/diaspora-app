@@ -194,7 +194,7 @@ const Figures = memo(function Figures({
           transform={f.matrix}
           opacity={shine ? Math.min(1, f.opacity * 1.25) : f.opacity}
           stroke={shine ? `url(#fg${layer}_${f.bin})` : C.categoryArt}
-          strokeWidth={f.line}
+          strokeWidth={shine ? f.line * 0.85 : f.line}
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
@@ -241,7 +241,7 @@ const Ring = memo(function Ring({
         r={avatar.width / 2 + RING_GAP + RING_LINE / 2}
         fill="none"
         stroke={layer !== undefined ? `url(#ring${layer})` : "url(#artRing)"}
-        strokeWidth={RING_LINE}
+        strokeWidth={layer !== undefined ? 1.4 : RING_LINE}
       />
     </Svg>
   );

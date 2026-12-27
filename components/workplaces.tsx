@@ -24,6 +24,7 @@ import {
 import { t, useLanguage } from "../services/i18nService";
 import SuggestField from "./SuggestField";
 import { C } from "../lib/theme";
+import { HoloEdge } from "./Shimmer";
 
 export type Workplace = { org: string; city: string };
 // В форме: other — город не из анкеты («Другой город»).
@@ -165,6 +166,7 @@ export function WorkplaceFields({
                       onPress={() => update(index, { city, other: false })}
                       style={[styles.chip, chosen && styles.chipChosen]}
                     >
+                      <HoloEdge of={[styles.chip, chosen && styles.chipChosen]} />
                       <Text
                         style={[
                           styles.chipText,
@@ -183,6 +185,7 @@ export function WorkplaceFields({
                   }}
                   style={[styles.chip, row.other && styles.chipChosen]}
                 >
+                  <HoloEdge of={[styles.chip, row.other && styles.chipChosen]} />
                   <Text
                     style={[
                       styles.chipText,

@@ -39,6 +39,7 @@ import { subscribeToChanges } from "../services/liveService";
 import { t, useLanguage } from "../services/i18nService";
 import { getSessionUser } from "../lib/authFast";
 import { C } from "../lib/theme";
+import { HoloEdge } from "./Shimmer";
 
 const ACTIVE_COLOR = C.tabActive;
 const INACTIVE_COLOR = C.tabIdle;
@@ -187,6 +188,7 @@ export default function MingiTabBar({ state, navigation }: BottomTabBarProps) {
       </View>
 
       <View style={styles.pill}>
+        <HoloEdge of={styles.pill} />
         {TABS.map((tab) => {
           const route = state.routes.find((r) => r.name === tab.name);
           const isActive = activeRouteName === tab.name;

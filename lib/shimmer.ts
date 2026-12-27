@@ -1,7 +1,6 @@
-// ЭКСПЕРИМЕНТ «Переливы при наклоне» (27.12.2026): включён или нет.
-// По умолчанию ВЫКЛЮЧЕН у всех; переключатель в Настройках виден только
+// ГОЛОГРАММА (27.12.2026): включена или нет.
+// По умолчанию ВЫКЛЮЧЕНА у всех; переключатель в Настройках виден только
 // основателю. Хранится как тема: телефон — файл, сайт — localStorage.
-import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 
 const WEB_KEY = "mingi-shimmer";
@@ -26,28 +25,18 @@ function read(): boolean {
   }
 }
 
-let on = read();
-const listeners = new Set<() => void>();
+/** Читается один раз при запуске, как тема: смена — через перезапуск.
+ *  Пока выключено, переливы в приложении вообще не создаются. */
+export const holoOn = read();
 
-export function setShimmer(next: boolean) {
-  on = next;
-  listeners.forEach((fn) => fn());
+export function saveHolo(next: boolean): boolean {
   try {
     const value = next ? "on" : "off";
     if (Platform.OS === "web") window.localStorage.setItem(WEB_KEY, value);
     else shimmerFile().write(value);
+    return true;
   } catch (e) {
-    console.log("Переливы: выбор не сохранился:", e);
+    console.log("Голограмма: выбор не сохранился:", e);
+    return false;
   }
-}
-
-export function useShimmerOn(): boolean {
-  return useSyncExternalStore(
-    (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    () => on,
-    () => false,
-  );
 }

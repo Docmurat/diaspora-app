@@ -20,6 +20,7 @@ import { isWideImage, ResourceItem } from "../services/resourcesService";
 import CachedImage from "./CachedImage";
 import { openLink } from "./LinkedText";
 import { C } from "../lib/theme";
+import { HoloEdge } from "./Shimmer";
 
 type Props = {
   item: ResourceItem;
@@ -86,6 +87,7 @@ export default function ResourceCard({ item, lang, onEdit }: Props) {
       disabled={!single}
       onPress={() => single && openLink(single)}
     >
+      <HoloEdge of={styles.card} />
       {/* Горизонтальный логотип — своей строкой: в квадрате он теряется. */}
       {wide && (
         <View style={styles.wideRow}>

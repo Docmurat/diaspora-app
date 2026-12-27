@@ -44,6 +44,7 @@ import { Tekmet } from "./mingi";
 import { usePullRefresh } from "../lib/usePullRefresh";
 import CachedImage from "./CachedImage";
 import { C } from "../lib/theme";
+import { HoloEdge } from "./Shimmer";
 
 const COLLAPSED_LINES = 3;
 function isLongText(text?: string | null): boolean {
@@ -120,6 +121,7 @@ export default function EventsSection({ lang, canManage }: Props) {
         disabled={!item.url}
         onPress={() => item.url && openLink(item.url)}
       >
+        <HoloEdge of={[styles.card, isPast && styles.cardPast]} />
         {/* Шапка: дата → город → место (решение владельца). */}
         <View style={styles.headTop}>
           <View style={styles.dateChip}>
@@ -253,6 +255,7 @@ export default function EventsSection({ lang, canManage }: Props) {
             onPress={() => router.push("/suggest-event" as any)}
             style={styles.suggestButton}
           >
+            <HoloEdge of={styles.suggestButton} />
             <Feather name="send" size={15} color={C.title} />
             <Text style={styles.suggestButtonText}>
               {L("Предложить мероприятие", "Suggest an event")}

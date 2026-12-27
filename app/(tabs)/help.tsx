@@ -62,6 +62,7 @@ import { t, tCategory, useLanguage } from "../../services/i18nService";
 import { usePullRefresh } from "../../lib/usePullRefresh";
 import { ui } from "../../lib/uiScale";
 import { C, barStyle } from "../../lib/theme";
+import { HoloEdge } from "../../components/Shimmer";
 // Открытые посты (25.12.2026): живут, пока открыто приложение. Раньше
 // список стирался при уходе с вкладки — а открыть пост и есть уход с
 // вкладки, поэтому после возврата метка «новое» загоралась снова.
@@ -411,6 +412,7 @@ export default function HelpScreen() {
                   setNotifyOpen(false);
                 }}
               >
+                <HoloEdge of={styles.filterButton} />
                 <Ionicons
                   name={filterOpen ? "options" : "options-outline"}
                   size={17}
@@ -441,6 +443,10 @@ export default function HelpScreen() {
                 }}
                 accessibilityLabel={t("a11y.wallNotify")}
               >
+                <HoloEdge of={[
+                  styles.gearButton,
+                  notifyOpen && styles.gearButtonActive,
+                ]} />
                 <Ionicons
                   name={
                     notifyNewPosts
@@ -459,12 +465,14 @@ export default function HelpScreen() {
                 onPress={() => router.push("/help-archive" as any)}
                 accessibilityLabel={t("a11y.wallArchive")}
               >
+                <HoloEdge of={styles.gearButton} />
                 <Ionicons name="search-outline" size={18} color={C.title} />
               </TouchableOpacity>
             </View>
 
             {filterOpen && (
               <View style={styles.filterPanel}>
+                <HoloEdge of={styles.filterPanel} />
                 <Text style={styles.notifyTitle}>{t("wall.filterTitle")}</Text>
                 <Text style={styles.filterHint}>{t("wall.filterHint")}</Text>
 
@@ -477,6 +485,10 @@ export default function HelpScreen() {
                     activeOpacity={0.75}
                     onPress={setFilterAll}
                   >
+                    <HoloEdge of={[
+                      styles.chip,
+                      filter.length === 0 && styles.chipActive,
+                    ]} />
                     <Text
                       style={[
                         styles.chipText,
@@ -497,6 +509,7 @@ export default function HelpScreen() {
                         activeOpacity={0.75}
                         onPress={() => toggleCategory(category)}
                       >
+                        <HoloEdge of={[styles.chip, active && styles.chipActive]} />
                         <Text
                           style={[
                             styles.chipText,
@@ -522,6 +535,7 @@ export default function HelpScreen() {
 
             {notifyOpen && (
               <View style={styles.filterPanel}>
+                <HoloEdge of={styles.filterPanel} />
                 <TouchableOpacity
                   style={styles.bellRow}
                   activeOpacity={0.75}
@@ -569,6 +583,10 @@ export default function HelpScreen() {
                     activeOpacity={0.75}
                     onPress={setNotifyAll}
                   >
+                    <HoloEdge of={[
+                      styles.chip,
+                      notifyCategories.length === 0 && styles.chipActive,
+                    ]} />
                     <Text
                       style={[
                         styles.chipText,
@@ -589,6 +607,7 @@ export default function HelpScreen() {
                         activeOpacity={0.75}
                         onPress={() => toggleNotifyCategory(category)}
                       >
+                        <HoloEdge of={[styles.chip, active && styles.chipActive]} />
                         <Text
                           style={[
                             styles.chipText,

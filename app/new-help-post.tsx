@@ -47,6 +47,7 @@ import { t, tCategory, useLanguage } from "../services/i18nService";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import GrowingInput from "../components/GrowingInput";
 import { C, barStyle } from "../lib/theme";
+import { HoloEdge } from "../components/Shimmer";
 
 // Размер файла человеческим языком: «2,4 МБ» / «310 КБ».
 function formatSize(bytes: number | null): string {
@@ -424,6 +425,7 @@ export default function NewHelpPostScreen() {
                 activeOpacity={0.8}
                 onPress={() => setPostType(value)}
               >
+                <HoloEdge of={[styles.typeCard, active && styles.typeCardActive]} />
                 <Text
                   style={[
                     styles.typeCardTitle,
@@ -499,6 +501,7 @@ export default function NewHelpPostScreen() {
           activeOpacity={0.8}
           onPress={() => setCategoryOpen((v) => !v)}
         >
+          <HoloEdge of={[styles.catSelect, categoryOpen && styles.catSelectOpen]} />
           <Text style={[styles.catSelectText, !category && styles.catSelectPh]}>
             {category ? tCategory(category) : t("newPost.category")}
           </Text>
@@ -524,6 +527,7 @@ export default function NewHelpPostScreen() {
                     setCategoryOpen(false);
                   }}
                 >
+                  <HoloEdge of={[styles.chip, active && styles.chipActive]} />
                   <Text
                     style={[styles.chipText, active && styles.chipTextActive]}
                   >
@@ -598,6 +602,7 @@ export default function NewHelpPostScreen() {
 
         {openDocs.map((file) => (
           <View key={file.uri} style={styles.docRow}>
+            <HoloEdge of={styles.docRow} />
             <Ionicons name="document-text-outline" size={18} color={C.textSoft} />
             <Text style={styles.docRowName} numberOfLines={1}>
               {file.name}
@@ -620,6 +625,7 @@ export default function NewHelpPostScreen() {
             activeOpacity={0.75}
             onPress={() => pickDocument(false)}
           >
+            <HoloEdge of={styles.addDocButton} />
             <Ionicons name="attach-outline" size={16} color={C.title} />
             <Text style={styles.hiddenAddText}>{t("newPost.addFile")}</Text>
             <Text style={styles.addDocHint}>
@@ -655,6 +661,7 @@ export default function NewHelpPostScreen() {
 
         {isSensitive && hiddenEnabled && (
           <View style={styles.hiddenBlock}>
+            <HoloEdge of={styles.hiddenBlock} />
             <View style={styles.hiddenHeader}>
               <Ionicons name="lock-closed" size={15} color={C.title} />
               <Text style={styles.hiddenTitle}>{t("post.hiddenTitle")}</Text>
@@ -721,6 +728,7 @@ export default function NewHelpPostScreen() {
 
             {hiddenDocs.map((file) => (
               <View key={file.uri} style={styles.docRow}>
+                <HoloEdge of={styles.docRow} />
                 <Ionicons
                   name="document-text-outline"
                   size={18}
@@ -747,6 +755,7 @@ export default function NewHelpPostScreen() {
                 activeOpacity={0.75}
                 onPress={() => pickDocument(true)}
               >
+                <HoloEdge of={styles.addDocButton} />
                 <Ionicons name="attach-outline" size={16} color={C.title} />
                 <Text style={styles.hiddenAddText}>{t("newPost.addFile")}</Text>
                 <Text style={styles.addDocHint}>

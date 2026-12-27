@@ -1,27 +1,41 @@
-// ЭКСПЕРИМЕНТ «Переливы при наклоне»: контурные линии переливаются, как
+// ГОЛОГРАММА: контурные линии переливаются, как
 // жук-бронзовка, когда телефон наклоняют в руках (или голограмма). Включение — lib/shimmer.ts.
 //
 // Как устроено, чтобы не грузить телефон: каждая линия нарисована ЗАРАНЕЕ
 // в LAYERS одинаковых слоях, но цвета в них сдвинуты по кругу. При наклоне
 // меняется только прозрачность слоёв, ничего не перерисовывается.
 // Датчик наклона — из react-native-reanimated, он есть во всех сборках.
-import { useIsFocused } from "@react-navigation/native";
 import {
-  createContext,
-  memo,
+  Feather,
+  Ionicons,
+  MaterialCommunityIcons,
+} from "@expo/vector-icons";
+import { NavigationContext } from "@react-navigation/native";
+import {
+  cloneElement,
+  ReactElement,
   ReactNode,
   useContext,
   useEffect,
   useMemo,
+  useState,
 } from "react";
-import { Platform, StyleSheet, View, ViewStyle } from "react-native";
+import {
+  AppState,
+  Platform,
+  StyleProp,
+  StyleSheet,
+  TextStyle,
+  View,
+  ViewStyle,
+} from "react-native";
 import Animated, {
+  makeMutable,
   SensorType,
   SharedValue,
   useAnimatedReaction,
   useAnimatedSensor,
   useAnimatedStyle,
-  useSharedValue,
 } from "react-native-reanimated";
 import Svg, {
   Circle,
@@ -31,13 +45,12 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-import { useShimmerOn } from "../lib/shimmer";
+import { holoOn } from "../lib/shimmer";
 import { C, isDark } from "../lib/theme";
 import { ui } from "../lib/uiScale";
-import { Tekmet } from "./mingi";
 
 export const LAYERS = [0, 1, 2, 3];
-const EDGE = 1.1; // толщина рамки
+const EDGE = 0.6; // толщина рамки (1.1 на телефоне казалась жирной)
 
 // Цвета голограммы по кругу: изумруд, бирюза, синий, фиолет, светлый
 // блик — и обратно. БЕЗ тёплых тонов (решение владельца 27.12).
@@ -67,34 +80,37 @@ export function beetle(phase: number): string {
   );
 }
 
-const PhaseContext = createContext<SharedValue<number> | null>(null);
+// Наклон телефона, один на всё приложение (полный оборот цвета = 1).
+const phase: SharedValue<number> | null = holoOn ? makeMutable(0) : null;
 
-/** null — эффект выключен, рисуем обычные линии. */
-export const useShimmer = () => useContext(PhaseContext);
+/** null — голограмма выключена, рисуем обычные линии. */
+export const useShimmer = () => phase;
 
-function TiltSensor({ phase }: { phase: SharedValue<number> }) {
+// Датчик: один на приложение. Мелкую дрожь пропускаем, чтобы на
+// неподвижном телефоне ничего не пересчитывалось.
+function TiltSensor({ value }: { value: SharedValue<number> }) {
   const { sensor } = useAnimatedSensor(SensorType.GRAVITY, { interval: 16 });
   useAnimatedReaction(
     () => sensor.value,
     (g) => {
-      const target = ((g.x || 0) * 1.0 + (g.y || 0) * 0.7) / 9.81;
-      // сглаживаем дрожь руки
-      phase.value += (target * 1.1 - phase.value) * 0.14;
+      const target = (((g.x || 0) + (g.y || 0) * 0.7) / 9.81) * 1.1;
+      const gap = target - value.value;
+      if (Math.abs(gap) > 0.004) value.value += gap * 0.14;
     },
   );
   return null;
 }
 
 // Сайт: на телефоне — наклон, на компьютере — движение мыши.
-function WebTilt({ phase }: { phase: SharedValue<number> }) {
+function WebTilt({ value }: { value: SharedValue<number> }) {
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      phase.value = e.clientX / window.innerWidth + e.clientY / 1600;
+      value.value = e.clientX / window.innerWidth + e.clientY / 1600;
     };
     const onTilt = (e: DeviceOrientationEvent) => {
       if (e.gamma == null || e.beta == null) return;
       const target = (e.gamma + e.beta * 0.7) / 70;
-      phase.value += (target - phase.value) * 0.14;
+      value.value += (target - value.value) * 0.14;
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("deviceorientation", onTilt);
@@ -102,47 +118,60 @@ function WebTilt({ phase }: { phase: SharedValue<number> }) {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("deviceorientation", onTilt);
     };
-  }, [phase]);
+  }, [value]);
   return null;
 }
 
-/** Обернуть экран: внутри него линии могут переливаться. */
-export function ShimmerArea({ children }: { children: ReactNode }) {
-  const on = useShimmerOn();
-  const focused = useIsFocused();
-  const phase = useSharedValue(0);
-  return (
-    <PhaseContext.Provider value={on ? phase : null}>
-      {on &&
-        focused &&
-        (Platform.OS === "web" ? (
-          <WebTilt phase={phase} />
-        ) : (
-          <TiltSensor phase={phase} />
-        ))}
-      {children}
-    </PhaseContext.Provider>
+/** Стоит один раз в app/_layout.tsx. Приложение свёрнуто — датчик молчит. */
+export function HoloSensor() {
+  const [awake, setAwake] = useState(true);
+  useEffect(() => {
+    if (!phase) return;
+    const sub = AppState.addEventListener("change", (state) =>
+      setAwake(state === "active"),
+    );
+    return () => sub.remove();
+  }, []);
+  if (!phase || !awake) return null;
+  return Platform.OS === "web" ? (
+    <WebTilt value={phase} />
+  ) : (
+    <TiltSensor value={phase} />
   );
 }
 
-/** Один слой: виден, когда круг цветов повёрнут к нему. */
-export function ShimmerLayer({
-  phase,
-  index,
-  style,
-  children,
-}: {
+// Экран, закрытый другим экраном, не переливается — бережём телефон.
+function useOnTop(): boolean {
+  const navigation = useContext(NavigationContext);
+  const [top, setTop] = useState(() => navigation?.isFocused() ?? true);
+  useEffect(() => {
+    if (!navigation) return;
+    setTop(navigation.isFocused());
+    const a = navigation.addListener("focus", () => setTop(true));
+    const b = navigation.addListener("blur", () => setTop(false));
+    return () => {
+      a();
+      b();
+    };
+  }, [navigation]);
+  return top;
+}
+
+type LayerProps = {
   phase: SharedValue<number>;
-  index: number;
+  index: number; // номер слоя, а для swing — место в волне (0…1)
+  swing?: boolean; // экономный перелив: один слой поверх неподвижного
   style?: ViewStyle | ViewStyle[];
   children?: ReactNode;
-}) {
-  const visible = useAnimatedStyle(() => ({
-    opacity: Math.max(
-      0,
-      Math.cos(2 * Math.PI * (phase.value - index / LAYERS.length)),
-    ),
-  }));
+};
+
+function MovingLayer({ phase, index, swing, style, children }: LayerProps) {
+  const visible = useAnimatedStyle(() => {
+    const wave = swing
+      ? 0.5 + 0.5 * Math.cos(2 * Math.PI * (phase.value - index))
+      : Math.cos(2 * Math.PI * (phase.value - index / 4));
+    return { opacity: Math.max(0, wave) };
+  });
   return (
     <Animated.View
       pointerEvents="none"
@@ -150,6 +179,24 @@ export function ShimmerLayer({
     >
       {children}
     </Animated.View>
+  );
+}
+
+/** Один слой: виден, когда круг цветов повёрнут к нему. */
+export function ShimmerLayer(props: LayerProps) {
+  const top = useOnTop();
+  if (top) return <MovingLayer {...props} />;
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        props.style,
+        { opacity: props.swing ? 0.5 : props.index === 0 ? 1 : 0 },
+      ]}
+    >
+      {props.children}
+    </View>
   );
 }
 
@@ -172,80 +219,194 @@ export function BeetleGradient({
   );
 }
 
+// Соседи получают соседние места — перелив идёт волной.
+let nextPlace = 0;
+const usePlace = () => useState(() => (nextPlace++ * 0.07) % 1)[0];
+
+// Переливаются только обычные зелёно-серые линии. Выбранное, красное,
+// янтарное и серое «завершено» остаются как есть.
+const LINES = new Set(
+  Object.entries(C)
+    .filter(([name]) => /^(line\d+|accentLine35)$/.test(name))
+    .map(([, color]) => color),
+);
+
+const gradient = (from: number) => {
+  const css = `linear-gradient(115deg, ${[0, 0.25, 0.5, 0.75, 1]
+    .map((q) => `${beetle(from + q * 0.55)} ${q * 100}%`)
+    .join(", ")})`;
+  return (
+    Platform.OS === "web"
+      ? { backgroundImage: css }
+      : { experimental_backgroundImage: css }
+  ) as ViewStyle;
+};
+
 /**
- * Рамка карточки: цвет плавно меняется вдоль самой линии. Снизу лежат
- * слои с переливом, а сверху — «крышка» цвета карточки, поэтому виден
- * только тонкий край. place — номер по порядку: перелив идёт волной вниз.
+ * Перелив для рамки: ставится ПЕРВЫМ внутри блока, of — тот же style, что
+ * у самого блока (форму, фон и рамку берёт оттуда). Снизу — цвет, сверху
+ * «крышка» цвета блока, виден только тонкий край.
+ * rich — полный перелив в 4 слоя (карточка участника, свой профиль);
+ * still — без движения (старые сообщения в чате).
  */
-export const ShimmerEdge = memo(function ShimmerEdge({
-  place,
-  radius = 18,
-  inset = -0.75,
-  cover = C.card,
-  tint,
-}: {
-  place: number;
-  radius?: number;
-  inset?: number;
-  cover?: string | null; // null — крышкой служит сама кнопка сверху
-  tint?: string; // полупрозрачная заливка поверх крышки
+export function HoloEdge(props: {
+  of: StyleProp<ViewStyle>;
+  rich?: boolean;
+  still?: boolean;
 }) {
-  const phase = useShimmer();
-  if (!phase) return null;
-  const box = (d: number, r: number) => ({
+  return phase ? <Edge {...props} phase={phase} /> : null;
+}
+
+function Edge({
+  of,
+  rich,
+  still,
+  phase,
+}: {
+  of: StyleProp<ViewStyle>;
+  rich?: boolean;
+  still?: boolean;
+  phase: SharedValue<number>;
+}) {
+  const place = usePlace();
+  const block = StyleSheet.flatten(of) || {};
+  if (!LINES.has(block.borderColor as string)) return null;
+
+  const inset =
+    block.overflow === "hidden" ? 0 : -(Number(block.borderWidth) || 0);
+  const corners = (less: number) => {
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(block))
+      if (/^border.*Radius$/.test(key) && typeof value === "number")
+        out[key] = Math.max(0, value - less);
+    return out;
+  };
+  const box = (d: number, less: number): ViewStyle => ({
     top: d,
     left: d,
     right: d,
     bottom: d,
-    borderRadius: r,
+    ...corners(less),
+    // сайт: иначе слои ложатся поверх текста в поле ввода
+    ...(Platform.OS === "web" ? { zIndex: -1 } : {}),
   });
-  const r = ui(radius);
+
+  const fill = block.backgroundColor as string | undefined;
+  const solid = !fill || fill.startsWith("#");
+
   return (
     <>
-      {LAYERS.map((i) => {
-        const from = place * 0.07 + i / LAYERS.length;
-        const line = `linear-gradient(115deg, ${[0, 0.25, 0.5, 0.75, 1]
-          .map((q) => `${beetle(from + q * 0.55)} ${q * 100}%`)
-          .join(", ")})`;
-        return (
+      {rich ? (
+        LAYERS.map((i) => (
           <ShimmerLayer
             key={i}
             phase={phase}
             index={i}
-            style={
-              {
-                ...box(inset, r),
-                ...(Platform.OS === "web"
-                  ? { backgroundImage: line }
-                  : { experimental_backgroundImage: line }),
-              } as ViewStyle
-            }
+            style={{ ...box(inset, 0), ...gradient(place + i / LAYERS.length) }}
           />
-        );
-      })}
-      {cover && (
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            box(inset + EDGE, r - EDGE),
-            { backgroundColor: cover, overflow: "hidden" },
-          ]}
-        >
-          {tint && (
-            <View
-              style={[StyleSheet.absoluteFill, { backgroundColor: tint }]}
+        ))
+      ) : (
+        <>
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              box(inset, 0),
+              gradient(place),
+            ]}
+          />
+          {!still && (
+            <ShimmerLayer
+              swing
+              phase={phase}
+              index={place}
+              style={{ ...box(inset, 0), ...gradient(place + 0.5) }}
             />
           )}
-        </View>
+        </>
       )}
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          box(inset + EDGE, EDGE),
+          {
+            backgroundColor: solid ? fill || C.card : C.screen,
+            overflow: "hidden",
+          },
+        ]}
+      >
+        {!solid && (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
+        )}
+      </View>
     </>
   );
-});
+}
 
-/** Тёкмет с переливом (или обычный, если эффект выключен). */
+// ── ЗНАЧКИ ──────────────────────────────────────────────────────────────
+// Подменяем в одном месте (patchIcons ниже), экраны ничего не знают.
+const BRIGHT = new Set<string>([C.accent, C.title, C.text, C.textSoft]);
+const CALM = new Set<string>([
+  C.iconIdle,
+  C.tabIdle,
+  C.textHint,
+  C.textFaint,
+  C.textMuted,
+  C.caption,
+]);
+
+function HoloIcon({
+  icon,
+  phase,
+}: {
+  icon: ReactElement<any>;
+  phase: SharedValue<number>;
+}) {
+  const place = usePlace();
+  const { style, color } = icon.props;
+  const { textAlign, ...rest } = (StyleSheet.flatten(style) || {}) as TextStyle;
+  const align: ViewStyle = textAlign === "center" ? { alignItems: "center" } : {};
+  return (
+    <View
+      style={[
+        rest as ViewStyle,
+        align,
+        !BRIGHT.has(color) && { opacity: 0.62 },
+      ]}
+    >
+      {cloneElement(icon, { style: undefined, color: beetle(place) })}
+      <ShimmerLayer swing phase={phase} index={place} style={align}>
+        {cloneElement(icon, {
+          ref: null,
+          style: undefined,
+          color: beetle(place + 0.45),
+        })}
+      </ShimmerLayer>
+    </View>
+  );
+}
+
+/** Вызывается один раз при запуске, только если голограмма включена. */
+export function patchIcons() {
+  if (!phase) return;
+  for (const Icon of [Ionicons, Feather, MaterialCommunityIcons] as any[]) {
+    const render = Icon?.prototype?.render;
+    if (typeof render !== "function") continue;
+    Icon.prototype.render = function () {
+      const icon = render.call(this);
+      const color = icon?.props?.color;
+      return icon?.props?.name && (BRIGHT.has(color) || CALM.has(color)) ? (
+        <HoloIcon icon={icon} phase={phase} />
+      ) : (
+        icon
+      );
+    };
+  }
+}
+
+/** Тёкмет с переливом; ставит его сам Tekmet из components/mingi.tsx. */
 export function ShimmerTekmet({ style }: { style?: ViewStyle }) {
-  const phase = useShimmer();
   const layers = useMemo(
     () =>
       LAYERS.map((i) => {
@@ -264,30 +425,30 @@ export function ShimmerTekmet({ style }: { style?: ViewStyle }) {
                 span={0.45}
               />
             </Defs>
-            <Path d="M4 12 L44 12" stroke={c(24)} strokeWidth={1.5} />
+            <Path d="M4 12 L44 12" stroke={c(24)} strokeWidth={1.2} />
             <Circle
               cx={60}
               cy={12}
               r={9}
               fill="none"
               stroke={`url(#tk${i})`}
-              strokeWidth={1.6}
+              strokeWidth={1.35}
             />
             <Path
               d="M60 6 L66 12 L60 18 L54 12 Z"
               fill="none"
               stroke={`url(#tk${i})`}
-              strokeWidth={1.6}
+              strokeWidth={1.35}
               strokeLinejoin="round"
             />
             <Circle cx={60} cy={12} r={1.6} fill={c(60)} />
-            <Path d="M76 12 L116 12" stroke={c(96)} strokeWidth={1.5} />
+            <Path d="M76 12 L116 12" stroke={c(96)} strokeWidth={1.2} />
           </Svg>
         );
       }),
     [],
   );
-  if (!phase) return <Tekmet style={style} />;
+  if (!phase) return null;
   return (
     <View style={[style, { width: ui(120), height: ui(24) }]}>
       {layers.map((svg, i) => (

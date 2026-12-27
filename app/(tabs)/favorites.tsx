@@ -27,6 +27,7 @@ import { getAgeFromBirthDate } from "../../store/user";
 import { t, useLanguage } from "../../services/i18nService";
 import { C, barStyle } from "../../lib/theme";
 import { defaultAvatar } from "../../lib/defaultAvatar";
+import { HoloEdge } from "../../components/Shimmer";
 export default function FavoritesScreen() {
   const lang = useLanguage(); // перерисовка при смене языка
   const [fontsLoaded] = useFonts({
@@ -107,6 +108,7 @@ export default function FavoritesScreen() {
 
             return (
               <View key={item.id} style={styles.card}>
+                <HoloEdge of={styles.card} />
                 <View style={styles.cardContent}>
                   <TouchableOpacity
                     style={styles.userMain}
