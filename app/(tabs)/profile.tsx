@@ -44,9 +44,11 @@ import { t, tCategory, useLanguage } from "../../services/i18nService";
 import LinkedText from "../../components/LinkedText";
 import PhotoViewer from "../../components/PhotoViewer";
 import CachedImage from "../../components/CachedImage";
+import CategoryArt, { useArtPlaces } from "../../components/CategoryArt";
 import { firstCity, formatLocations } from "../../components/locations";
 import { formatWorkplace, parseWorkplaces } from "../../components/workplaces";
 import { C, barStyle } from "../../lib/theme";
+import { ui } from "../../lib/uiScale";
 import { defaultAvatar } from "../../lib/defaultAvatar";
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -101,6 +103,7 @@ export default function ProfileScreen() {
   // Отступ под чёлку/статус-бар: шапка у самого верха (образец Вехи 32).
   // Хук обязан стоять ДО ранних выходов — иначе падение.
   const insets = useSafeAreaInsets();
+  const art = useArtPlaces();
 
   const [user, setUser] = useState<DbUserProfile | null>(
     () => getLastMyProfile(),
@@ -384,6 +387,19 @@ export default function ProfileScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
+          <CategoryArt
+            category={user.category}
+            places={art}
+            hasAge={!!age}
+            name={fullName}
+            subInfo={[user.category, firstCity(user.city)]
+              .filter(Boolean)
+              .join(", ")}
+            nameSize={ui(26)}
+            top={insets.top}
+            leftBusy={Platform.OS === "web"}
+          />
+
           {Platform.OS === "web" && (
             <TouchableOpacity
               onPress={() => router.back()}
@@ -397,6 +413,7 @@ export default function ProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => setAvatarModalVisible(true)}
+            onLayout={art.onAvatar}
             style={styles.avatarWrap}
           >
             <CachedImage
@@ -411,13 +428,13 @@ export default function ProfileScreen() {
 
           <Text style={styles.name}>{fullName}</Text>
 
-          <Text style={styles.subInfo}>
+          <Text style={styles.subInfo} onLayout={art.onSub}>
             {[user.category, firstCity(user.city)].filter(Boolean).join(", ") ||
               t("profile.notSpecified")}
           </Text>
 
           {!!age && (
-            <Text style={styles.age}>
+            <Text style={styles.age} onLayout={art.onAge}>
               {t("common.ageSuffix", { возраст: age })}
             </Text>
           )}

@@ -54,10 +54,12 @@ import { getAgeFromBirthDate } from "../store/user";
 
 import { t, useLanguage } from "../services/i18nService";
 import CachedImage from "../components/CachedImage";
+import CategoryArt, { useArtPlaces } from "../components/CategoryArt";
 import LinkedText from "../components/LinkedText";
 import PhotoViewer from "../components/PhotoViewer";
 import { formatWorkplace, parseWorkplaces } from "../components/workplaces";
 import { C, barStyle } from "../lib/theme";
+import { ui } from "../lib/uiScale";
 import { defaultAvatar } from "../lib/defaultAvatar";
 
 function formatCreatedAt(dateString?: string | null) {
@@ -98,6 +100,7 @@ export default function UserProfileScreen() {
     return s.charAt(0) + s.slice(1).toLowerCase();
   };
   const insets = useSafeAreaInsets();
+  const art = useArtPlaces();
   const [fontsLoaded] = useFonts({
     Philosopher_400Regular,
     Philosopher_700Bold,
@@ -1062,6 +1065,21 @@ export default function UserProfileScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
+          {!isDeletedProfile && (
+            <CategoryArt
+              category={user.category}
+              places={art}
+              hasAge={!!age}
+              name={fullName || t("profile.noName")}
+              subInfo={[user.category, firstCity(user.city)]
+                .filter(Boolean)
+                .join(", ")}
+              nameSize={ui(21)}
+              top={insets.top}
+              leftBusy={Platform.OS === "web"}
+            />
+          )}
+
           <View style={styles.topRow}>
             {Platform.OS === "web" ? (
               <TouchableOpacity
@@ -1091,6 +1109,7 @@ export default function UserProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => setAvatarModalVisible(true)}
+            onLayout={art.onAvatar}
             style={styles.avatarWrap}
           >
             <CachedImage
@@ -1107,13 +1126,13 @@ export default function UserProfileScreen() {
             {fullName || t("profile.noName")}
           </Text>
 
-          <Text style={styles.subInfo}>
+          <Text style={styles.subInfo} onLayout={art.onSub}>
             {[user.category, firstCity(user.city)].filter(Boolean).join(", ") ||
               "—"}
           </Text>
 
           {!!age && (
-            <Text style={styles.age}>
+            <Text style={styles.age} onLayout={art.onAge}>
               {t("common.ageSuffix", { возраст: age })}
             </Text>
           )}
