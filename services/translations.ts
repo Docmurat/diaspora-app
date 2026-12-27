@@ -1799,6 +1799,17 @@ export const STRINGS: Record<string, Entry> = {
     en: "Close and reopen the app to apply the theme",
     kb: null,
   },
+  // Эффект голограммы (27.12.2026). Карачаевский — от владельца.
+  "set.block.holo": {
+    ru: "ЭФФЕКТ ГОЛОГРАММЫ",
+    en: "HOLOGRAM EFFECT",
+    kb: null,
+  },
+  "set.holo.tilt": {
+    ru: "Линии переливаются при наклоне",
+    en: "Lines shimmer when you tilt the phone",
+    kb: null,
+  },
   // Размер интерфейса (27.12.2026). Карачаевский — от владельца.
   "set.block.size": {
     ru: "РАЗМЕР ТЕКСТА И КНОПОК",

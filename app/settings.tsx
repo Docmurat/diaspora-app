@@ -47,7 +47,7 @@ import {
   saveTheme,
   ThemeChoice,
 } from "../lib/theme";
-import { holoOn, saveHolo } from "../lib/shimmer";
+import { askTiltPermission, holoOn, saveHolo } from "../lib/shimmer";
 import { paintWindow } from "../lib/windowColor";
 import { HoloEdge } from "../components/Shimmer";
 
@@ -55,7 +55,7 @@ const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "27.12 — серый архив";
+const CODE_MARK = "27.12 — эффект голограммы";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -194,6 +194,7 @@ export default function SettingsScreen() {
   // Голограмма — как тема: действует после перезапуска.
   const [holo, setHolo] = useState(holoOn);
   const handleHolo = async () => {
+    if (!holo) await askTiltPermission();
     if (!saveHolo(!holo)) return;
     setHolo(!holo);
     if (Platform.OS === "web") {
@@ -419,22 +420,17 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* Голограмма (lib/shimmer.ts) — виден только основателю. */}
-        {isOwner && (
-          <>
-            <Text style={styles.blockLabel}>ГОЛОГРАММА</Text>
-            <View style={styles.sectionCard}>
-              <HoloEdge of={styles.sectionCard} />
-              <SettingsRow
-                icon={holo ? "checkbox-outline" : "square-outline"}
-                label="Линии переливаются при наклоне"
-                hint="Рамки и значки меняют цвет, когда вы наклоняете телефон. Приложение перезапустится. Видите только вы."
-                onPress={handleHolo}
-                last
-              />
-            </View>
-          </>
-        )}
+        {/* Эффект голограммы (lib/shimmer.ts): всем, по умолчанию выключен. */}
+        <Text style={styles.blockLabel}>{t("set.block.holo")}</Text>
+        <View style={styles.sectionCard}>
+          <HoloEdge of={styles.sectionCard} />
+          <SettingsRow
+            icon={holo ? "checkbox-outline" : "square-outline"}
+            label={t("set.holo.tilt")}
+            onPress={handleHolo}
+            last
+          />
+        </View>
 
         {/* Размер текста и кнопок (27.12.2026): только на узких экранах
             Android, на остальных менять нечего (lib/uiScale.ts). */}

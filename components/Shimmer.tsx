@@ -45,7 +45,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-import { holoOn } from "../lib/shimmer";
+import { askTiltPermission, holoOn } from "../lib/shimmer";
 import { C, isDark } from "../lib/theme";
 import { ui } from "../lib/uiScale";
 
@@ -112,9 +112,13 @@ function WebTilt({ value }: { value: SharedValue<number> }) {
       const target = (e.gamma + e.beta * 0.7) / 70;
       value.value += (target - value.value) * 0.14;
     };
+    // iPhone: после перезагрузки страницы разрешение нужно подтвердить
+    // ещё раз — с первым касанием, обычно уже без вопроса.
+    window.addEventListener("touchend", askTiltPermission, { once: true });
     window.addEventListener("mousemove", onMove);
     window.addEventListener("deviceorientation", onTilt);
     return () => {
+      window.removeEventListener("touchend", askTiltPermission);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("deviceorientation", onTilt);
     };

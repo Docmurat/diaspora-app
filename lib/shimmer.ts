@@ -1,6 +1,6 @@
-// ГОЛОГРАММА (27.12.2026): включена или нет.
-// По умолчанию ВЫКЛЮЧЕНА у всех; переключатель в Настройках виден только
-// основателю. Хранится как тема: телефон — файл, сайт — localStorage.
+// ЭФФЕКТ ГОЛОГРАММЫ (27.12.2026): включён или нет.
+// Переключатель — в Настройках у всех, по умолчанию ВЫКЛЮЧЕН (решение
+// владельца). Хранится как тема: телефон — файл, сайт — localStorage.
 import { Platform } from "react-native";
 
 const WEB_KEY = "mingi-shimmer";
@@ -38,5 +38,16 @@ export function saveHolo(next: boolean): boolean {
   } catch (e) {
     console.log("Голограмма: выбор не сохранился:", e);
     return false;
+  }
+}
+
+/** Сайт на iPhone отдаёт наклон только с разрешения человека, и спросить
+ *  можно только по нажатию. Остальным устройствам это не нужно. */
+export async function askTiltPermission(): Promise<void> {
+  if (Platform.OS !== "web" || typeof window === "undefined") return;
+  try {
+    await (window as any).DeviceOrientationEvent?.requestPermission?.();
+  } catch {
+    // не разрешили — линии просто останутся неподвижными
   }
 }
