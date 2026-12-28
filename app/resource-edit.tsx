@@ -33,6 +33,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
 import { Glass, Tekmet } from "../components/mingi";
 import { t, useLanguage } from "../services/i18nService";
@@ -128,7 +129,7 @@ export default function ResourceEditScreen() {
         }
       } catch (e) {
         if (alive) {
-          setError(e instanceof Error ? e.message : "Не удалось загрузить");
+          setError(errorText(e, "Не удалось загрузить"));
         }
       } finally {
         if (alive) setReady(true);
@@ -216,7 +217,7 @@ export default function ResourceEditScreen() {
 
       router.back();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Не удалось сохранить";
+      const msg = errorText(e, "Не удалось сохранить");
       setError(msg);
     } finally {
       setSaving(false);
@@ -236,7 +237,7 @@ export default function ResourceEditScreen() {
       await deleteResource(resourceId);
       router.back();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Не удалось удалить";
+      const msg = errorText(e, "Не удалось удалить");
       setError(msg);
       Alert.alert(t("common.error"), msg);
       setDeleteArmed(false);

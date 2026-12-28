@@ -334,6 +334,37 @@ export const STRINGS: Record<string, Entry> = {
     en: "Fields marked with (*) are required",
     kb: "Джулдузчукъ (*) бла белгиленнген джерле борчлудула",
   },
+  // Фото профиля (28.12.2026). Карачаевский — от владельца.
+  "photo.add": {
+    ru: "Добавить фото",
+    en: "Add a photo",
+    kb: null,
+  },
+  "photo.change": {
+    ru: "Изменить фото",
+    en: "Change photo",
+    kb: null,
+  },
+  "photo.why": {
+    ru: "Так вас быстрее узнают родные и знакомые",
+    en: "It helps friends and relatives recognise you",
+    kb: null,
+  },
+  "photo.error": {
+    ru: "Фото не загрузилось. Попробуйте ещё раз",
+    en: "The photo didn’t load. Please try again",
+    kb: null,
+  },
+  "photo.failedLater": {
+    ru: "Фото не загрузилось. Его можно будет добавить позже в профиле",
+    en: "Your photo didn't load. You can add it later in your profile",
+    kb: null,
+  },
+  "photo.tapToAdd": {
+    ru: "Нажмите на кружок, чтобы добавить фото",
+    en: "Tap the circle to add a photo",
+    kb: null,
+  },
   "register.addPhoto": {
     ru: "Добавить фото профиля",
     en: "Add a profile photo",
@@ -2740,6 +2771,72 @@ export const STRINGS: Record<string, Entry> = {
     ru: "Ошибка удаления инвайта",
     en: "Couldn't delete the invite",
     kb: "Чакъырыу кетерилмеди",
+  },
+  // Понятные ошибки (29.12.2026). Карачаевский — от владельца.
+  "err.postGone": {
+    ru: "Этот пост уже удалён",
+    en: "This post has already been deleted",
+    kb: null,
+  },
+  "err.gone": {
+    ru: "Этого уже нет: возможно, запись удалили. Обновите экран",
+    en: "This is no longer available. Please refresh the screen",
+    kb: null,
+  },
+  "err.session": {
+    ru: "Нужно войти заново: выйдите и войдите в приложение ещё раз",
+    en: "Please sign in again",
+    kb: null,
+  },
+  "err.noAccess": {
+    ru: "Это действие вам недоступно",
+    en: "You don’t have access to this action",
+    kb: null,
+  },
+  "err.duplicate": {
+    ru: "Это уже сделано раньше, повторять не нужно",
+    en: "This has already been done",
+    kb: null,
+  },
+  "err.tooMany": {
+    ru: "Слишком много попыток. Подождите пару минут и попробуйте снова",
+    en: "Too many attempts. Please wait a couple of minutes",
+    kb: null,
+  },
+  "err.tooBig": {
+    ru: "Слишком большой файл или текст. Попробуйте меньше",
+    en: "The file or text is too large",
+    kb: null,
+  },
+  "err.crash.title": {
+    ru: "Что-то пошло не так",
+    en: "Something went wrong",
+    kb: null,
+  },
+  "err.crash.text": {
+    ru: "Попробуйте ещё раз. Если не поможет, закройте приложение и откройте снова",
+    en: "Please try again. If it doesn’t help, close the app and open it again",
+    kb: null,
+  },
+  "err.crash.retry": {
+    ru: "Попробовать ещё раз",
+    en: "Try again",
+    kb: null,
+  },
+  "err.noPage.title": {
+    ru: "Такой страницы нет",
+    en: "Page not found",
+    kb: null,
+  },
+  "err.noPage.text": {
+    ru: "Возможно, ссылка устарела",
+    en: "The link may be outdated",
+    kb: null,
+  },
+  "err.noPage.home": {
+    ru: "На главную",
+    en: "Go to the main screen",
+    kb: null,
   },
   "err.unknown": {
     ru: "Неизвестная ошибка",

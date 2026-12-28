@@ -3,7 +3,7 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -11,9 +11,11 @@ import "react-native-reanimated";
 
 import AccountGuard from "../components/AccountGuard";
 import CopyToast from "../components/CopyToast";
+import ErrorScreen from "../components/ErrorScreen";
 import OfflineBanner from "../components/OfflineBanner";
 import PushBridge from "../components/PushBridge";
 import { C, barStyle, isDark } from "../lib/theme";
+import { t } from "../services/i18nService";
 import { paintWindowOnStart } from "../lib/windowColor";
 import { HoloSensor, patchIcons } from "../components/Shimmer";
 
@@ -42,6 +44,19 @@ TextInput.defaultProps = {
   ...(TextInput as any).defaultProps,
   allowFontScaling: false,
 };
+
+// Сбой на любом экране: понятный текст вместо технического (29.12.2026).
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  console.log("Сбой экрана:", error);
+  return (
+    <ErrorScreen
+      title={t("err.crash.title")}
+      text={t("err.crash.text")}
+      button={t("err.crash.retry")}
+      onPress={retry}
+    />
+  );
+}
 
 export const unstable_settings = {
   initialRouteName: "index",

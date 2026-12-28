@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import { Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { subscribeToChanges } from "../services/liveService";
@@ -159,7 +160,7 @@ export default function NotificationsScreen() {
     } catch (e) {
       if (!silent) {
         const message =
-          e instanceof Error ? e.message : t("notif.loadError");
+          errorText(e, t("notif.loadError"));
         setError(message);
         setItems([]);
       }

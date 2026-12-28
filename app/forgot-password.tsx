@@ -29,6 +29,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
@@ -99,7 +100,7 @@ export default function ForgotPasswordScreen() {
       });
       setStep(2);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("err.network"));
+      setError(errorText(e, t("err.network")));
     } finally {
       setBusy(false);
     }
@@ -136,7 +137,7 @@ export default function ForgotPasswordScreen() {
         purpose: "reset_password",
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("err.network"));
+      setError(errorText(e, t("err.network")));
       setBusy(false);
       return;
     }

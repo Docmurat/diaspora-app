@@ -18,6 +18,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { createNameChangeRequest } from "../services/nameChangeService";
 import { DbUserProfile, getMyProfile } from "../services/profileService";
@@ -98,7 +99,7 @@ export default function RequestNameChangeScreen() {
       setSuccess(true);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : t("name.error");
+        errorText(e, t("name.error"));
       setError(message);
     } finally {
       setSending(false);

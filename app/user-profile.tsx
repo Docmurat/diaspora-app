@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import { firstCity, formatLocations } from "../components/locations";
 import { Glass, Tekmet } from "../components/mingi";
 import { HoloEdge } from "../components/Shimmer";
@@ -426,7 +427,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка назначения модератора",
+        errorText(e, "Ошибка назначения модератора"),
       );
     }
   };
@@ -440,7 +441,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка снятия модератора",
+        errorText(e, "Ошибка снятия модератора"),
       );
     }
   };
@@ -465,7 +466,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка подтверждения квалификации",
+        errorText(e, "Ошибка подтверждения квалификации"),
       );
     }
   };
@@ -479,7 +480,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка блокировки",
+        errorText(e, "Ошибка блокировки"),
       );
     }
   };
@@ -493,7 +494,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка снятия блокировки",
+        errorText(e, "Ошибка снятия блокировки"),
       );
     }
   };
@@ -510,7 +511,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка восстановления профиля",
+        errorText(e, "Ошибка восстановления профиля"),
       );
     } finally {
       setRestoring(false);
@@ -532,7 +533,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка удаления профиля",
+        errorText(e, "Ошибка удаления профиля"),
       );
     }
   };
@@ -561,7 +562,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка блокировки",
+        errorText(e, "Ошибка блокировки"),
       );
     }
   };
@@ -586,7 +587,7 @@ export default function UserProfileScreen() {
     } catch (e) {
       Alert.alert(
         t("common.error"),
-        e instanceof Error ? e.message : "Ошибка изменения избранного",
+        errorText(e, "Ошибка изменения избранного"),
       );
     }
   };

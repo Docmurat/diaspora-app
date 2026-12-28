@@ -23,6 +23,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText } from "../services/errorService";
 import { supabase } from "../lib/supabase";
 import { formatPhone } from "../services/contactsService";
 import LinkedText from "../components/LinkedText";
@@ -291,7 +292,7 @@ export default function ModerationCaseDetailsScreen() {
       }
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Не удалось загрузить дело";
+        errorText(e, "Не удалось загрузить дело");
       setScreenError(message);
     } finally {
       setLoading(false);

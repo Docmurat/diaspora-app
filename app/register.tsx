@@ -4,13 +4,10 @@ import {
   useFonts,
 } from "@expo-google-fonts/philosopher";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
-  Image,
   Platform,
   StyleSheet,
   Switch,
@@ -20,7 +17,7 @@ import {
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
+import AvatarChoice from "../components/AvatarChoice";
 import {
   formCities,
   joinLocations,
@@ -33,8 +30,8 @@ import { supabase } from "../lib/supabase";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { registerUser } from "../services/authService";
 import { recordRegistrationConsents } from "../services/consentService";
-import { translateAuthError } from "../services/errorService";
-import { isRemoteAvatar, uploadAvatar } from "../services/storageService";
+import { errorText, translateAuthError } from "../services/errorService";
+import { saveMyAvatar } from "../services/profileService";
 import {
   getMemorandumAccepted,
   setMemorandumAccepted,
@@ -57,7 +54,6 @@ import {
 import GrowingInput from "../components/GrowingInput";
 import { HELP_CATEGORIES as categories, STUDENT_CATEGORY } from "../services/helpService";
 import { C, barStyle } from "../lib/theme";
-import { defaultAvatar } from "../lib/defaultAvatar";
 const professions = [
   "Стоматолог",
   "Терапевт",
@@ -155,12 +151,6 @@ export default function RegisterScreen() {
   const [telegram, setTelegram] = useState("");
   const [instagram, setInstagram] = useState("");
   const [avatarUri, setAvatarUri] = useState("");
-  const [cropVisible, setCropVisible] = useState(false);
-  const [cropSource, setCropSource] = useState<{
-    uri: string;
-    width: number;
-    height: number;
-  } | null>(null);
   const [error, setError] = useState("");
   const [showProfessionSuggestions, setShowProfessionSuggestions] =
     useState(false);
@@ -259,7 +249,7 @@ export default function RegisterScreen() {
       setError("");
       await sendVerificationCode();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("register.error.sendCode"));
+      setError(errorText(e, t("register.error.sendCode")));
     } finally {
       setCheckingEmail(false);
     }
@@ -284,7 +274,7 @@ export default function RegisterScreen() {
 
       setStep(3);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("register.error.wrongCode"));
+      setError(errorText(e, t("register.error.wrongCode")));
     } finally {
       setVerifyingCode(false);
     }
@@ -302,35 +292,6 @@ export default function RegisterScreen() {
     }
 
     return !!data;
-  };
-
-  const handlePickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      Alert.alert(t("register.gallery.title"), t("register.gallery.text"));
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: false,
-      quality: 0.9,
-    });
-
-    if (!result.canceled && result.assets?.length > 0) {
-      const asset = result.assets[0];
-
-      // Сразу уменьшаем фото, чтобы не держать в памяти тяжёлый оригинал
-      const prepared = await prepareAvatarSource(
-        asset.uri,
-        asset.width || 0,
-        asset.height || 0,
-      );
-
-      setCropSource(prepared);
-      setCropVisible(true);
-    }
   };
 
   const goToStepTwo = async () => {
@@ -487,23 +448,21 @@ export default function RegisterScreen() {
       // Журнал согласий: фиксируем принятые версии (не роняет регистрацию)
       await recordRegistrationConsents(result.userId);
 
-      if (avatarUri && !isRemoteAvatar(avatarUri)) {
-        const uploaded = await uploadAvatar(result.userId, avatarUri);
-
-        const { error: avatarUpdateError } = await supabase
-          .from("users")
-          .update({
-            avatar_path: uploaded.publicUrl,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", result.userId);
-
-        if (avatarUpdateError) {
-          throw new Error(avatarUpdateError.message);
+      // Анкета уже создана: если фото не загрузилось, не пугаем ошибкой —
+      // экран ожидания скажет, что его можно добавить позже в профиле.
+      let photoFailed = false;
+      if (avatarUri) {
+        try {
+          await saveMyAvatar(result.userId, avatarUri);
+        } catch (e) {
+          console.log("Фото при регистрации не загрузилось:", e);
+          photoFailed = true;
         }
       }
 
-      router.replace("/pending-approval");
+      router.replace(
+        photoFailed ? "/pending-approval?photo=failed" : "/pending-approval",
+      );
     } catch (e) {
       setError(translateAuthError(e));
     } finally {
@@ -544,22 +503,14 @@ export default function RegisterScreen() {
 
         {step === 1 && (
           <>
-            <TouchableOpacity
-              style={styles.avatarPicker}
-              onPress={handlePickImage}
-              activeOpacity={0.85}
-            >
-              <Image
-                source={
-                  avatarUri
-                    ? { uri: avatarUri }
-                    : defaultAvatar
-                }
-                style={styles.avatarImage}
-              />
-            </TouchableOpacity>
-
-            <Text style={styles.avatarHint}>{t("register.addPhoto")}</Text>
+            <AvatarChoice
+              uri={avatarUri}
+              onPicked={(uri) => {
+                setAvatarUri(uri);
+                setError("");
+              }}
+              onError={setError}
+            />
 
             <Glass {...glassInputProps} style={styles.inputWrap}>
               <TextInput
@@ -1144,20 +1095,6 @@ export default function RegisterScreen() {
         )}
       </KeyboardAwareScrollView>
 
-      {cropSource && (
-        <AvatarCropModal
-          visible={cropVisible}
-          uri={cropSource.uri}
-          imageWidth={cropSource.width}
-          imageHeight={cropSource.height}
-          onCancel={() => setCropVisible(false)}
-          onDone={(croppedUri) => {
-            setAvatarUri(croppedUri);
-            setCropVisible(false);
-            setError("");
-          }}
-        />
-      )}
     </View>
   );
 }
@@ -1249,27 +1186,6 @@ const styles = StyleSheet.create({
 
   linkMuted: {
     opacity: 0.6,
-  },
-
-  avatarPicker: {
-    alignSelf: "center",
-  },
-
-  avatarImage: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    borderWidth: 2,
-    borderColor: C.glassEdge,
-  },
-
-  avatarHint: {
-    fontFamily: "Philosopher_400Regular",
-    fontSize: 13.5,
-    color: C.caption,
-    textAlign: "center",
-    marginTop: 8,
-    marginBottom: 20,
   },
 
   inputWrap: {

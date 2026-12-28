@@ -31,6 +31,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
 import { formatBirthDateInput } from "../store/user";
 import { Glass, Tekmet } from "../components/mingi";
@@ -128,7 +129,7 @@ export default function EventEditScreen() {
         }
       } catch (e) {
         if (alive) {
-          setError(e instanceof Error ? e.message : "Не удалось загрузить");
+          setError(errorText(e, "Не удалось загрузить"));
         }
       } finally {
         if (alive) setReady(true);
@@ -221,7 +222,7 @@ export default function EventEditScreen() {
 
       router.back();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Не удалось сохранить";
+      const msg = errorText(e, "Не удалось сохранить");
       setError(msg);
       Alert.alert(t("common.error"), msg);
     } finally {
@@ -242,7 +243,7 @@ export default function EventEditScreen() {
       await deleteEvent(eventId);
       router.back();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Не удалось удалить";
+      const msg = errorText(e, "Не удалось удалить");
       setError(msg);
       Alert.alert(t("common.error"), msg);
       setDeleteArmed(false);

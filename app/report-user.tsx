@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { createComplaint } from "../services/complaintsService";
 
@@ -63,7 +64,7 @@ export default function ReportUserScreen() {
 
       setSuccess(true);
     } catch (e) {
-      const message = e instanceof Error ? e.message : t("report.error.send");
+      const message = errorText(e, t("report.error.send"));
       setError(message);
     } finally {
       setSending(false);

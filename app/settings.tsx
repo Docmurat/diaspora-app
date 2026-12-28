@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import { Tekmet } from "../components/mingi";
 import { getMyProfile, softDeleteMyAccount } from "../services/profileService";
 import { describeUpdate, getUpdates, useAppUpdate } from "../lib/appUpdate";
@@ -56,7 +57,7 @@ const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "28.12 — категория Студент";
+const CODE_MARK = "29.12 — фото и понятные ошибки";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -267,7 +268,7 @@ export default function SettingsScreen() {
       router.replace("/profile-deleted" as any);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : t("set.deleteError");
+        errorText(e, t("set.deleteError"));
       Alert.alert(t("common.error"), message);
       setConfirmDelete(false);
     } finally {

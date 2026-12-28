@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 
+import { errorText } from "../../services/errorService";
 import TopBar from "../../components/TopBar";
 import { Glass, Tekmet } from "../../components/mingi";
 import { readChatsCache, saveChatsCache } from "../../lib/chatCache";
@@ -135,7 +136,7 @@ export default function ChatsScreen() {
       // о сети скажет плашка «Нет соединения».
       if (loadedOnceRef.current || shownFromCacheRef.current) return;
 
-      const message = e instanceof Error ? e.message : t("chats.loadError");
+      const message = errorText(e, t("chats.loadError"));
       setScreenError(message);
       setChats([]);
     } finally {

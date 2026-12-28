@@ -20,6 +20,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { subscribeToChanges } from "../services/liveService";
@@ -287,7 +288,7 @@ export default function ContactAdminScreen() {
       loadThread();
     } catch (e) {
       const msg =
-        e instanceof Error ? e.message : t("feedback.error.send");
+        errorText(e, t("feedback.error.send"));
       setError(msg);
       Alert.alert(t("common.error"), msg);
     } finally {

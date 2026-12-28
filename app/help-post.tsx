@@ -36,6 +36,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { errorText } from "../services/errorService";
 import { openDocument } from "../lib/openDocument";
 import Reanimated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -285,7 +286,7 @@ export default function HelpPostScreen() {
       setCommentReportText("");
     } catch (e: any) {
       console.log("Жалоба на комментарий не ушла:", e);
-      setActionError(e?.message || t("post.error.report"));
+      setActionError(errorText(e, t("post.error.report")));
     } finally {
       setCommentReportSending(false);
     }
@@ -303,7 +304,7 @@ export default function HelpPostScreen() {
       setMenuOpen(false);
     } catch (e: any) {
       console.log("Жалоба не ушла:", e);
-      setActionError(e?.message || t("post.error.report"));
+      setActionError(errorText(e, t("post.error.report")));
     } finally {
       setReportSending(false);
     }
@@ -325,7 +326,7 @@ export default function HelpPostScreen() {
       }
     } catch (e: any) {
       console.log("Действие модерации не прошло:", e);
-      setActionError(e?.message || t("post.error.action"));
+      setActionError(errorText(e, t("post.error.action")));
     } finally {
       setModBusy(false);
     }

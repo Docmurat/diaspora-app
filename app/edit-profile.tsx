@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText } from "../services/errorService";
 import AvatarCropModal, { prepareAvatarSource } from "../components/AvatarCrop";
 import {
   formatHandle,
@@ -199,13 +200,7 @@ export default function EditProfileScreen() {
     !profileProblem(ruleFields);
 
   const handlePickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      setError(t("register.gallery.text"));
-      return;
-    }
-
+    // Разрешение не нужно: системное окно выбора фото обходится без него.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: false,
@@ -371,7 +366,7 @@ export default function EditProfileScreen() {
       router.back();
     } catch (e) {
       const msg =
-        e instanceof Error ? e.message : t("edit.error.save");
+        errorText(e, t("edit.error.save"));
       setError(msg);
     } finally {
       setSaving(false);
@@ -440,6 +435,11 @@ export default function EditProfileScreen() {
                 source={displayedAvatarSource}
                 style={styles.avatarImage}
               />
+              {!showRemoveButton && (
+                <View style={styles.addPhotoBadge}>
+                  <Text style={styles.addPhotoPlus}>+</Text>
+                </View>
+              )}
             </TouchableOpacity>
 
             {showRemoveButton && (
@@ -453,7 +453,7 @@ export default function EditProfileScreen() {
             )}
           </View>
 
-          <Text style={styles.avatarHint}>{t("edit.changePhoto")}</Text>
+          <Text style={styles.avatarHint}>{t(showRemoveButton ? "edit.changePhoto" : "photo.tapToAdd")}</Text>
 
           <Glass {...glassInputProps} style={styles.inputWrap}>
             <TextInput
@@ -893,6 +893,27 @@ const styles = StyleSheet.create({
     borderRadius: 52,
     borderWidth: 2,
     borderColor: C.glassEdge,
+  },
+
+  addPhotoBadge: {
+    position: "absolute",
+    right: -2,
+    bottom: -2,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: C.screen,
+    backgroundColor: C.accentFill,
+  },
+
+  addPhotoPlus: {
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: "600",
+    color: C.onColor,
   },
 
   removeAvatarButton: {

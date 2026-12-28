@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText } from "../services/errorService";
 import { supabase } from "../lib/supabase";
 import { useSmartKeyboard } from "../lib/useSmartKeyboard";
 import { formatPhone } from "../services/contactsService";
@@ -550,7 +551,7 @@ export default function ModerationScreen() {
       }
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка загрузки модерации";
+        errorText(e, "Ошибка загрузки модерации");
       Alert.alert("Ошибка", message);
     } finally {
       setLoading(false);
@@ -1025,7 +1026,7 @@ export default function ModerationScreen() {
       await loadData(true);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Не удалось закрыть обращение";
+        errorText(e, "Не удалось закрыть обращение");
       Alert.alert("Ошибка", message);
     } finally {
       setClosingAppealId(null);
@@ -1047,7 +1048,7 @@ export default function ModerationScreen() {
       await loadData(true);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Не удалось отправить ответ";
+        errorText(e, "Не удалось отправить ответ");
       Alert.alert("Ошибка", message);
     } finally {
       setSendingReplyId(null);
@@ -1070,7 +1071,7 @@ export default function ModerationScreen() {
       await loadData(true);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка подтверждения квалификации";
+        errorText(e, "Ошибка подтверждения квалификации");
       Alert.alert("Ошибка", message);
     } finally {
       setQualBusyId(null);
@@ -1132,7 +1133,7 @@ export default function ModerationScreen() {
       await loadData();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка одобрения анкеты";
+        errorText(e, "Ошибка одобрения анкеты");
       Alert.alert("Ошибка", message);
     }
   };
@@ -1158,7 +1159,7 @@ export default function ModerationScreen() {
       await loadData();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка одобрения заявки";
+        errorText(e, "Ошибка одобрения заявки");
       Alert.alert("Ошибка", message);
     }
   };
@@ -1169,7 +1170,7 @@ export default function ModerationScreen() {
       await loadData();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка одобрения изменения ФИО";
+        errorText(e, "Ошибка одобрения изменения ФИО");
       Alert.alert("Ошибка", message);
     }
   };
@@ -1180,7 +1181,7 @@ export default function ModerationScreen() {
       await loadData();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Ошибка обработки жалобы";
+        errorText(e, "Ошибка обработки жалобы");
       Alert.alert("Ошибка", message);
     }
   };
@@ -1250,7 +1251,7 @@ export default function ModerationScreen() {
       await unblockUser(user.id);
       await loadData();
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Ошибка разблокировки";
+      const message = errorText(e, "Ошибка разблокировки");
       Alert.alert("Ошибка", message);
     }
   };
@@ -1293,7 +1294,7 @@ export default function ModerationScreen() {
       setActionComment("");
       await loadData();
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Ошибка действия";
+      const message = errorText(e, "Ошибка действия");
       Alert.alert("Ошибка", message);
     } finally {
       setSubmittingAction(false);

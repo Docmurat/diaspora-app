@@ -6,6 +6,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { errorText } from "../services/errorService";
 import InstallGuides from "../components/InstallGuides";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -94,7 +95,7 @@ export default function Invites() {
       setInvitedUsers(invitedUsersData || []);
       loadedRef.current = true;
     } catch (e) {
-      const message = e instanceof Error ? e.message : t("inv.error.load");
+      const message = errorText(e, t("inv.error.load"));
       Alert.alert(t("common.error"), message);
     } finally {
       setLoading(false);
@@ -117,7 +118,7 @@ export default function Invites() {
 
       await loadData();
     } catch (e) {
-      const message = e instanceof Error ? e.message : t("inv.error.create");
+      const message = errorText(e, t("inv.error.create"));
       Alert.alert(t("common.error"), message);
     } finally {
       setCreating(false);
@@ -188,7 +189,7 @@ export default function Invites() {
       await disableInvite(invite.id);
       setInvites((prev) => prev.filter((item) => item.id !== invite.id));
     } catch (e) {
-      const message = e instanceof Error ? e.message : t("inv.error.delete");
+      const message = errorText(e, t("inv.error.delete"));
       Alert.alert(t("common.error"), message);
     } finally {
       setDeletingId(null);

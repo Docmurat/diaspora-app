@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { removeAllUserAvatars } from './storageService';
+import { removeAllUserAvatars, uploadAvatar } from './storageService';
 import { getSessionUser } from '../lib/authFast';
 
 export type DbUserProfile = {
@@ -144,6 +144,24 @@ export async function refreshMyAvatarPath(): Promise<string | null> {
     // Сеть моргнула — показываем, что помним.
     return avatarPathCache ?? null;
   }
+}
+
+/** Загрузить фото и записать его в свою анкету (только фото). */
+export async function saveMyAvatar(
+  userId: string,
+  localUri: string,
+): Promise<string> {
+  const uploaded = await uploadAvatar(userId, localUri);
+  const { error } = await supabase
+    .from('users')
+    .update({
+      avatar_path: uploaded.publicUrl,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', userId);
+  if (error) throw new Error(error.message);
+  avatarPathCache = uploaded.publicUrl;
+  return uploaded.publicUrl;
 }
 
 export async function syncMyEmailFromAuth(): Promise<void> {

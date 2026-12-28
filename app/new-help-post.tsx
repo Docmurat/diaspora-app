@@ -31,6 +31,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import {
   HELP_CATEGORIES,
   HelpPostType,
@@ -361,7 +362,7 @@ export default function NewHelpPostScreen() {
       router.back();
     } catch (e: any) {
       console.log("Пост не создался:", e);
-      setError(e?.message || t("newPost.error.publish"));
+      setError(errorText(e, t("newPost.error.publish")));
       setSubmitting(false);
     }
   };

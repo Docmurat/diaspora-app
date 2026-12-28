@@ -36,6 +36,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
+import { errorText } from "../services/errorService";
 import {
   readDialogCache,
   removeDialogCache,
@@ -644,7 +645,7 @@ export default function ChatScreen() {
         // Переписка из памяти уже на экране — остаёмся на ней молча
         // (о сети скажет плашка «Нет соединения»).
         if (!fromCacheRef.current) {
-          const message = e instanceof Error ? e.message : t("chat.error.open");
+          const message = errorText(e, t("chat.error.open"));
           setScreenError(message);
         }
       } finally {
@@ -1044,7 +1045,7 @@ export default function ChatScreen() {
       await markChatAsRead(chatId);
       await reloadMessages();
     } catch (e) {
-      const message = e instanceof Error ? e.message : t("chat.error.attach");
+      const message = errorText(e, t("chat.error.attach"));
       setAttachError(message);
     } finally {
       setUploading(false);

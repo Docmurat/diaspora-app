@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { t, useLanguage } from "../services/i18nService";
@@ -90,7 +91,7 @@ export default function ChangeEmailScreen() {
       setStep(2);
     } catch (e: any) {
       console.log("Ошибка отправки кода смены почты:", e);
-      setError(e?.message || t("mail.error.request"));
+      setError(errorText(e, t("mail.error.request")));
     } finally {
       setLoading(false);
     }
@@ -112,7 +113,7 @@ export default function ChangeEmailScreen() {
       setSuccessMessage(t("mail.success"));
     } catch (e: any) {
       console.log("Ошибка смены почты:", e);
-      setError(e?.message || t("mail.error.change"));
+      setError(errorText(e, t("mail.error.change")));
     } finally {
       setLoading(false);
     }

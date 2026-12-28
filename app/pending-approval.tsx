@@ -3,7 +3,7 @@ import {
   Philosopher_700Bold,
   useFonts,
 } from "@expo-google-fonts/philosopher";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { errorText } from "../services/errorService";
 import { Glass, MingiBackground, Tekmet } from "../components/mingi";
 import { supabase } from "../lib/supabase";
 import { getMyProfile } from "../services/profileService";
@@ -49,6 +50,8 @@ export default function PendingApprovalScreen() {
     Philosopher_700Bold,
   });
 
+  // Фото из анкеты не загрузилось — скажем об этом одной строкой.
+  const { photo } = useLocalSearchParams<{ photo?: string }>();
   const { state: updateState, run: updateApp } = useAppUpdate();
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -303,7 +306,7 @@ export default function PendingApprovalScreen() {
       await loadData();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : t("pending.error.resubmit");
+        errorText(e, t("pending.error.resubmit"));
       setSubmitError(message);
     } finally {
       setSendingAgain(false);
@@ -352,6 +355,10 @@ export default function PendingApprovalScreen() {
 
         {!isRejected && !showRevisionActions && (
           <Text style={styles.autoHint}>{t("pending.autoHint")}</Text>
+        )}
+
+        {photo === "failed" && !isRejected && !showRevisionActions && (
+          <Text style={styles.autoHint}>{t("photo.failedLater")}</Text>
         )}
 
         {(showRevisionActions || isRejected) && lastModeratorMessage && (

@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import { errorText } from "../services/errorService";
 import AvatarCropModal, {
   prepareAvatarSource,
 } from "../components/AvatarCrop";
@@ -137,7 +138,7 @@ export default function ModerationEditProfileScreen() {
       setAvatarMarkedForRemoval(false);
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Не удалось загрузить профиль";
+        errorText(e, "Не удалось загрузить профиль");
       Alert.alert("Ошибка", message);
       router.back();
     } finally {
@@ -279,7 +280,7 @@ export default function ModerationEditProfileScreen() {
       router.back();
     } catch (e) {
       const message =
-        e instanceof Error ? e.message : "Не удалось сохранить профиль";
+        errorText(e, "Не удалось сохранить профиль");
       setError(message);
     } finally {
       setSaving(false);

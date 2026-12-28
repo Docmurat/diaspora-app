@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../../services/errorService";
 import { Glass, Tekmet } from "../../components/mingi";
 import { HoloEdge } from "../../components/Shimmer";
 import { supabase } from "../../lib/supabase";
@@ -358,7 +359,7 @@ export default function ProfileScreen() {
       setDemoPass(fresh);
       AsyncStorage.setItem("mingiDemoPassword", fresh).catch(() => {});
     } catch (e: any) {
-      const message = e?.message || "Попробуйте ещё раз.";
+      const message = errorText(e, "Попробуйте ещё раз.");
       if (Platform.OS === "web") {
         window.alert("Не получилось\n\n" + message);
       } else {

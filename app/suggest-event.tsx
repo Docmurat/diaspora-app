@@ -27,6 +27,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { errorText } from "../services/errorService";
 import { Glass, Tekmet } from "../components/mingi";
 import { amIDemo } from "../lib/demoData";
 import { t, useLanguage } from "../services/i18nService";
@@ -137,7 +138,7 @@ export default function SuggestEventScreen() {
 
       setSuccess(true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : t("feedback.error.send");
+      const msg = errorText(e, t("feedback.error.send"));
       setError(msg);
       Alert.alert(t("common.error"), msg);
     } finally {
