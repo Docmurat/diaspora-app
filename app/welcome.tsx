@@ -479,7 +479,7 @@ export default function WelcomeScreen() {
             [
               ["ru", "Рус"],
               ["en", "Eng"],
-              ["kb", "Къарачай"],
+              ["kb", "Къарачай-Малкъар"],
             ] as const
           ).map(([code, label]) => (
             <TouchableOpacity

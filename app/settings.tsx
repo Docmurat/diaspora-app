@@ -57,7 +57,7 @@ const THEMES: ThemeChoice[] = ["light", "green", "black", "system"];
 
 // Метка кода: видно, какая правка сейчас на экране. Менять вместе с
 // каждым обновлением по воздуху (eas update).
-const CODE_MARK = "29.12 — фото и понятные ошибки";
+const CODE_MARK = "02.01 — къарачай-малкъар тил";
 
 // Кнопка «Обновить приложение» у ВСЕХ участников — на время проверки
 // тестировщиками (решение владельца 25.12.2026). false — видна только
@@ -321,7 +321,7 @@ export default function SettingsScreen() {
 
           <SettingsRow
             icon={lang === "kb" ? "radio-button-on" : "radio-button-off"}
-            label="Къарачай тил"
+            label="Къарачай-малкъар тил"
             onPress={() => setLanguage("kb")}
             last
           />
